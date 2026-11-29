@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>arXiv 论文速递</title><style>
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --row:#f8fafc; --acc:#2563eb;
+}
+:root[data-theme="dark"] {
+  --bg:#0b0f17; --card:#111827; --text:#e5e7eb; --muted:#94a3b8; --border:#1f2937; --row:#0f1623; --acc:#2563eb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+.container{width:96vw;max-width:1680px;margin:0 auto;padding:14px 0 24px}
+.header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:20px;margin:0}
+.btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:5px 10px;border-radius:8px;cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--acc)}
+.stats{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+.stat strong{font-size:15px;margin-right:3px}
+.stat-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stat-label{color:var(--muted);font-size:12px}
+.chip{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:0 8px;font-size:12px;line-height:20px;white-space:nowrap;background:var(--card);color:var(--text)}
+button.chip{cursor:pointer;font-family:inherit} button.chip:hover,button.chip.on{border-color:var(--acc);color:var(--acc)}
+.chip b{margin-left:3px}
+.t-预训练{background:rgba(59,130,246,.12)} .t-继续预训练{background:rgba(14,165,233,.12)} .t-SFT{background:rgba(16,185,129,.14)}
+.t-RL{background:rgba(245,158,11,.16)} .t-RLVR{background:rgba(249,115,22,.16)} .t-偏好优化{background:rgba(236,72,153,.13)}
+.t-蒸馏{background:rgba(139,92,246,.14)} .t-免训练{background:rgba(100,116,139,.14)} .t-评测基准{background:rgba(234,179,8,.16)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.filters input[type=search]{flex:1;min-width:240px;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--text);font:inherit}
+.filters select{border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--card);color:var(--text);font:inherit}
+.filters label{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.visible-count{color:var(--muted);margin-left:auto}
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:auto}
+table.papers{width:100%;border-collapse:collapse;table-layout:fixed}
+.papers th{position:sticky;top:0;z-index:1;background:var(--card);text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--border)}
+.papers td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
+.papers tr[hidden]{display:none!important}
+.paper-row{cursor:pointer} .paper-row:hover td{background:var(--row)}
+.paper-row.open td{background:var(--row);border-bottom-color:transparent}
+.pid a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.pid .date{display:block;color:var(--muted);font-size:11px}
+.ptitle{font-weight:600} .ptitle a{color:var(--text)} .ptitle a:hover{color:var(--acc)}
+.caret{display:inline-block;width:12px;color:var(--muted);transition:transform .15s} .open .caret{transform:rotate(90deg)}
+.authors{color:var(--muted);font-size:12px;font-weight:400}
+.muted{color:var(--muted)}
+.code a{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:0 7px;font-size:12px;font-weight:600;margin:0 4px 3px 0}
+.detail-row td{background:var(--row);padding:4px 12px 14px 32px}
+.title-zh{font-size:14px;font-weight:600;margin:2px 0 8px}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fact{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+.fact span{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.meta{color:var(--muted);font-size:12px;margin-top:8px}
+.meta a{margin-right:10px}
+details.abs{margin-top:6px} details.abs summary{cursor:pointer;color:var(--acc);font-size:12px}
+details.abs div{margin-top:4px;white-space:pre-wrap;font-size:12.5px}
+.empty td{text-align:center;color:var(--muted);padding:24px}
+.history{margin-top:14px} .history summary{cursor:pointer;color:var(--acc)}
+.history-list{columns:6 140px;margin-top:6px} .history-list a{display:block;font-size:12px}
+.footer{color:var(--muted);font-size:12px;margin-top:12px}
+@media (max-width:1100px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .container{width:auto;padding:10px}
+  table.papers,.papers tbody,.papers tr,.papers td{display:block;width:100%}
+  .papers thead,.papers colgroup{display:none}
+  .paper-row{border-bottom:1px solid var(--border);padding:8px 0}
+  .papers td{border:0;padding:2px 10px}
+  .papers td[data-label]::before{content:attr(data-label) "：";color:var(--muted);font-size:12px}
+  .detail-row td{padding:4px 10px 12px}
+  .facts{grid-template-columns:1fr}
+}
+</style>
+<script>
+(function() {
+  const root = document.documentElement;
+  function apply(t) {
+    const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+  }
+  let theme = localStorage.getItem('theme') || 'light';
+  if (!['light', 'dark', 'auto'].includes(theme)) theme = 'light';
+  apply(theme);
+  window.__toggleTheme = function() {
+    theme = theme === 'light' ? 'dark' : theme === 'dark' ? 'auto' : 'light';
+    localStorage.setItem('theme', theme);
+    apply(theme);
+    const el = document.getElementById('theme-label');
+    if (el) el.textContent = theme.toUpperCase();
+  };
+  function setOpen(row, open) {
+    const detail = row.nextElementSibling;
+    row.classList.toggle('open', open);
+    if (detail && detail.classList.contains('detail-row')) detail.hidden = !open;
+  }
+  window.__toggleRow = function(event, row) {
+    if (event.target.closest('a')) return;
+    setOpen(row, !row.classList.contains('open'));
+  };
+  window.__expandAll = function(open) {
+    document.querySelectorAll('.paper-row').forEach(row => { if (!row.hidden) setOpen(row, open); });
+  };
+  window.__pick = function(kind, value) {
+    const select = document.getElementById(kind + '-filter');
+    select.value = select.value === value ? '' : value;
+    window.__filter();
+  };
+  window.__filter = function() {
+    const query = (document.getElementById('paper-search').value || '').trim().toLocaleLowerCase();
+    const group = document.getElementById('group-filter').value;
+    const training = document.getElementById('training-filter').value;
+    const onlyCode = document.getElementById('code-only').checked;
+    let visible = 0;
+    document.querySelectorAll('.paper-row').forEach(row => {
+      const match = (!query || row.dataset.search.includes(query)) &&
+        (!group || row.dataset.groups.split('|').includes(group)) &&
+        (!training || row.dataset.training.split('|').includes(training)) &&
+        (!onlyCode || row.dataset.hasCode === 'true');
+      row.hidden = !match;
+      const detail = row.nextElementSibling;
+      if (detail && detail.classList.contains('detail-row')) detail.hidden = !match || !row.classList.contains('open');
+      if (match) visible += 1;
+    });
+    document.getElementById('visible-count').textContent = visible;
+    document.querySelectorAll('button.chip[data-kind]').forEach(chip => {
+      const value = document.getElementById(chip.dataset.kind + '-filter').value;
+      chip.classList.toggle('on', chip.dataset.value === value);
+    });
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const label = document.getElementById('theme-label');
+    if (label) label.textContent = theme.toUpperCase();
+    window.__filter();
+  });
+})();
+</script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>arXiv 论文速递</h1>
+      <div><button class="btn" onclick="__toggleTheme()">Theme: <span id="theme-label">AUTO</span></button>
+      <span class="muted" style="margin-left:8px">更新于 2026-11-29 08:11</span></div>
+    </div>
+    <div class="stats"><span class="stat"><strong>2026-11-29</strong></span><span class="stat"><strong>9</strong>篇</span><span class="stat"><strong>1</strong>篇有代码</span><span class="stat-group"><span class="stat-label">方向</span><button class="chip" data-kind="group" data-value="代码预训练" onclick="__pick('group', this.dataset.value)">代码预训练<b>0</b></button><button class="chip" data-kind="group" data-value="代码后训练" onclick="__pick('group', this.dataset.value)">代码后训练<b>0</b></button><button class="chip" data-kind="group" data-value="代码Agent" onclick="__pick('group', this.dataset.value)">代码Agent<b>9</b></button><button class="chip" data-kind="group" data-value="Agentic RL" onclick="__pick('group', this.dataset.value)">Agentic RL<b>0</b></button></span><span class="stat-group"><span class="stat-label">训练方法</span><button class="chip t-SFT" data-kind="training" data-value="SFT" onclick="__pick('training', this.dataset.value)">SFT<b>1</b></button><button class="chip t-RLVR" data-kind="training" data-value="RLVR" onclick="__pick('training', this.dataset.value)">RLVR<b>1</b></button><button class="chip t-免训练" data-kind="training" data-value="免训练" onclick="__pick('training', this.dataset.value)">免训练<b>4</b></button><button class="chip t-评测基准" data-kind="training" data-value="评测基准" onclick="__pick('training', this.dataset.value)">评测基准<b>6</b></button></span></div><div class="filters"><input id="paper-search" type="search" placeholder="搜索编号、标题、作者、架构、场景、摘要…" aria-label="搜索论文" oninput="__filter()"><select id="group-filter" aria-label="方向" onchange="__filter()"><option value="">全部方向</option><option value="代码预训练">代码预训练</option><option value="代码后训练">代码后训练</option><option value="代码Agent">代码Agent</option><option value="Agentic RL">Agentic RL</option></select><select id="training-filter" aria-label="训练方法" onchange="__filter()"><option value="">全部训练方法</option><option value="SFT">SFT</option><option value="RLVR">RLVR</option><option value="免训练">免训练</option><option value="评测基准">评测基准</option></select><label><input id="code-only" type="checkbox" onchange="__filter()"> 只看有代码</label><button class="btn" onclick="__expandAll(true)">全部展开</button><button class="btn" onclick="__expandAll(false)">全部收起</button><span class="visible-count">显示 <b id="visible-count">9</b> / 9</span></div><div class="table-wrap"><table class="papers"><colgroup><col style="width:92px"><col style="width:24%"><col style="width:108px"><col style="width:150px"><col style="width:118px"><col style="width:140px"><col><col style="width:76px"></colgroup><thead><tr><th>论文编号</th><th>Title</th><th>方向</th><th>模型架构</th><th>训练方法</th><th>应用场景</th><th>核心创新</th><th>Code</th></tr></thead><tbody><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2611.33791 extractbench pro: the long tail of document extraction extractbench pro：文档抽取的长尾难题 boyang zhang justin xu adrian lyjak eli stewart simon suo we present extractbench pro, a schema-guided document extraction benchmark that tests six challenging modes of extraction underrepresented in existing datasets. it is created following a framework for synthetic document generation, in which deterministic document generators assemble challenging components into documents that are designed to be difficult at a level calibrated for frontier systems. we synthesize 100 realistic documents spanning a diverse range of styles. on this data, we evaluate ten coding agents and eight extraction api configurations for accuracy, grounding, and their ability to perfectly extract documents. no extraction system extracts more than 61% of documents error-free. the strongest general-purpose coding agents, claude code opus 5.5 and codex gpt-6 astra, outperform specialized extraction apis on both perfect-document rate and value f1, but at a higher cost per page. among specialized extraction apis, llamaextract spans the lower-cost frontier, with agentic plus max effort approaching the strongest coding agent on both perfect-document rate and value f1 at lower cost per page. our analysis of coding agent traces identifies intelligent image processing and programmatic reasoning, but also failures in applying document-specific definitions and recovering relationships from diagrams. we release extractbench pro and these evaluation results as resources for the future development of improved frontier extraction systems. 代码agent 评测基准  文档结构化抽取 用确定性生成器拼装难点组件，构造六类长尾抽取模式的合成文档基准 现有文档抽取数据集对长尾抽取模式覆盖不足，难以衡量前沿系统在困难文档上的抽取能力 真实长尾文档难以收集标注，已有基准缺少可控难度与错误定位能力 按合成文档生成框架，由确定性生成器把挑战性组件拼装成难度校准的文档，合成 100 篇多样风格文档，评测 10 个编码智能体与 8 种抽取 api 配置，考察准确率、grounding 与完整无错抽取率 没有系统能无错抽取超过 61% 的文档；claude code opus 5.5、codex gpt-6 astra 在 perfect-document rate 与 value f1 上优于专用抽取 api，但每页成本更高；llamaextract agentic plus… " data-groups="代码Agent" data-training="评测基准" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2611.33791v1" target="_blank" rel="noreferrer">2611.33791</a><span class="date">2026-11-25</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2611.33791v1" target="_blank" rel="noreferrer">ExtractBench Pro: The Long Tail of Document Extraction</a><div class="authors">Boyang Zhang, Justin Xu, Adrian Lyjak et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构"><span class="muted">—</span></td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">文档结构化抽取</td><td data-label="核心创新">用确定性生成器拼装难点组件，构造六类长尾抽取模式的合成文档基准</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">ExtractBench Pro：文档抽取的长尾难题</div><div class="facts"><div class="fact"><span>核心问题</span>现有文档抽取数据集对长尾抽取模式覆盖不足，难以衡量前沿系统在困难文档上的抽取能力</div><div class="fact"><span>关键困难</span>真实长尾文档难以收集标注，已有基准缺少可控难度与错误定位能力</div><div class="fact"><span>解决方案</span>按合成文档生成框架，由确定性生成器把挑战性组件拼装成难度校准的文档，合成 100 篇多样风格文档，评测 10 个编码智能体与 8 种抽取 API 配置，考察准确率、grounding 与完整无错抽取率</div><div class="fact"><span>主要结果</span>没有系统能无错抽取超过 61% 的文档；Claude Code Opus 5.5、Codex GPT-6 Astra 在 perfect-document rate 与 Value F1 上优于专用抽取 API，但每页成本更高；LlamaExtract Agentic Plus…</div></div><div class="meta"><a href="https://arxiv.org/abs/2611.33791v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2611.33791v1" target="_blank" rel="noreferrer">PDF</a>Boyang Zhang, Justin Xu, Adrian Lyjak, Eli Stewart, Simon Suo · First 2026-11-25 · Latest 2026-11-25</div><details class="abs"><summary>Abstract</summary><div>We present ExtractBench Pro, a schema-guided document extraction benchmark that tests six challenging modes of extraction underrepresented in existing datasets. It is created following a framework for synthetic document generation, in which deterministic document generators assemble challenging components into documents that are designed to be difficult at a level calibrated for frontier systems. We synthesize 100 realistic documents spanning a diverse range of styles. On this data, we evaluate ten coding agents and eight extraction API configurations for accuracy, grounding, and their ability to perfectly extract documents. No extraction system extracts more than 61% of documents error-free. The strongest general-purpose coding agents, Claude Code Opus 5.5 and Codex GPT-6 Astra, outperform specialized extraction APIs on both perfect-document rate and Value F1, but at a higher cost per page. Among specialized extraction APIs, LlamaExtract spans the lower-cost frontier, with Agentic Plus Max Effort approaching the strongest coding agent on both perfect-document rate and Value F1 at lower cost per page. Our analysis of coding agent traces identifies intelligent image processing and programmatic reasoning, but also failures in applying document-specific definitions and recovering relationships from diagrams. We release ExtractBench Pro and these evaluation results as resources for the future development of improved frontier extraction systems.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2611.33757 transharness: from benchmark overfitting to transferable harness evolution transharness：从基准过拟合到可迁移的 harness 进化 tianze xia zimo wang heng tong zhaoxiang liu shiguo lian fan huang wenyu liu yunchao wei xinggang wang harness evolution offers a path to improving coding agents without updating model weights. however, existing methods can overfit their evolution benchmarks, producing gains that fail to carry over to new tasks. to address this challenge, we introduce transferable harness evolution (transharness), which evolves harness intervention policies from same-task success-failure contrasts. these policies couple execution-context triggers with diagnostic guidance, enabling task-dependent checks and corrections beyond the source executions. cross-task replay and independent semantic selection retain policies that intervene selectively and ground corrections in current-task evidence rather than source-specific solutions. we further curate an independent evolution set for cross-distribution transfer and conduct a cross-benchmark evaluation covering multiple strong models and a range of lightweight and mature harnesses. experiments show that, with only 300 source trajectories from outside the test distribution, transharness further improves strong agents across distinct target benchmarks, demonstrating transferable harness evolution beyond benchmark overfitting. specifically, transharness achieves state-of-the-art scores of 76.4% on deepswe v1.1 and 95.5% on terminal-bench 2.1, surpassing the strongest baseline model, gpt-6 astra, by 2.4 and 5.6 percentage points, respectively. 代码agent 免训练 llm + evolvable harness 编码智能体 用同任务成功-失败对比进化触发-诊断干预策略，跨任务回放与语义选择防过拟合 现有 harness 进化方法会过拟合其进化基准，产生的增益无法迁移到新任务 进化过程只利用源基准轨迹，策略易绑定源任务特定解，且缺乏选择性干预与当前任务证据校验 从同任务成功-失败对比提取执行上下文触发与诊断指导；用跨任务回放和独立语义选择保留选择性干预策略，并构建独立进化集支持跨分布迁移 仅用分布外300条轨迹，deepswe v1.1 76.4%、terminal-bench 2.1 95.5%，较gpt-6 astra高2.4/5.6点 " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2611.33757v1" target="_blank" rel="noreferrer">2611.33757</a><span class="date">2026-11-25</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2611.33757v1" target="_blank" rel="noreferrer">TransHarness: From Benchmark Overfitting to Transferable Harness Evolution</a><div class="authors">Tianze Xia, Zimo Wang, Heng Tong et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM + evolvable harness</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">编码智能体</td><td data-label="核心创新">用同任务成功-失败对比进化触发-诊断干预策略，跨任务回放与语义选择防过拟合</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">TransHarness：从基准过拟合到可迁移的 Harness 进化</div><div class="facts"><div class="fact"><span>核心问题</span>现有 harness 进化方法会过拟合其进化基准，产生的增益无法迁移到新任务</div><div class="fact"><span>关键困难</span>进化过程只利用源基准轨迹，策略易绑定源任务特定解，且缺乏选择性干预与当前任务证据校验</div><div class="fact"><span>解决方案</span>从同任务成功-失败对比提取执行上下文触发与诊断指导；用跨任务回放和独立语义选择保留选择性干预策略，并构建独立进化集支持跨分布迁移</div><div class="fact"><span>主要结果</span>仅用分布外300条轨迹，DeepSWE v1.1 76.4%、Terminal-Bench 2.1 95.5%，较GPT-6 Astra高2.4/5.6点</div></div><div class="meta"><a href="https://arxiv.org/abs/2611.33757v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2611.33757v1" target="_blank" rel="noreferrer">PDF</a>Tianze Xia, Zimo Wang, Heng Tong, Zhaoxiang Liu, Shiguo Lian, Fan Huang, Wenyu Liu, Yunchao Wei, Xinggang Wang · 22 pages, 8 figures, including references and appendices · First 2026-11-25 · Latest 2026-11-25</div><details class="abs"><summary>Abstract</summary><div>Harness evolution offers a path to improving coding agents without updating model weights. However, existing methods can overfit their evolution benchmarks, producing gains that fail to carry over to new tasks. To address this challenge, we introduce Transferable Harness Evolution (TransHarness), which evolves harness intervention policies from same-task success-failure contrasts. These policies couple execution-context triggers with diagnostic guidance, enabling task-dependent checks and corrections beyond the source executions. Cross-task replay and independent semantic selection retain policies that intervene selectively and ground corrections in current-task evidence rather than source-specific solutions. We further curate an independent evolution set for cross-distribution transfer and conduct a cross-benchmark evaluation covering multiple strong models and a range of lightweight and mature harnesses. Experiments show that, with only 300 source trajectories from outside the test distribution, TransHarness further improves strong agents across distinct target benchmarks, demonstrating transferable harness evolution beyond benchmark overfitting. Specifically, TransHarness achieves state-of-the-art scores of 76.4% on DeepSWE v1.1 and 95.5% on Terminal-Bench 2.1, surpassing the strongest baseline model, GPT-6 Astra, by 2.4 and 5.6 percentage points, respectively.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2611.33728 asset4d-bench: benchmarking coding agents for editable 3d and 4d reconstruction asset4d-bench：面向可编辑3d与4d重建的编码智能体基准评测 chengyi sun deyuan liu lei zhao jungang li qi jia a cart can follow its reference trajectory while its cargo floats above the deck. asset4d-bench tests whether coding agents recover objects, motion and interactions from visual references as editable blender scenes. its 114 conditions span image editing, video reconstruction with matched full or partial starter assets, and independently selected from-scratch tasks. we independently reopen projects and measure them against native reference states. the 228 archived scores include original delivery outcomes and versioned measures of scene quality. on 24 from-scratch tasks, each model earns full dynamics credit on 14. of these, three gpt-6.1-sol and eight gpt-6-astra reconstructions earn zero relation points. under the fixed scoring weights, relations contribute 5.15 points to the 6.50-point sol-minus-astra difference in mean recovered fidelity. differences in execution and recovery policy across archived runs preclude a causal estimate of starter-asset effects. 代码agent 评测基准 llm coding agents 可编辑3d/4d重建 以可编辑blender场景为交付物，独立重开项目并按原生参考态评分 编码智能体能否从视觉参考中恢复物体、运动与交互，并生成可编辑的3d/4d blender场景 现有评测多只看渲染或交付结果，缺少可重开、版本化且覆盖场景质量与交互关系的度量 构建114个条件，覆盖图像编辑、带完整或部分起始资产的视频重建及独立从零任务；独立重开项目，对照原生参考状态，记录228个含原始交付与版本化场景质量的分数 24个从零任务中每模型14个获完整动态分；gpt-6.1-sol三项与gpt-6-astra八项关系分为零；关系项占6.50分保真度差的5.15分 存档运行间执行与恢复策略不同，无法因果估计起始资产效应" data-groups="代码Agent" data-training="评测基准" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2611.33728v1" target="_blank" rel="noreferrer">2611.33728</a><span class="date">2026-11-25</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2611.33728v1" target="_blank" rel="noreferrer">Asset4D-Bench: Benchmarking Coding Agents for Editable 3D and 4D Reconstruction</a><div class="authors">Chengyi Sun, Deyuan Liu, Lei Zhao et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM coding agents</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">可编辑3D/4D重建</td><td data-label="核心创新">以可编辑Blender场景为交付物，独立重开项目并按原生参考态评分</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">Asset4D-Bench：面向可编辑3D与4D重建的编码智能体基准评测</div><div class="facts"><div class="fact"><span>核心问题</span>编码智能体能否从视觉参考中恢复物体、运动与交互，并生成可编辑的3D/4D Blender场景</div><div class="fact"><span>关键困难</span>现有评测多只看渲染或交付结果，缺少可重开、版本化且覆盖场景质量与交互关系的度量</div><div class="fact"><span>解决方案</span>构建114个条件，覆盖图像编辑、带完整或部分起始资产的视频重建及独立从零任务；独立重开项目，对照原生参考状态，记录228个含原始交付与版本化场景质量的分数</div><div class="fact"><span>主要结果</span>24个从零任务中每模型14个获完整动态分；GPT-6.1-Sol三项与GPT-6-Astra八项关系分为零；关系项占6.50分保真度差的5.15分</div><div class="fact"><span>未来方向</span>存档运行间执行与恢复策略不同，无法因果估计起始资产效应</div></div><div class="meta"><a href="https://arxiv.org/abs/2611.33728v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2611.33728v1" target="_blank" rel="noreferrer">PDF</a>Chengyi Sun, Deyuan Liu, Lei Zhao, Jungang Li, Qi Jia · The first three authors contributed equally · First 2026-11-25 · Latest 2026-11-25</div><details class="abs"><summary>Abstract</summary><div>A cart can follow its reference trajectory while its cargo floats above the deck. Asset4D-Bench tests whether coding agents recover objects, motion and interactions from visual references as editable Blender scenes. Its 114 conditions span image editing, video reconstruction with matched full or partial starter assets, and independently selected from-scratch tasks. We independently reopen projects and measure them against native reference states. The 228 archived scores include original delivery outcomes and versioned measures of scene quality. On 24 from-scratch tasks, each model earns full dynamics credit on 14. Of these, three GPT-6.1-Sol and eight GPT-6-Astra reconstructions earn zero relation points. Under the fixed scoring weights, relations contribute 5.15 points to the 6.50-point Sol-minus-Astra difference in mean recovered fidelity. Differences in execution and recovery policy across archived runs preclude a causal estimate of starter-asset effects.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2611.33639 how much effort does an ai code reviewer need? evidence from claude 5.5 models on plausible-but-wrong patches ai 代码审查需要多少努力？来自 claude 5.5 模型在似合理但错误补丁上的证据 zax shen hanling zhang zixu wang ai coding agents write code faster than people can review it, so teams add ai reviewers. reasoning models let such a reviewer trade cost for diligence through an effort setting. we asked how much effort a reviewer needs to catch plausible-but-wrong patches, which pass a benchmark&#x27;s tests but fail stronger ones. claude opus 5.5 (preregistered), sonnet 5.5 and haiku 5.5 (exploratory) each reviewed the same 90 agent-written django patches from swe-bench verified at low, medium and high effort. by strengthened swe-abs tests, 55 patches were wrong and 35 correct. in every model, high effort accepted fewer wrong patches than low (false success .45 against .67 for opus, .49 against .65 for sonnet, .51 against .78 for haiku), a supported difference for opus and haiku. for opus, medium was non-inferior to high within 15 percentage points (difference .018, 95% ci [-.065, .108]) and cost 20% less, short of the preregistered 30%. for sonnet and haiku, medium cost 39% and 51% less than high but was not shown non-inferior. opus at medium or high agreed best with the labels; haiku at high cost about 8% as much per review as opus at medium, accuracy difference unresolved. exploratory coding showed that most rejections named the tested defect and that effort added such rejections. no setting is a strong gate: each accepted at least 45% of wrong patches. for 32 of the 55 wrong patches the issue may not require what the failing test checks; without them, neither accuracy hypothesis holds for any model. 代码agent 评测基准 llm code reviewer + tests 代码补丁审查 用 effort 档位量化审查器漏检似合理错误补丁的比率与成本 ai 审查器面对能通过基准测试但实际错误的补丁时，需要多少推理 effort 才能识别 这类补丁能通过原有测试，现有审查器难辨真假；高 effort 成本高、低 effort 漏检多 用更强的 swe-abs 测试判定 90 个 django 补丁真假，让 opus、sonnet、haiku 5.5 在低、中、高 effort 下审查，比较漏检率与成本 高 effort 的漏检率低于低 effort（opus 0.45 对 0.67）；但各档位仍至少接受 45% 的错误补丁；opus 中档成本降 20%，且不劣于高档 最强档仍不可靠，无法充当门禁；55 个错误补丁中有 32 个可能不需失败测试所查内容，需更贴近真实缺陷的基准" data-groups="代码Agent" data-training="评测基准" data-has-code="true"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2611.33639v1" target="_blank" rel="noreferrer">2611.33639</a><span class="date">2026-11-25</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2611.33639v1" target="_blank" rel="noreferrer">How Much Effort Does an AI Code Reviewer Need? Evidence from Claude 5.5 Models on Plausible-but-Wrong Patches</a><div class="authors">Zax Shen, Hanling Zhang, Zixu Wang</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM code reviewer + tests</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">代码补丁审查</td><td data-label="核心创新">用 effort 档位量化审查器漏检似合理错误补丁的比率与成本</td><td class="code" data-label="Code"><a href="https://github.com/trustmybot/research-artifacts" target="_blank" rel="noreferrer">Code</a></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">AI 代码审查需要多少努力？来自 Claude 5.5 模型在似合理但错误补丁上的证据</div><div class="facts"><div class="fact"><span>核心问题</span>AI 审查器面对能通过基准测试但实际错误的补丁时，需要多少推理 effort 才能识别</div><div class="fact"><span>关键困难</span>这类补丁能通过原有测试，现有审查器难辨真假；高 effort 成本高、低 effort 漏检多</div><div class="fact"><span>解决方案</span>用更强的 SWE-ABS 测试判定 90 个 Django 补丁真假，让 Opus、Sonnet、Haiku 5.5 在低、中、高 effort 下审查，比较漏检率与成本</div><div class="fact"><span>主要结果</span>高 effort 的漏检率低于低 effort（Opus 0.45 对 0.67）；但各档位仍至少接受 45% 的错误补丁；Opus 中档成本降 20%，且不劣于高档</div><div class="fact"><span>未来方向</span>最强档仍不可靠，无法充当门禁；55 个错误补丁中有 32 个可能不需失败测试所查内容，需更贴近真实缺陷的基准</div></div><div class="meta"><a href="https://arxiv.org/abs/2611.33639v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2611.33639v1" target="_blank" rel="noreferrer">PDF</a><a href="https://osf.io/r8q2m" target="_blank" rel="noreferrer">Project1</a>Zax Shen, Hanling Zhang, Zixu Wang · 18 pages, 7 figures. Preregistered at https://osf.io/r8q2m. Data and code: https://github.com/trustmybot/research-artifacts · First 2026-11-25 · Latest 2026-11-25</div><details class="abs"><summary>Abstract</summary><div>AI coding agents write code faster than people can review it, so teams add AI reviewers. Reasoning models let such a reviewer trade cost for diligence through an effort setting. We asked how much effort a reviewer needs to catch plausible-but-wrong patches, which pass a benchmark&#x27;s tests but fail stronger ones. Claude Opus 5.5 (preregistered), Sonnet 5.5 and Haiku 5.5 (exploratory) each reviewed the same 90 agent-written Django patches from SWE-bench Verified at low, medium and high effort. By strengthened SWE-ABS tests, 55 patches were wrong and 35 correct. In every model, high effort accepted fewer wrong patches than low (false success .45 against .67 for Opus, .49 against .65 for Sonnet, .51 against .78 for Haiku), a supported difference for Opus and Haiku. For Opus, medium was non-inferior to high within 15 percentage points (difference .018, 95% CI [-.065, .108]) and cost 20% less, short of the preregistered 30%. For Sonnet and Haiku, medium cost 39% and 51% less than high but was not shown non-inferior. Opus at medium or high agreed best with the labels; Haiku at high cost about 8% as much per review as Opus at medium, accuracy difference unresolved. Exploratory coding showed that most rejections named the tested defect and that effort added such rejections. No setting is a strong gate: each accepted at least 45% of wrong patches. For 32 of the 55 wrong patches the issue may not require what the failing test checks; without them, neither accuracy hypothesis holds for any model.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2611.33519 precept: security self-improvement of coding agents via evolving principles precept：编码智能体通过演化原则实现安全自我改进 keyan guo rupam patir haipeng cai hongxin hu ai coding agents increasingly write and submit code with limited human review, and much of it passes functional tests while remaining insecure. we show that these failures persist. across 14 task sequences, codex, claude code, and qwen code fixed a vulnerability 85.7% of the time when shown the failing security test, then reintroduced the same vulnerability class in a new session 26.7% of the time, about as often as agents that had never seen it (27.5%). the capability is present; the retention is not. neither recording the repair in the agent&#x27;s persistent context nor supplying published secure coding principles closed the gap: the recorded fix stayed tied to the family of the task it came from, and the principles, written for human developers, remained too general to apply to the code at hand. the knowledge exists; it is not activated. we call the missing ability security self-improvement: an agent learns from its own security failures so that each lesson persists across sessions, applies to new code, and does not break what works. we present precept, which equips coding agents with this ability through an evolving library that starts from authoritative secure coding principles and revises them against the agent&#x27;s own failures, so that each principle comes to fire on the code where that agent actually goes wrong. a revision is kept only if fresh executions show it makes code more secure while keeping functional success within a small tolerance of the agent without the library. improvement continues across evolution steps rather than saturating after the first. on task families never seen during evolution, precept&#x27;s weakest agent reaches 97.1% secure working code, above the strongest unaided agent at 81.9% and the strongest baseline at 87.7%. 代码agent 免训练 coding agent + principle library 编码智能体安全修复 按智能体自身失败演化安全原则库，仅保留提升安全性且不损功能的修订 编码智能体产出通过功能测试但不安全的代码，修复过的漏洞在新会话中重新出现，安全知识未被激活 记录修复会绑定原任务族，公开原则面向人类过于笼统，无法应用于手头代码 以权威安全原则初始化可演化原则库，针对智能体实际出错代码修订；新执行验证更安全且功能成功率在容差内才保留，并持续多步演化 未见任务族上最弱智能体达97.1%安全可用代码，超过最强无辅助81.9%与最强基线87.7% " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2611.33519v1" target="_blank" rel="noreferrer">2611.33519</a><span class="date">2026-11-24</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2611.33519v1" target="_blank" rel="noreferrer">PRECEPT: Security Self-Improvement of Coding Agents via Evolving Principles</a><div class="authors">Keyan Guo, Rupam Patir, Haipeng Cai et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Coding agent + principle library</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">编码智能体安全修复</td><td data-label="核心创新">按智能体自身失败演化安全原则库，仅保留提升安全性且不损功能的修订</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">PRECEPT：编码智能体通过演化原则实现安全自我改进</div><div class="facts"><div class="fact"><span>核心问题</span>编码智能体产出通过功能测试但不安全的代码，修复过的漏洞在新会话中重新出现，安全知识未被激活</div><div class="fact"><span>关键困难</span>记录修复会绑定原任务族，公开原则面向人类过于笼统，无法应用于手头代码</div><div class="fact"><span>解决方案</span>以权威安全原则初始化可演化原则库，针对智能体实际出错代码修订；新执行验证更安全且功能成功率在容差内才保留，并持续多步演化</div><div class="fact"><span>主要结果</span>未见任务族上最弱智能体达97.1%安全可用代码，超过最强无辅助81.9%与最强基线87.7%</div></div><div class="meta"><a href="https://arxiv.org/abs/2611.33519v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2611.33519v1" target="_blank" rel="noreferrer">PDF</a>Keyan Guo, Rupam Patir, Haipeng Cai, Hongxin Hu · 19 pages, 3 figures, 14 tables · First 2026-11-24 · Latest 2026-11-24</div><details class="abs"><summary>Abstract</summary><div>AI coding agents increasingly write and submit code with limited human review, and much of it passes functional tests while remaining insecure. We show that these failures persist. Across 14 task sequences, Codex, Claude Code, and Qwen Code fixed a vulnerability 85.7% of the time when shown the failing security test, then reintroduced the same vulnerability class in a new session 26.7% of the time, about as often as agents that had never seen it (27.5%). The capability is present; the retention is not. Neither recording the repair in the agent&#x27;s persistent context nor supplying published secure coding principles closed the gap: the recorded fix stayed tied to the family of the task it came from, and the principles, written for human developers, remained too general to apply to the code at hand. The knowledge exists; it is not activated. We call the missing ability security self-improvement: an agent learns from its own security failures so that each lesson persists across sessions, applies to new code, and does not break what works. We present PRECEPT, which equips coding agents with this ability through an evolving library that starts from authoritative secure coding principles and revises them against the agent&#x27;s own failures, so that each principle comes to fire on the code where that agent actually goes wrong. A revision is kept only if fresh executions show it makes code more secure while keeping functional success within a small tolerance of the agent without the library. Improvement continues across evolution steps rather than saturating after the first. On task families never seen during evolution, PRECEPT&#x27;s weakest agent reaches 97.1% secure working code, above the strongest unaided agent at 81.9% and the strongest baseline at 87.7%.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2611.33486 benchmarking open-ended vulnerability discovery in windows kernel binaries deepbinary：windows 内核二进制开放式漏洞挖掘基准 jongseong kim hwiwon lee dongjun kim lingming zhang frontier models are increasingly used to discover real-world security vulnerabilities, making it critical to systematically evaluate their cybersecurity capabilities. however, existing security benchmarks primarily focus on known vulnerabilities in open-source projects, largely overlooking closed-source binaries, which underpin much of the software industry. in this paper, we ask: how effective are frontier models at uncovering deep vulnerabilities in production binaries? to answer this question, we present deepbinary, the first comprehensive benchmark for open-ended vulnerability discovery in windows kernel binaries. given a target binary, an agent analyzes it using a disassembler and kernel debugger in network-isolated vms and reports each vulnerability with a crashing proof of concept (poc). unlike existing benchmarks, deepbinary replays every report on fresh vms and employs an llm-based judge to assess its validity, uniqueness, and impact (estimated by bug bounty values). beyond known vulnerabilities, deepbinary also enables the discovery and validation of previously unknown (0-day) vulnerabilities. we conduct a comprehensive evaluation of representative open- and closed-weight models (including gpt-6 sol, claude opus 5, and deepseek v4.1 flash) across diverse coding agents (including codex and claude code) on 12 target binaries. in total, they discover over 200 vulnerabilities with an estimated aggregate bounty of $661,000, including 146 distinct previously unknown vulnerabilities across all experiments. our results further reveal substantial differences in models&#x27; ability to analyze binaries, conduct experiments, and sustain vulnerability discovery over long horizons. overall, deepbinary makes long-horizon, open-ended vulnerability discovery in complex binaries measurable, revealing fundamental differences in how frontier models analyze and explore such systems. 代码agent 评测基准 llm agent + debugger harness windows 内核漏洞挖掘 每个 poc 在全新隔离 vm 重放，llm 裁判按有效性、唯一性和赏金估值定级 现有安全基准多针对开源项目的已知漏洞，缺少对闭源生产二进制中深层漏洞挖掘能力的系统评测 闭源二进制没有源码，需要长程分析与反复实验；报告必须可复现验证，且已知漏洞会干扰评测 以 12 个 windows 内核二进制为目标，agent 在断网 vm 中用反汇编器和内核调试器分析并提交带崩溃 poc 的报告，再在全新 vm 重放并由 llm 裁判判定有效性、唯一性和影响，同时支持发现和验证 0-day 共发现 200+ 漏洞，估算赏金合计 66.1 万美元，其中 146 个为先前未知漏洞；不同模型在二进制分析和长程挖掘上差异显著 " data-groups="代码Agent" data-training="评测基准" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2611.33486v1" target="_blank" rel="noreferrer">2611.33486</a><span class="date">2026-11-24</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2611.33486v1" target="_blank" rel="noreferrer">Benchmarking Open-Ended Vulnerability Discovery in Windows Kernel Binaries</a><div class="authors">Jongseong Kim, Hwiwon Lee, Dongjun Kim et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM agent + debugger harness</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">Windows 内核漏洞挖掘</td><td data-label="核心创新">每个 PoC 在全新隔离 VM 重放，LLM 裁判按有效性、唯一性和赏金估值定级</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">DeepBinary：Windows 内核二进制开放式漏洞挖掘基准</div><div class="facts"><div class="fact"><span>核心问题</span>现有安全基准多针对开源项目的已知漏洞，缺少对闭源生产二进制中深层漏洞挖掘能力的系统评测</div><div class="fact"><span>关键困难</span>闭源二进制没有源码，需要长程分析与反复实验；报告必须可复现验证，且已知漏洞会干扰评测</div><div class="fact"><span>解决方案</span>以 12 个 Windows 内核二进制为目标，agent 在断网 VM 中用反汇编器和内核调试器分析并提交带崩溃 PoC 的报告，再在全新 VM 重放并由 LLM 裁判判定有效性、唯一性和影响，同时支持发现和验证 0-day</div><div class="fact"><span>主要结果</span>共发现 200+ 漏洞，估算赏金合计 66.1 万美元，其中 146 个为先前未知漏洞；不同模型在二进制分析和长程挖掘上差异显著</div></div><div class="meta"><a href="https://arxiv.org/abs/2611.33486v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2611.33486v1" target="_blank" rel="noreferrer">PDF</a>Jongseong Kim, Hwiwon Lee, Dongjun Kim, Lingming Zhang · First 2026-11-24 · Latest 2026-11-24</div><details class="abs"><summary>Abstract</summary><div>Frontier models are increasingly used to discover real-world security vulnerabilities, making it critical to systematically evaluate their cybersecurity capabilities. However, existing security benchmarks primarily focus on known vulnerabilities in open-source projects, largely overlooking closed-source binaries, which underpin much of the software industry. In this paper, we ask: how effective are frontier models at uncovering deep vulnerabilities in production binaries? To answer this question, we present DeepBinary, the first comprehensive benchmark for open-ended vulnerability discovery in Windows kernel binaries. Given a target binary, an agent analyzes it using a disassembler and kernel debugger in network-isolated VMs and reports each vulnerability with a crashing proof of concept (PoC). Unlike existing benchmarks, DeepBinary replays every report on fresh VMs and employs an LLM-based judge to assess its validity, uniqueness, and impact (estimated by bug bounty values). Beyond known vulnerabilities, DeepBinary also enables the discovery and validation of previously unknown (0-day) vulnerabilities. We conduct a comprehensive evaluation of representative open- and closed-weight models (including GPT-6 Sol, Claude Opus 5, and DeepSeek V4.1 Flash) across diverse coding agents (including Codex and Claude Code) on 12 target binaries. In total, they discover over 200 vulnerabilities with an estimated aggregate bounty of $661,000, including 146 distinct previously unknown vulnerabilities across all experiments. Our results further reveal substantial differences in models&#x27; ability to analyze binaries, conduct experiments, and sustain vulnerability discovery over long horizons. Overall, DeepBinary makes long-horizon, open-ended vulnerability discovery in complex binaries measurable, revealing fundamental differences in how frontier models analyze and explore such systems.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2611.33480 devex is for humans, ax is for agents: measuring context health in agentic software work devex 面向人类，ax 面向智能体：衡量智能体软件工作中的上下文健康度 gratiana fu josh beitler brian houck coding agents succeed or fail in the context humans give them, yet most evaluations measure only output. drawing on developer experience research, we introduce agent experience (ax), an instrument that scores session transcripts on four dimensions of the cafe(s) framework: clarity, actionability, fidelity, and efficiency; security, a gate rather than a friction dimension, is out of scope. a rubric-guided language model rates each dimension from 1 to 5 and explains what the human could have provided. we report on three studies that tested this model. in the stack overflow developer survey, respondents reporting context problems were less likely to rate ai as very useful in all seven activities examined (12-28%). across 882 rated agentic sessions from a pilot sample of 1,000, actionability received the lowest ratings (59.6% of ratings at or below 3, versus 26.6% for fidelity), and ratings were lower in longer sessions. one researcher&#x27;s unblinded review of 15 randomly sampled sessions found all scores reasonable and explanations supported. in a controlled scenario, we injected context defects into one data-analysis task and ran it twelve times. every defect condition used more tokens than the clean baseline (mean +91%), and five evaluator models flagged 50-85% of targeted dimensions and 14-36% of non-targeted dimensions. fidelity defects were detected most consistently and actionability defects least. because interventions were imperfectly isolated, these results are exploratory. ax gives teams structured, actionable evidence about context-related friction that complements output and outcome measures. 代码agent 评测基准 免训练 rubric-guided llm evaluator 编码智能体会话上下文评估 用 rubric 引导语言模型按 cafe(s) 四维对会话转录打 1-5 分，并指出人类本可补充的上下文 编码智能体的成败取决于人类给出的上下文，但现有评测大多只衡量输出，缺少对上下文质量的量化工具 输出指标无法反映人类侧上下文缺陷造成的摩擦，团队缺少结构化、可归因于人类输入的证据 提出 agent experience (ax)：基于开发者体验研究构建 cafe(s) 框架，clarity、actionability、fidelity、efficiency 四维由语言模型评分并给出解释；用开发者调查、882 个真实会话评分与缺陷注入对照实验验证 stack overflow 调查中报告上下文问题者对 ai 有用性评价更低（各活动低 12-28%）；882 个会话中 actionability 最差（59.6% 评分≤3，fidelity 为 26.6%），会话越长评分越低；缺陷注入使 token 平均增加 91%，五个… 缺陷干预未能完全隔离，结论属探索性；security 维度未纳入评测" data-groups="代码Agent" data-training="评测基准|免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2611.33480v1" target="_blank" rel="noreferrer">2611.33480</a><span class="date">2026-11-24</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2611.33480v1" target="_blank" rel="noreferrer">DevEx is for Humans, AX is for Agents: Measuring Context Health in Agentic Software Work</a><div class="authors">Gratiana Fu, Josh Beitler, Brian Houck</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Rubric-guided LLM evaluator</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span> <span class="chip t-免训练">免训练</span></td><td data-label="应用场景">编码智能体会话上下文评估</td><td data-label="核心创新">用 rubric 引导语言模型按 CAFE(S) 四维对会话转录打 1-5 分，并指出人类本可补充的上下文</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">DevEx 面向人类，AX 面向智能体：衡量智能体软件工作中的上下文健康度</div><div class="facts"><div class="fact"><span>核心问题</span>编码智能体的成败取决于人类给出的上下文，但现有评测大多只衡量输出，缺少对上下文质量的量化工具</div><div class="fact"><span>关键困难</span>输出指标无法反映人类侧上下文缺陷造成的摩擦，团队缺少结构化、可归因于人类输入的证据</div><div class="fact"><span>解决方案</span>提出 Agent Experience (AX)：基于开发者体验研究构建 CAFE(S) 框架，Clarity、Actionability、Fidelity、Efficiency 四维由语言模型评分并给出解释；用开发者调查、882 个真实会话评分与缺陷注入对照实验验证</div><div class="fact"><span>主要结果</span>Stack Overflow 调查中报告上下文问题者对 AI 有用性评价更低（各活动低 12-28%）；882 个会话中 Actionability 最差（59.6% 评分≤3，Fidelity 为 26.6%），会话越长评分越低；缺陷注入使 token 平均增加 91%，五个…</div><div class="fact"><span>未来方向</span>缺陷干预未能完全隔离，结论属探索性；Security 维度未纳入评测</div></div><div class="meta"><a href="https://arxiv.org/abs/2611.33480v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2611.33480v1" target="_blank" rel="noreferrer">PDF</a>Gratiana Fu, Josh Beitler, Brian Houck · First 2026-11-24 · Latest 2026-11-24</div><details class="abs"><summary>Abstract</summary><div>Coding agents succeed or fail in the context humans give them, yet most evaluations measure only output. Drawing on developer experience research, we introduce Agent Experience (AX), an instrument that scores session transcripts on four dimensions of the CAFE(S) framework: Clarity, Actionability, Fidelity, and Efficiency; Security, a gate rather than a friction dimension, is out of scope. A rubric-guided language model rates each dimension from 1 to 5 and explains what the human could have provided. We report on three studies that tested this model. In the Stack Overflow Developer Survey, respondents reporting context problems were less likely to rate AI as very useful in all seven activities examined (12-28%). Across 882 rated agentic sessions from a pilot sample of 1,000, Actionability received the lowest ratings (59.6% of ratings at or below 3, versus 26.6% for Fidelity), and ratings were lower in longer sessions. One researcher&#x27;s unblinded review of 15 randomly sampled sessions found all scores reasonable and explanations supported. In a controlled scenario, we injected context defects into one data-analysis task and ran it twelve times. Every defect condition used more tokens than the clean baseline (mean +91%), and five evaluator models flagged 50-85% of targeted dimensions and 14-36% of non-targeted dimensions. Fidelity defects were detected most consistently and Actionability defects least. Because interventions were imperfectly isolated, these results are exploratory. AX gives teams structured, actionable evidence about context-related friction that complements output and outcome measures.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2611.33390 roboarc: physical puzzles for robotic manipulation under spatial constraints roboarc：空间约束下机器人操作的物理谜题基准 qineng wang jianwen lyu pingyue zhang reuben tan xiaoyu huang tonghe zhang kangrui wang yelong shen jianfeng gao guanya shi ruohan zhang manling li many hard manipulation tasks come down to a spatial constraint that only a few motions satisfy, such as passing a part through a gap barely wider than itself or separating two interlocked parts. these motions depend on the exact geometry of each scene, so demonstrations and skills recorded elsewhere rarely transfer. we therefore ask: when manipulation hinges on spatial constraints, can robots reason out the right motions? we introduce roboarc, a benchmark of 90 tasks in six constraint types over rigid and soft materials, on three robots in mujoco. every task is a frozen scene with a physics-based grader and a verified reference solution that replays bit-identically. each task comes in a privileged regime, with the full simulator state and resets, and a standard regime with real-sensor inputs (camera images and proprioception) and a single attempt without resets. we evaluate seven coding agents and four vla policies, none trained on these tasks. the strongest agent, gpt-6 astra in codex, solves 86% of the tasks in the privileged regime and 43% in the standard regime, and the four vla policies, run zero-shot, solve none of their 18 one-arm puzzles. on 15 puzzles that gpt-6 astra solved in the privileged regime and failed in the standard regime, object poses add 4 points and part geometry 13, but both together add 36, from 24% to 60%. only 7% of the coding agents&#x27; failed runs pass more than half of a task, and 53% of the failed runs in the standard regime are stuck on a single step. frontier coding agents already reason out the right motions for many of these tasks once they know where the parts are and what shape they have. from their own sensors, in a single attempt, the strongest solves fewer than half of the tasks. the website can be found at https://roboarc.embodied-first-exam.ai 代码agent 免训练 评测基准 llm coding agent + mujoco 空间约束机器人操作 90个带物理判分与可比特复现参考解的冻结场景任务，分特权状态与真实传感器两种设定 许多操作任务取决于仅少数动作能满足的空间约束，机器人能否自行推理出正确动作 正确动作依赖每个场景的精确几何，别处采集的演示与技能难以迁移，零样本策略难以胜任 在mujoco中构建6类约束、刚性与软材料、3种机器人共90个任务，每任务配物理判分器与可重放参考解，并设特权与标准两种评测机制 gpt-6 astra在codex中特权模式解86%、标准模式43%；四个vla零样本在18个单臂任务全败；位姿与几何信息叠加使成功率由24%升至60% 仅靠自身传感器单次尝试时最强智能体不足半数成功，需提升从感知到约束推理的闭环能力" data-groups="代码Agent" data-training="免训练|评测基准" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2611.33390v1" target="_blank" rel="noreferrer">2611.33390</a><span class="date">2026-11-24</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2611.33390v1" target="_blank" rel="noreferrer">RoboARC: Physical Puzzles for Robotic Manipulation under Spatial Constraints</a><div class="authors">Qineng Wang, Jianwen Lyu, Pingyue Zhang et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM coding agent + MuJoCo</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span> <span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">空间约束机器人操作</td><td data-label="核心创新">90个带物理判分与可比特复现参考解的冻结场景任务，分特权状态与真实传感器两种设定</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">RoboARC：空间约束下机器人操作的物理谜题基准</div><div class="facts"><div class="fact"><span>核心问题</span>许多操作任务取决于仅少数动作能满足的空间约束，机器人能否自行推理出正确动作</div><div class="fact"><span>关键困难</span>正确动作依赖每个场景的精确几何，别处采集的演示与技能难以迁移，零样本策略难以胜任</div><div class="fact"><span>解决方案</span>在MuJoCo中构建6类约束、刚性与软材料、3种机器人共90个任务，每任务配物理判分器与可重放参考解，并设特权与标准两种评测机制</div><div class="fact"><span>主要结果</span>GPT-6 Astra在Codex中特权模式解86%、标准模式43%；四个VLA零样本在18个单臂任务全败；位姿与几何信息叠加使成功率由24%升至60%</div><div class="fact"><span>未来方向</span>仅靠自身传感器单次尝试时最强智能体不足半数成功，需提升从感知到约束推理的闭环能力</div></div><div class="meta"><a href="https://arxiv.org/abs/2611.33390v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2611.33390v1" target="_blank" rel="noreferrer">PDF</a><a href="https://roboarc.embodied-first-exam.ai" target="_blank" rel="noreferrer">Project1</a>Qineng Wang, Jianwen Lyu, Pingyue Zhang, Reuben Tan, Xiaoyu Huang, Tonghe Zhang, Kangrui Wang, Yelong Shen, Jianfeng Gao, Guanya Shi, Ruohan Zhang, Manling Li · 72 pages, 28 figures, 30 tables · First 2026-11-24 · Latest 2026-11-24</div><details class="abs"><summary>Abstract</summary><div>Many hard manipulation tasks come down to a spatial constraint that only a few motions satisfy, such as passing a part through a gap barely wider than itself or separating two interlocked parts. These motions depend on the exact geometry of each scene, so demonstrations and skills recorded elsewhere rarely transfer. We therefore ask: when manipulation hinges on spatial constraints, can robots reason out the right motions? We introduce RoboARC, a benchmark of 90 tasks in six constraint types over rigid and soft materials, on three robots in MuJoCo. Every task is a frozen scene with a physics-based grader and a verified reference solution that replays bit-identically. Each task comes in a Privileged regime, with the full simulator state and resets, and a Standard regime with real-sensor inputs (camera images and proprioception) and a single attempt without resets. We evaluate seven coding agents and four VLA policies, none trained on these tasks. The strongest agent, GPT-6 Astra in Codex, solves 86% of the tasks in the Privileged regime and 43% in the Standard regime, and the four VLA policies, run zero-shot, solve none of their 18 one-arm puzzles. On 15 puzzles that GPT-6 Astra solved in the Privileged regime and failed in the Standard regime, object poses add 4 points and part geometry 13, but both together add 36, from 24% to 60%. Only 7% of the coding agents&#x27; failed runs pass more than half of a task, and 53% of the failed runs in the Standard regime are stuck on a single step. Frontier coding agents already reason out the right motions for many of these tasks once they know where the parts are and what shape they have. From their own sensors, in a single attempt, the strongest solves fewer than half of the tasks. The website can be found at https://roboarc.embodied-first-exam.ai</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2611.33314 building a unified inline code editing model for github copilot 为 github copilot 构建统一的行程内代码编辑模型 microsoft codeai team microsoft vs code team julia gong benjamin liggett shengjie ma ulugbek abdullaev zhehui liao benjamin steenhoek gaurav mittal fuhui fang satarupa guha hang zhao anand mooga cheng long benjamin simmonds soojin choi luciana abud nathan halstead alexandru dima yu hu elsie nallipogu ai-assisted coding ranges from fully agentic coding to inline code suggestions in the editor. inline suggestions require predicting a developer&#x27;s most likely next edit from an editing session. the next edit may lie at the cursor, in nearby lines, or farther away, and one editing intent can span several of these. the preceding system queries separate completion, nearby edit, and long-distance edit models, each with its own output format, in a fixed sequence; it thus cannot express intents spanning distant locations in one response, can require several sequential model calls per suggestion, and prioritizes completion even when a correction would serve better. we present a unified model that predicts all three edit types in one output space: a sequence of anchored diff patches specifying locations, deleted lines, and added lines. this representation permits multiple edits per response, so the client can serve later edits from a cache without further model calls. we train this model in two phases, first unifying next edit and long-distance edit prediction, then adding code completion. we synthesize multi-edit supervision from single-edit data via model pseudolabeling and edit history playback. we use a binary llm-graded reward, a patch validity taxonomy shared by data filtering, reward, and evaluation, and grader boosting for targeted failure modes. phase 2 also adapts how the client processes and presents model outputs. in controlled online a/b experiments in github copilot, phase 1 significantly reduces time to display by 6.77% and output tokens by 58.93% relative to the three-model baseline. in phase 2, the 3-in-1 model and client adaptations reduce dismissed suggestions per user by 10.06% relative to the 2-in-1 model paired with the completion model. throughout this report, we also share our methodology and learnings in evaluation, training, and end-to-end model and system design. 代码agent sft rlvr 代码大语言模型 + 锚定 diff 补丁 编辑器内联代码编辑预测 用一段锚定 diff 补丁序列，统一预测光标处、附近和远距离编辑 原系统串行调用补全、近邻编辑、远距离编辑三个模型，输出格式各异，无法一次响应表达跨远距离意图，且补全被优先于纠正 单编辑数据缺少多编辑监督；多次串行调用推高时延与 token；固定顺序难以按需优先纠正类编辑 输出统一为锚定 diff 补丁序列，单次响应含多编辑并可客户端缓存复用；两阶段训练先合并 next-edit 与远距离编辑再加补全；伪标注加编辑历史回放合成多编辑监督，配 llm 二值奖励与共享补丁合法性分类法 copilot 在线 a/b：phase 1 展示时延降 6.77%、输出 token 降 58.93%（对比三模型基线）；phase 2 人均被弃建议降 10.06% " data-groups="代码Agent" data-training="SFT|RLVR" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2611.33314v1" target="_blank" rel="noreferrer">2611.33314</a><span class="date">2026-11-24</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2611.33314v1" target="_blank" rel="noreferrer">Building a Unified Inline Code Editing Model for GitHub Copilot</a><div class="authors">Microsoft CodeAI Team, Microsoft VS Code Team, Julia Gong et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">代码大语言模型 + 锚定 diff 补丁</td><td data-label="训练方法"><span class="chip t-SFT">SFT</span> <span class="chip t-RLVR">RLVR</span></td><td data-label="应用场景">编辑器内联代码编辑预测</td><td data-label="核心创新">用一段锚定 diff 补丁序列，统一预测光标处、附近和远距离编辑</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">为 GitHub Copilot 构建统一的行程内代码编辑模型</div><div class="facts"><div class="fact"><span>核心问题</span>原系统串行调用补全、近邻编辑、远距离编辑三个模型，输出格式各异，无法一次响应表达跨远距离意图，且补全被优先于纠正</div><div class="fact"><span>关键困难</span>单编辑数据缺少多编辑监督；多次串行调用推高时延与 token；固定顺序难以按需优先纠正类编辑</div><div class="fact"><span>解决方案</span>输出统一为锚定 diff 补丁序列，单次响应含多编辑并可客户端缓存复用；两阶段训练先合并 next-edit 与远距离编辑再加补全；伪标注加编辑历史回放合成多编辑监督，配 LLM 二值奖励与共享补丁合法性分类法</div><div class="fact"><span>主要结果</span>Copilot 在线 A/B：Phase 1 展示时延降 6.77%、输出 token 降 58.93%（对比三模型基线）；Phase 2 人均被弃建议降 10.06%</div></div><div class="meta"><a href="https://arxiv.org/abs/2611.33314v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2611.33314v1" target="_blank" rel="noreferrer">PDF</a>Microsoft CodeAI Team, Microsoft VS Code Team, Julia Gong, Benjamin Liggett, Shengjie Ma, Ulugbek Abdullaev, Zhehui Liao, Benjamin Steenhoek, Gaurav Mittal, Fuhui Fang, Satarupa Guha, Hang Zhao, Anand Mooga, Cheng Long, Benjamin Simmonds, Soojin Choi, Luciana Abud, Nathan Halstead, Alexandru Dima, Yu Hu, Elsie Nallipogu · 67 pages, 31 figures, 21 tables · First 2026-11-24 · Latest 2026-11-24</div><details class="abs"><summary>Abstract</summary><div>AI-assisted coding ranges from fully agentic coding to inline code suggestions in the editor. Inline suggestions require predicting a developer&#x27;s most likely next edit from an editing session. The next edit may lie at the cursor, in nearby lines, or farther away, and one editing intent can span several of these. The preceding system queries separate completion, nearby edit, and long-distance edit models, each with its own output format, in a fixed sequence; it thus cannot express intents spanning distant locations in one response, can require several sequential model calls per suggestion, and prioritizes completion even when a correction would serve better. We present a unified model that predicts all three edit types in one output space: a sequence of anchored diff patches specifying locations, deleted lines, and added lines. This representation permits multiple edits per response, so the client can serve later edits from a cache without further model calls. We train this model in two phases, first unifying next edit and long-distance edit prediction, then adding code completion. We synthesize multi-edit supervision from single-edit data via model pseudolabeling and edit history playback. We use a binary LLM-graded reward, a patch validity taxonomy shared by data filtering, reward, and evaluation, and grader boosting for targeted failure modes. Phase 2 also adapts how the client processes and presents model outputs. In controlled online A/B experiments in GitHub Copilot, Phase 1 significantly reduces time to display by 6.77% and output tokens by 58.93% relative to the three-model baseline. In Phase 2, the 3-in-1 model and client adaptations reduce dismissed suggestions per user by 10.06% relative to the 2-in-1 model paired with the completion model. Throughout this report, we also share our methodology and learnings in evaluation, training, and end-to-end model and system design.</div></details></td></tr></tbody></table></div>
+    <details class="history"><summary>History</summary><div class="history-list"><a href="20261128_0945.html">20261128_0945</a>
+<a href="20261126_1001.html">20261126_1001</a>
+<a href="20261125_1054.html">20261125_1054</a>
+<a href="20261124_1217.html">20261124_1217</a>
+<a href="20261123_0758.html">20261123_0758</a>
+<a href="20261122_0744.html">20261122_0744</a>
+<a href="20261121_0832.html">20261121_0832</a>
+<a href="20261120_0903.html">20261120_0903</a>
+<a href="20261119_0856.html">20261119_0856</a>
+<a href="20261118_0931.html">20261118_0931</a>
+<a href="20261117_1034.html">20261117_1034</a>
+<a href="20261106_0759.html">20261106_0759</a>
+<a href="20261105_1720.html">20261105_1720</a>
+<a href="20261102_0632.html">20261102_0632</a>
+<a href="20261101_0606.html">20261101_0606</a>
+<a href="20261031_0645.html">20261031_0645</a>
+<a href="20261030_2201.html">20261030_2201</a>
+<a href="20261030_2151.html">20261030_2151</a>
+<a href="20261030_2130.html">20261030_2130</a>
+<a href="20261030_0704.html">20261030_0704</a>
+<a href="20261029_0656.html">20261029_0656</a>
+<a href="20261028_0648.html">20261028_0648</a>
+<a href="20261027_0659.html">20261027_0659</a>
+<a href="20261026_0525.html">20261026_0525</a>
+<a href="20261025_0522.html">20261025_0522</a>
+<a href="20261024_0547.html">20261024_0547</a>
+<a href="20261023_0606.html">20261023_0606</a>
+<a href="20261022_0603.html">20261022_0603</a>
+<a href="20261021_0601.html">20261021_0601</a>
+<a href="20261020_0643.html">20261020_0643</a>
+<a href="20261019_0512.html">20261019_0512</a>
+<a href="20261018_0511.html">20261018_0511</a>
+<a href="20261017_0552.html">20261017_0552</a>
+<a href="20261016_0554.html">20261016_0554</a>
+<a href="20261015_0600.html">20261015_0600</a>
+<a href="20261014_0711.html">20261014_0711</a>
+<a href="20261013_0912.html">20261013_0912</a>
+<a href="20261012_0637.html">20261012_0637</a>
+<a href="20261011_0608.html">20261011_0608</a>
+<a href="20261010_0700.html">20261010_0700</a>
+<a href="20261009_0737.html">20261009_0737</a>
+<a href="20261008_0725.html">20261008_0725</a>
+<a href="20261007_0651.html">20261007_0651</a>
+<a href="20261006_0832.html">20261006_0832</a>
+<a href="20261005_0608.html">20261005_0608</a>
+<a href="20261004_0557.html">20261004_0557</a>
+<a href="20261003_0656.html">20261003_0656</a>
+<a href="20261002_0658.html">20261002_0658</a>
+<a href="20261001_0646.html">20261001_0646</a>
+<a href="20260930_1209.html">20260930_1209</a>
+<a href="20260930_1005.html">20260930_1005</a>
+<a href="20260930_0656.html">20260930_0656</a>
+<a href="20260929_0737.html">20260929_0737</a>
+<a href="20260928_0546.html">20260928_0546</a>
+<a href="20260927_0552.html">20260927_0552</a>
+<a href="20260926_0604.html">20260926_0604</a>
+<a href="20260925_0600.html">20260925_0600</a>
+<a href="20260924_1505.html">20260924_1505</a>
+<a href="20260924_1308.html">20260924_1308</a>
+<a href="20260924_1112.html">20260924_1112</a>
+<a href="20260924_0601.html">20260924_0601</a>
+<a href="20260923_1530.html">20260923_1530</a>
+<a href="20260923_1508.html">20260923_1508</a>
+<a href="20260923_0559.html">20260923_0559</a>
+<a href="20260923_0546.html">20260923_0546</a>
+<a href="20260922_0634.html">20260922_0634</a>
+<a href="20260922_0624.html">20260922_0624</a>
+<a href="20260921_0526.html">20260921_0526</a>
+<a href="20260921_0509.html">20260921_0509</a>
+<a href="20260920_0525.html">20260920_0525</a>
+<a href="20260920_0514.html">20260920_0514</a>
+<a href="20260919_0536.html">20260919_0536</a>
+<a href="20260919_0523.html">20260919_0523</a>
+<a href="20260918_0605.html">20260918_0605</a>
+<a href="20260918_0553.html">20260918_0553</a>
+<a href="20260917_0604.html">20260917_0604</a>
+<a href="20260916_0606.html">20260916_0606</a>
+<a href="20260916_0554.html">20260916_0554</a>
+<a href="20260915_0627.html">20260915_0627</a>
+<a href="20260915_0618.html">20260915_0618</a>
+<a href="20260913_0522.html">20260913_0522</a>
+<a href="20260913_0510.html">20260913_0510</a>
+<a href="20260912_0541.html">20260912_0541</a>
+<a href="20260912_0530.html">20260912_0530</a>
+<a href="20260911_0534.html">20260911_0534</a>
+<a href="20260911_0521.html">20260911_0521</a>
+<a href="20260910_0539.html">20260910_0539</a>
+<a href="20260910_0528.html">20260910_0528</a>
+<a href="20260909_0547.html">20260909_0547</a>
+<a href="20260909_0533.html">20260909_0533</a>
+<a href="20260908_0559.html">20260908_0559</a>
+<a href="20260908_0553.html">20260908_0553</a>
+<a href="20260907_0513.html">20260907_0513</a>
+<a href="20260907_0500.html">20260907_0500</a>
+<a href="20260906_0507.html">20260906_0507</a>
+<a href="20260906_0453.html">20260906_0453</a>
+<a href="20260905_0523.html">20260905_0523</a>
+<a href="20260905_0512.html">20260905_0512</a>
+<a href="20260904_0540.html">20260904_0540</a>
+<a href="20260904_0533.html">20260904_0533</a>
+<a href="20260903_0545.html">20260903_0545</a>
+<a href="20260903_0530.html">20260903_0530</a>
+<a href="20260902_0544.html">20260902_0544</a>
+<a href="20260902_0533.html">20260902_0533</a>
+<a href="20260901_0712.html">20260901_0712</a>
+<a href="20260901_0706.html">20260901_0706</a>
+<a href="20260831_0555.html">20260831_0555</a>
+<a href="20260831_0548.html">20260831_0548</a>
+<a href="20260830_0540.html">20260830_0540</a>
+<a href="20260830_0528.html">20260830_0528</a>
+<a href="20260829_1004.html">20260829_1004</a>
+<a href="20260829_0959.html">20260829_0959</a>
+<a href="20260828_1134.html">20260828_1134</a>
+<a href="20260828_1025.html">20260828_1025</a>
+<a href="20260827_0547.html">20260827_0547</a>
+<a href="20260827_0533.html">20260827_0533</a>
+<a href="20260826_0339.html">20260826_0339</a>
+<a href="20260826_0326.html">20260826_0326</a>
+<a href="20260825_0337.html">20260825_0337</a>
+<a href="20260825_0324.html">20260825_0324</a>
+<a href="20260824_0329.html">20260824_0329</a>
+<a href="20260824_0318.html">20260824_0318</a>
+<a href="20260823_0330.html">20260823_0330</a>
+<a href="20260823_0319.html">20260823_0319</a>
+<a href="20260822_0332.html">20260822_0332</a>
+<a href="20260822_0322.html">20260822_0322</a>
+<a href="20260821_0338.html">20260821_0338</a>
+<a href="20260821_0326.html">20260821_0326</a>
+<a href="20260820_0343.html">20260820_0343</a>
+<a href="20260820_0335.html">20260820_0335</a>
+<a href="20260819_0338.html">20260819_0338</a>
+<a href="20260819_0324.html">20260819_0324</a>
+<a href="20260818_0335.html">20260818_0335</a>
+<a href="20260818_0323.html">20260818_0323</a>
+<a href="20260817_0328.html">20260817_0328</a>
+<a href="20260816_0328.html">20260816_0328</a>
+<a href="20260816_0318.html">20260816_0318</a>
+<a href="20260815_0352.html">20260815_0352</a>
+<a href="20260815_0344.html">20260815_0344</a>
+<a href="20260814_0359.html">20260814_0359</a>
+<a href="20260814_0354.html">20260814_0354</a>
+<a href="20260813_0403.html">20260813_0403</a>
+<a href="20260813_0359.html">20260813_0359</a>
+<a href="20260812_0404.html">20260812_0404</a>
+<a href="20260812_0358.html">20260812_0358</a>
+<a href="20260811_0357.html">20260811_0357</a>
+<a href="20260811_0352.html">20260811_0352</a>
+<a href="20260810_0341.html">20260810_0341</a>
+<a href="20260810_0329.html">20260810_0329</a>
+<a href="20260809_0338.html">20260809_0338</a>
+<a href="20260809_0325.html">20260809_0325</a>
+<a href="20260808_0356.html">20260808_0356</a>
+<a href="20260808_0348.html">20260808_0348</a>
+<a href="20260807_0844.html">20260807_0844</a>
+<a href="20260807_0838.html">20260807_0838</a>
+<a href="20260806_0437.html">20260806_0437</a>
+<a href="20260806_0422.html">20260806_0422</a>
+<a href="20260805_0439.html">20260805_0439</a>
+<a href="20260805_0422.html">20260805_0422</a>
+<a href="20260804_0437.html">20260804_0437</a>
+<a href="20260804_0423.html">20260804_0423</a>
+<a href="20260803_0416.html">20260803_0416</a>
+<a href="20260802_0414.html">20260802_0414</a>
+<a href="20260802_0408.html">20260802_0408</a>
+<a href="20260801_0426.html">20260801_0426</a>
+<a href="20260801_0416.html">20260801_0416</a>
+<a href="20260731_0421.html">20260731_0421</a>
+<a href="20260731_0413.html">20260731_0413</a>
+<a href="20260730_0416.html">20260730_0416</a>
+<a href="20260730_0410.html">20260730_0410</a>
+<a href="20260729_0413.html">20260729_0413</a>
+<a href="20260728_0417.html">20260728_0417</a>
+<a href="20260727_0416.html">20260727_0416</a>
+<a href="20260727_0411.html">20260727_0411</a>
+<a href="20260726_0414.html">20260726_0414</a>
+<a href="20260726_0409.html">20260726_0409</a>
+<a href="20260725_0432.html">20260725_0432</a>
+<a href="20260725_0415.html">20260725_0415</a>
+<a href="20260724_0419.html">20260724_0419</a>
+<a href="20260724_0410.html">20260724_0410</a>
+<a href="20260723_0418.html">20260723_0418</a>
+<a href="20260723_0415.html">20260723_0415</a>
+<a href="20260722_0423.html">20260722_0423</a>
+<a href="20260722_0418.html">20260722_0418</a>
+<a href="20260721_0427.html">20260721_0427</a>
+<a href="20260721_0418.html">20260721_0418</a>
+<a href="20260720_0411.html">20260720_0411</a>
+<a href="20260720_0406.html">20260720_0406</a>
+<a href="20260719_0407.html">20260719_0407</a>
+<a href="20260719_0403.html">20260719_0403</a>
+<a href="20260718_0413.html">20260718_0413</a>
+<a href="20260718_0403.html">20260718_0403</a>
+<a href="20260717_0408.html">20260717_0408</a>
+<a href="20260717_0359.html">20260717_0359</a>
+<a href="20260716_0417.html">20260716_0417</a>
+<a href="20260716_0405.html">20260716_0405</a>
+<a href="20260715_0420.html">20260715_0420</a>
+<a href="20260715_0407.html">20260715_0407</a>
+<a href="20260714_0421.html">20260714_0421</a>
+<a href="20260714_0409.html">20260714_0409</a>
+<a href="20260713_0409.html">20260713_0409</a>
+<a href="20260713_0405.html">20260713_0405</a>
+<a href="20260712_0409.html">20260712_0409</a>
+<a href="20260712_0402.html">20260712_0402</a>
+<a href="20260711_0439.html">20260711_0439</a>
+<a href="20260711_0418.html">20260711_0418</a>
+<a href="20260710_0454.html">20260710_0454</a>
+<a href="20260710_0444.html">20260710_0444</a>
+<a href="20260709_0426.html">20260709_0426</a>
+<a href="20260709_0419.html">20260709_0419</a>
+<a href="20260708_0455.html">20260708_0455</a>
+<a href="20260708_0448.html">20260708_0448</a>
+<a href="20260707_0456.html">20260707_0456</a>
+<a href="20260707_0451.html">20260707_0451</a>
+<a href="20260706_0421.html">20260706_0421</a>
+<a href="20260706_0410.html">20260706_0410</a>
+<a href="20260705_0415.html">20260705_0415</a>
+<a href="20260705_0407.html">20260705_0407</a>
+<a href="20260704_0421.html">20260704_0421</a>
+<a href="20260704_0413.html">20260704_0413</a>
+<a href="20260703_0425.html">20260703_0425</a>
+<a href="20260703_0417.html">20260703_0417</a>
+<a href="20260702_0452.html">20260702_0452</a>
+<a href="20260702_0447.html">20260702_0447</a>
+<a href="20260701_0502.html">20260701_0502</a>
+<a href="20260701_0455.html">20260701_0455</a>
+<a href="20260630_0454.html">20260630_0454</a>
+<a href="20260630_0452.html">20260630_0452</a>
+<a href="20260629_0420.html">20260629_0420</a>
+<a href="20260629_0410.html">20260629_0410</a>
+<a href="20260628_0423.html">20260628_0423</a>
+<a href="20260627_0450.html">20260627_0450</a>
+<a href="20260627_0430.html">20260627_0430</a>
+<a href="20260626_1438.html">20260626_1438</a>
+<a href="20260626_0502.html">20260626_0502</a>
+<a href="20260625_0455.html">20260625_0455</a>
+<a href="20260624_0505.html">20260624_0505</a>
+<a href="20260623_0535.html">20260623_0535</a>
+<a href="20260622_0445.html">20260622_0445</a>
+<a href="20260621_0422.html">20260621_0422</a>
+<a href="20260620_0442.html">20260620_0442</a>
+<a href="20260619_0531.html">20260619_0531</a>
+<a href="20260618_0519.html">20260618_0519</a>
+<a href="20260617_0545.html">20260617_0545</a>
+<a href="20260616_0549.html">20260616_0549</a>
+<a href="20260615_0423.html">20260615_0423</a>
+<a href="20260614_0423.html">20260614_0423</a>
+<a href="20260613_0505.html">20260613_0505</a>
+<a href="20260612_0528.html">20260612_0528</a>
+<a href="20260611_0528.html">20260611_0528</a>
+<a href="20260610_0504.html">20260610_0504</a>
+<a href="20260609_0514.html">20260609_0514</a>
+<a href="20260608_0421.html">20260608_0421</a>
+<a href="20260607_0418.html">20260607_0418</a>
+<a href="20260606_0451.html">20260606_0451</a>
+<a href="20260604_0557.html">20260604_0557</a>
+<a href="20260603_0556.html">20260603_0556</a>
+<a href="20260602_0615.html">20260602_0615</a>
+<a href="20260601_0419.html">20260601_0419</a>
+<a href="20260531_0414.html">20260531_0414</a>
+<a href="20260530_0512.html">20260530_0512</a>
+<a href="20260529_0515.html">20260529_0515</a>
+<a href="20260527_0459.html">20260527_0459</a>
+<a href="20260526_0426.html">20260526_0426</a>
+<a href="20260525_0417.html">20260525_0417</a>
+<a href="20260524_0411.html">20260524_0411</a>
+<a href="20260523_0445.html">20260523_0445</a>
+<a href="20260522_0454.html">20260522_0454</a>
+<a href="20260521_0508.html">20260521_0508</a>
+<a href="20260520_0449.html">20260520_0449</a>
+<a href="20260519_0442.html">20260519_0442</a>
+<a href="20260518_0409.html">20260518_0409</a>
+<a href="20260517_0425.html">20260517_0425</a>
+<a href="20260516_0436.html">20260516_0436</a>
+<a href="20260515_0457.html">20260515_0457</a>
+<a href="20260514_0507.html">20260514_0507</a>
+<a href="20260513_0503.html">20260513_0503</a>
+<a href="20260512_0505.html">20260512_0505</a>
+<a href="20260511_0418.html">20260511_0418</a>
+<a href="20260510_0414.html">20260510_0414</a>
+<a href="20260509_0426.html">20260509_0426</a>
+<a href="20260508_0435.html">20260508_0435</a>
+<a href="20260507_0454.html">20260507_0454</a>
+<a href="20260506_0427.html">20260506_0427</a>
+<a href="20260505_0436.html">20260505_0436</a>
+<a href="20260504_0410.html">20260504_0410</a>
+<a href="20260503_0414.html">20260503_0414</a>
+<a href="20260502_0426.html">20260502_0426</a>
+<a href="20260501_0429.html">20260501_0429</a>
+<a href="20260430_0430.html">20260430_0430</a>
+<a href="20260429_0437.html">20260429_0437</a>
+<a href="20260428_0429.html">20260428_0429</a>
+<a href="20260427_0405.html">20260427_0405</a>
+<a href="20260426_0404.html">20260426_0404</a>
+<a href="20260425_0410.html">20260425_0410</a>
+<a href="20260424_0430.html">20260424_0430</a>
+<a href="20260423_0426.html">20260423_0426</a>
+<a href="20260422_0424.html">20260422_0424</a>
+<a href="20260421_0418.html">20260421_0418</a>
+<a href="20260420_0359.html">20260420_0359</a>
+<a href="20260419_0358.html">20260419_0358</a>
+<a href="20260418_0415.html">20260418_0415</a>
+<a href="20260417_0421.html">20260417_0421</a>
+<a href="20260416_0425.html">20260416_0425</a>
+<a href="20260415_0426.html">20260415_0426</a>
+<a href="20260414_0423.html">20260414_0423</a>
+<a href="20260413_0352.html">20260413_0352</a>
+<a href="20260412_0347.html">20260412_0347</a>
+<a href="20260411_0356.html">20260411_0356</a>
+<a href="20260410_0412.html">20260410_0412</a>
+<a href="20260409_0411.html">20260409_0411</a>
+<a href="20260407_0404.html">20260407_0404</a>
+<a href="20260406_0347.html">20260406_0347</a>
+<a href="20260405_0344.html">20260405_0344</a>
+<a href="20260404_0350.html">20260404_0350</a>
+<a href="20260403_0400.html">20260403_0400</a>
+<a href="20260401_0408.html">20260401_0408</a>
+<a href="20260331_0407.html">20260331_0407</a>
+<a href="20260329_0347.html">20260329_0347</a>
+<a href="20260328_0350.html">20260328_0350</a>
+<a href="20260326_0357.html">20260326_0357</a>
+<a href="20260325_0405.html">20260325_0405</a>
+<a href="20260324_0400.html">20260324_0400</a>
+<a href="20260323_0342.html">20260323_0342</a>
+<a href="20260322_0340.html">20260322_0340</a>
+<a href="20260321_0347.html">20260321_0347</a>
+<a href="20260320_0356.html">20260320_0356</a>
+<a href="20260319_0358.html">20260319_0358</a>
+<a href="20260318_0405.html">20260318_0405</a>
+<a href="20260317_0401.html">20260317_0401</a>
+<a href="20260316_0343.html">20260316_0343</a>
+<a href="20260315_0341.html">20260315_0341</a>
+<a href="20260314_0344.html">20260314_0344</a>
+<a href="20260313_0352.html">20260313_0352</a>
+<a href="20260312_0352.html">20260312_0352</a>
+<a href="20260311_0347.html">20260311_0347</a>
+<a href="20260310_0350.html">20260310_0350</a>
+<a href="20260309_0338.html">20260309_0338</a>
+<a href="20260308_0337.html">20260308_0337</a>
+<a href="20260307_0347.html">20260307_0347</a>
+<a href="20260306_0402.html">20260306_0402</a>
+<a href="20260305_0348.html">20260305_0348</a>
+<a href="20260304_0348.html">20260304_0348</a>
+<a href="20260303_0348.html">20260303_0348</a>
+<a href="20260302_0336.html">20260302_0336</a>
+<a href="20260301_0339.html">20260301_0339</a>
+<a href="20260228_0348.html">20260228_0348</a>
+<a href="20260227_0354.html">20260227_0354</a>
+<a href="20260226_0402.html">20260226_0402</a>
+<a href="20260225_0404.html">20260225_0404</a>
+<a href="20260224_0406.html">20260224_0406</a>
+<a href="20260223_0338.html">20260223_0338</a>
+<a href="20260222_0339.html">20260222_0339</a>
+<a href="20260221_0345.html">20260221_0345</a>
+<a href="20260220_0348.html">20260220_0348</a>
+<a href="20260219_0358.html">20260219_0358</a>
+<a href="20260218_0358.html">20260218_0358</a>
+<a href="20260217_0343.html">20260217_0343</a>
+<a href="20260216_0339.html">20260216_0339</a>
+<a href="20260215_0338.html">20260215_0338</a>
+<a href="20260213_0401.html">20260213_0401</a>
+<a href="20260212_0404.html">20260212_0404</a>
+<a href="20260210_0409.html">20260210_0409</a>
+<a href="20260208_0339.html">20260208_0339</a>
+<a href="20260207_0349.html">20260207_0349</a>
+<a href="20260206_0347.html">20260206_0347</a>
+<a href="20260205_0346.html">20260205_0346</a>
+<a href="20260204_0354.html">20260204_0354</a>
+<a href="20260202_0337.html">20260202_0337</a>
+<a href="20260201_0333.html">20260201_0333</a>
+<a href="20260131_0345.html">20260131_0345</a>
+<a href="20260130_0341.html">20260130_0341</a>
+<a href="20260129_0344.html">20260129_0344</a>
+<a href="20260128_0341.html">20260128_0341</a>
+<a href="20260127_0338.html">20260127_0338</a>
+<a href="20260126_0330.html">20260126_0330</a>
+<a href="20260125_0329.html">20260125_0329</a>
+<a href="20260124_0337.html">20260124_0337</a>
+<a href="20260123_0337.html">20260123_0337</a>
+<a href="20260122_0343.html">20260122_0343</a>
+<a href="20260121_0424.html">20260121_0424</a>
+<a href="20260119_0329.html">20260119_0329</a>
+<a href="20260118_0327.html">20260118_0327</a>
+<a href="20260117_0332.html">20260117_0332</a>
+<a href="20260116_0339.html">20260116_0339</a>
+<a href="20260115_0334.html">20260115_0334</a>
+<a href="20260114_0333.html">20260114_0333</a>
+<a href="20260113_0334.html">20260113_0334</a>
+<a href="20260112_0331.html">20260112_0331</a>
+<a href="20260111_0329.html">20260111_0329</a>
+<a href="20260110_0333.html">20260110_0333</a>
+<a href="20260109_0334.html">20260109_0334</a>
+<a href="20260108_0335.html">20260108_0335</a>
+<a href="20260107_0330.html">20260107_0330</a>
+<a href="20260106_0336.html">20260106_0336</a>
+<a href="20260105_0328.html">20260105_0328</a>
+<a href="20260104_0328.html">20260104_0328</a>
+<a href="20260103_0325.html">20260103_0325</a>
+<a href="20260102_0339.html">20260102_0339</a>
+<a href="20260101_0329.html">20260101_0329</a>
+<a href="20251231_0333.html">20251231_0333</a>
+<a href="20251230_0332.html">20251230_0332</a>
+<a href="20251229_0329.html">20251229_0329</a>
+<a href="20251228_0332.html">20251228_0332</a>
+<a href="20251227_0329.html">20251227_0329</a>
+<a href="20251226_0330.html">20251226_0330</a>
+<a href="20251225_0329.html">20251225_0329</a>
+<a href="20251224_0331.html">20251224_0331</a>
+<a href="20251223_0332.html">20251223_0332</a>
+<a href="20251222_0328.html">20251222_0328</a>
+<a href="20251221_0329.html">20251221_0329</a>
+<a href="20251220_0330.html">20251220_0330</a>
+<a href="20251219_0330.html">20251219_0330</a>
+<a href="20251218_0345.html">20251218_0345</a>
+<a href="20251217_0332.html">20251217_0332</a>
+<a href="20251216_0333.html">20251216_0333</a>
+<a href="20251215_0333.html">20251215_0333</a>
+<a href="20251214_0327.html">20251214_0327</a>
+<a href="20251212_0333.html">20251212_0333</a>
+<a href="20251211_0331.html">20251211_0331</a>
+<a href="20251210_0332.html">20251210_0332</a>
+<a href="20251209_0331.html">20251209_0331</a>
+<a href="20251208_0328.html">20251208_0328</a>
+<a href="20251207_0327.html">20251207_0327</a>
+<a href="20251206_0330.html">20251206_0330</a>
+<a href="20251205_0331.html">20251205_0331</a>
+<a href="20251204_0331.html">20251204_0331</a>
+<a href="20251203_0333.html">20251203_0333</a>
+<a href="20251202_0335.html">20251202_0335</a>
+<a href="20251201_0328.html">20251201_0328</a>
+<a href="20251130_0327.html">20251130_0327</a>
+<a href="20251129_0328.html">20251129_0328</a>
+<a href="20251128_0327.html">20251128_0327</a>
+<a href="20251127_0327.html">20251127_0327</a>
+<a href="20251126_0329.html">20251126_0329</a>
+<a href="20251125_0327.html">20251125_0327</a>
+<a href="20251124_0327.html">20251124_0327</a>
+<a href="20251123_0326.html">20251123_0326</a>
+<a href="20251122_0328.html">20251122_0328</a>
+<a href="20251121_0328.html">20251121_0328</a>
+<a href="20251120_0329.html">20251120_0329</a>
+<a href="20251119_0328.html">20251119_0328</a>
+<a href="20251118_0328.html">20251118_0328</a>
+<a href="20251117_0326.html">20251117_0326</a>
+<a href="20251116_0325.html">20251116_0325</a>
+<a href="20251115_0327.html">20251115_0327</a>
+<a href="20251114_0328.html">20251114_0328</a>
+<a href="20251113_0330.html">20251113_0330</a>
+<a href="20251112_0329.html">20251112_0329</a>
+<a href="20251111_0328.html">20251111_0328</a>
+<a href="20251110_0325.html">20251110_0325</a>
+<a href="20251109_0326.html">20251109_0326</a>
+<a href="20251108_0328.html">20251108_0328</a>
+<a href="20251107_0328.html">20251107_0328</a>
+<a href="20251106_0329.html">20251106_0329</a>
+<a href="20251105_0326.html">20251105_0326</a>
+<a href="20251104_0327.html">20251104_0327</a>
+<a href="20251103_0324.html">20251103_0324</a>
+<a href="20251102_0326.html">20251102_0326</a>
+<a href="20251101_0324.html">20251101_0324</a>
+<a href="20251031_0328.html">20251031_0328</a>
+<a href="20251030_0330.html">20251030_0330</a>
+<a href="20251029_0329.html">20251029_0329</a>
+<a href="20251028_0329.html">20251028_0329</a>
+<a href="20251027_0322.html">20251027_0322</a>
+<a href="20251026_0327.html">20251026_0327</a>
+<a href="20251025_0331.html">20251025_0331</a>
+<a href="20251024_0329.html">20251024_0329</a>
+<a href="20251023_0329.html">20251023_0329</a>
+<a href="20251022_0330.html">20251022_0330</a>
+<a href="20251021_0331.html">20251021_0331</a>
+<a href="20251020_0328.html">20251020_0328</a>
+<a href="20251019_0321.html">20251019_0321</a>
+<a href="20251018_0327.html">20251018_0327</a>
+<a href="20251017_0320.html">20251017_0320</a>
+<a href="20251016_0328.html">20251016_0328</a>
+<a href="20251015_0328.html">20251015_0328</a>
+<a href="20251014_0323.html">20251014_0323</a>
+<a href="20251011_0328.html">20251011_0328</a>
+<a href="20251010_0330.html">20251010_0330</a>
+<a href="20251009_0321.html">20251009_0321</a>
+<a href="20251008_0343.html">20251008_0343</a>
+<a href="20251007_0353.html">20251007_0353</a>
+<a href="20251006_0325.html">20251006_0325</a>
+<a href="20251005_0350.html">20251005_0350</a>
+<a href="20251004_0352.html">20251004_0352</a>
+<a href="20251003_0352.html">20251003_0352</a>
+<a href="20251002_0356.html">20251002_0356</a>
+<a href="20251001_0321.html">20251001_0321</a>
+<a href="20250925_0335.html">20250925_0335</a>
+<a href="20250924_0350.html">20250924_0350</a>
+<a href="20250923_0348.html">20250923_0348</a>
+<a href="20250922_0346.html">20250922_0346</a>
+<a href="20250921_0345.html">20250921_0345</a>
+<a href="20250920_0342.html">20250920_0342</a>
+<a href="20250919_0346.html">20250919_0346</a>
+<a href="20250918_0342.html">20250918_0342</a>
+<a href="20250917_0336.html">20250917_0336</a>
+<a href="20250916_0333.html">20250916_0333</a>
+<a href="20250915_0333.html">20250915_0333</a>
+<a href="20250914_0328.html">20250914_0328</a>
+<a href="20250913_0322.html">20250913_0322</a>
+<a href="20250912_0335.html">20250912_0335</a>
+<a href="20250911_0337.html">20250911_0337</a>
+<a href="20250910_0338.html">20250910_0338</a>
+<a href="20250909_0341.html">20250909_0341</a>
+<a href="20250908_0342.html">20250908_0342</a>
+<a href="20250907_0333.html">20250907_0333</a>
+<a href="20250906_0350.html">20250906_0350</a>
+<a href="20250905_0319.html">20250905_0319</a>
+<a href="20250904_0323.html">20250904_0323</a>
+<a href="20250903_0355.html">20250903_0355</a>
+<a href="20250902_0325.html">20250902_0325</a>
+<a href="20250901_0355.html">20250901_0355</a>
+<a href="20250831_0355.html">20250831_0355</a>
+<a href="20250830_0356.html">20250830_0356</a>
+<a href="20250829_0355.html">20250829_0355</a>
+<a href="20250828_0333.html">20250828_0333</a>
+<a href="20250827_1654.html">20250827_1654</a>
+<a href="20250827_1602.html">20250827_1602</a>
+<a href="20250827_1557.html">20250827_1557</a>
+<a href="20250827_0320.html">20250827_0320</a>
+<a href="20250826_0320.html">20250826_0320</a>
+<a href="20250825_1752.html">20250825_1752</a>
+<a href="20250825_1709.html">20250825_1709</a>
+<a href="20250825_1652.html">20250825_1652</a>
+<a href="20250825_1647.html">20250825_1647</a>
+<a href="20250825_1645.html">20250825_1645</a>
+<a href="20250825_1631.html">20250825_1631</a>
+<a href="20250825_1606.html">20250825_1606</a>
+<a href="20250825_1559.html">20250825_1559</a>
+<a href="20250825_1558.html">20250825_1558</a>
+<a href="20250825_1556.html">20250825_1556</a>
+<a href="20250825_1531.html">20250825_1531</a>
+<a href="20250825_1525.html">20250825_1525</a>
+<a href="20250825_1516.html">20250825_1516</a>
+<a href="20250825_1450.html">20250825_1450</a>
+<a href="20250825_1444.html">20250825_1444</a>
+<a href="20250825_1438.html">20250825_1438</a>
+<a href="20250825_1414.html">20250825_1414</a>
+<a href="20250825_1413.html">20250825_1413</a>
+<a href="20250825_1410.html">20250825_1410</a>
+<a href="20250825_1408.html">20250825_1408</a>
+<a href="20250825_1405.html">20250825_1405</a>
+<a href="20250825_1401.html">20250825_1401</a>
+<a href="20250825_1355.html">20250825_1355</a>
+<a href="20250825_1347.html">20250825_1347</a>
+<a href="20250825_1345.html">20250825_1345</a>
+<a href="20250825_1344.html">20250825_1344</a>
+<a href="20250825_1343.html">20250825_1343</a>
+<a href="20250825_1340.html">20250825_1340</a>
+<a href="20250825_1339.html">20250825_1339</a>
+<a href="20250825_1333.html">20250825_1333</a>
+<a href="20250825_1323.html">20250825_1323</a>
+<a href="20250825_1317.html">20250825_1317</a>
+<a href="20250825_1243.html">20250825_1243</a>
+<a href="20250824_0342.html">20250824_0342</a>
+<a href="20250823_0343.html">20250823_0343</a>
+<a href="20250823_0142.html">20250823_0142</a>
+<a href="20250822_2331.html">20250822_2331</a>
+<a href="20250822_2308.html">20250822_2308</a>
+<a href="20250822_2258.html">20250822_2258</a>
+<a href="20250822_2241.html">20250822_2241</a>
+<a href="20250822_2228.html">20250822_2228</a>
+<a href="20250822_2206.html">20250822_2206</a>
+<a href="20250822_2147.html">20250822_2147</a>
+<a href="20250822_2111.html">20250822_2111</a>
+<a href="20250822_1259.html">20250822_1259</a>
+<a href="20250822_1233.html">20250822_1233</a>
+<a href="20250822_1229.html">20250822_1229</a>
+<a href="20250822_1223.html">20250822_1223</a>
+<a href="20250822_1210.html">20250822_1210</a>
+<a href="20250822_1201.html">20250822_1201</a>
+<a href="20250822_1111.html">20250822_1111</a>
+<a href="20250822_1058.html">20250822_1058</a>
+<a href="20250822_1052.html">20250822_1052</a>
+<a href="20250822_1045.html">20250822_1045</a>
+<a href="20250822_0657.html">20250822_0657</a>
+<a href="20250822_0553.html">20250822_0553</a></div></details>
+    <div class="footer">Generated by arxiv-tracker</div>
+  </div>
+</body></html>
