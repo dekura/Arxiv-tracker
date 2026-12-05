@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>arXiv 论文速递</title><style>
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --row:#f8fafc; --acc:#2563eb;
+}
+:root[data-theme="dark"] {
+  --bg:#0b0f17; --card:#111827; --text:#e5e7eb; --muted:#94a3b8; --border:#1f2937; --row:#0f1623; --acc:#2563eb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+.container{width:96vw;max-width:1680px;margin:0 auto;padding:14px 0 24px}
+.header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:20px;margin:0}
+.btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:5px 10px;border-radius:8px;cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--acc)}
+.stats{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+.stat strong{font-size:15px;margin-right:3px}
+.stat-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stat-label{color:var(--muted);font-size:12px}
+.chip{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:0 8px;font-size:12px;line-height:20px;white-space:nowrap;background:var(--card);color:var(--text)}
+button.chip{cursor:pointer;font-family:inherit} button.chip:hover,button.chip.on{border-color:var(--acc);color:var(--acc)}
+.chip b{margin-left:3px}
+.t-预训练{background:rgba(59,130,246,.12)} .t-继续预训练{background:rgba(14,165,233,.12)} .t-SFT{background:rgba(16,185,129,.14)}
+.t-RL{background:rgba(245,158,11,.16)} .t-RLVR{background:rgba(249,115,22,.16)} .t-偏好优化{background:rgba(236,72,153,.13)}
+.t-蒸馏{background:rgba(139,92,246,.14)} .t-免训练{background:rgba(100,116,139,.14)} .t-评测基准{background:rgba(234,179,8,.16)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.filters input[type=search]{flex:1;min-width:240px;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--text);font:inherit}
+.filters select{border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--card);color:var(--text);font:inherit}
+.filters label{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.visible-count{color:var(--muted);margin-left:auto}
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:auto}
+table.papers{width:100%;border-collapse:collapse;table-layout:fixed}
+.papers th{position:sticky;top:0;z-index:1;background:var(--card);text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--border)}
+.papers td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
+.papers tr[hidden]{display:none!important}
+.paper-row{cursor:pointer} .paper-row:hover td{background:var(--row)}
+.paper-row.open td{background:var(--row);border-bottom-color:transparent}
+.pid a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.pid .date{display:block;color:var(--muted);font-size:11px}
+.ptitle{font-weight:600} .ptitle a{color:var(--text)} .ptitle a:hover{color:var(--acc)}
+.caret{display:inline-block;width:12px;color:var(--muted);transition:transform .15s} .open .caret{transform:rotate(90deg)}
+.authors{color:var(--muted);font-size:12px;font-weight:400}
+.muted{color:var(--muted)}
+.code a{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:0 7px;font-size:12px;font-weight:600;margin:0 4px 3px 0}
+.detail-row td{background:var(--row);padding:4px 12px 14px 32px}
+.title-zh{font-size:14px;font-weight:600;margin:2px 0 8px}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fact{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+.fact span{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.meta{color:var(--muted);font-size:12px;margin-top:8px}
+.meta a{margin-right:10px}
+details.abs{margin-top:6px} details.abs summary{cursor:pointer;color:var(--acc);font-size:12px}
+details.abs div{margin-top:4px;white-space:pre-wrap;font-size:12.5px}
+.empty td{text-align:center;color:var(--muted);padding:24px}
+.history{margin-top:14px} .history summary{cursor:pointer;color:var(--acc)}
+.history-list{columns:6 140px;margin-top:6px} .history-list a{display:block;font-size:12px}
+.footer{color:var(--muted);font-size:12px;margin-top:12px}
+@media (max-width:1100px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .container{width:auto;padding:10px}
+  table.papers,.papers tbody,.papers tr,.papers td{display:block;width:100%}
+  .papers thead,.papers colgroup{display:none}
+  .paper-row{border-bottom:1px solid var(--border);padding:8px 0}
+  .papers td{border:0;padding:2px 10px}
+  .papers td[data-label]::before{content:attr(data-label) "：";color:var(--muted);font-size:12px}
+  .detail-row td{padding:4px 10px 12px}
+  .facts{grid-template-columns:1fr}
+}
+</style>
+<script>
+(function() {
+  const root = document.documentElement;
+  function apply(t) {
+    const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+  }
+  let theme = localStorage.getItem('theme') || 'light';
+  if (!['light', 'dark', 'auto'].includes(theme)) theme = 'light';
+  apply(theme);
+  window.__toggleTheme = function() {
+    theme = theme === 'light' ? 'dark' : theme === 'dark' ? 'auto' : 'light';
+    localStorage.setItem('theme', theme);
+    apply(theme);
+    const el = document.getElementById('theme-label');
+    if (el) el.textContent = theme.toUpperCase();
+  };
+  function setOpen(row, open) {
+    const detail = row.nextElementSibling;
+    row.classList.toggle('open', open);
+    if (detail && detail.classList.contains('detail-row')) detail.hidden = !open;
+  }
+  window.__toggleRow = function(event, row) {
+    if (event.target.closest('a')) return;
+    setOpen(row, !row.classList.contains('open'));
+  };
+  window.__expandAll = function(open) {
+    document.querySelectorAll('.paper-row').forEach(row => { if (!row.hidden) setOpen(row, open); });
+  };
+  window.__pick = function(kind, value) {
+    const select = document.getElementById(kind + '-filter');
+    select.value = select.value === value ? '' : value;
+    window.__filter();
+  };
+  window.__filter = function() {
+    const query = (document.getElementById('paper-search').value || '').trim().toLocaleLowerCase();
+    const group = document.getElementById('group-filter').value;
+    const training = document.getElementById('training-filter').value;
+    const onlyCode = document.getElementById('code-only').checked;
+    let visible = 0;
+    document.querySelectorAll('.paper-row').forEach(row => {
+      const match = (!query || row.dataset.search.includes(query)) &&
+        (!group || row.dataset.groups.split('|').includes(group)) &&
+        (!training || row.dataset.training.split('|').includes(training)) &&
+        (!onlyCode || row.dataset.hasCode === 'true');
+      row.hidden = !match;
+      const detail = row.nextElementSibling;
+      if (detail && detail.classList.contains('detail-row')) detail.hidden = !match || !row.classList.contains('open');
+      if (match) visible += 1;
+    });
+    document.getElementById('visible-count').textContent = visible;
+    document.querySelectorAll('button.chip[data-kind]').forEach(chip => {
+      const value = document.getElementById(chip.dataset.kind + '-filter').value;
+      chip.classList.toggle('on', chip.dataset.value === value);
+    });
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const label = document.getElementById('theme-label');
+    if (label) label.textContent = theme.toUpperCase();
+    window.__filter();
+  });
+})();
+</script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>arXiv 论文速递</h1>
+      <div><button class="btn" onclick="__toggleTheme()">Theme: <span id="theme-label">AUTO</span></button>
+      <span class="muted" style="margin-left:8px">更新于 2026-12-05 09:29</span></div>
+    </div>
+    <div class="stats"><span class="stat"><strong>2026-12-05</strong></span><span class="stat"><strong>18</strong>篇</span><span class="stat"><strong>5</strong>篇有代码</span><span class="stat-group"><span class="stat-label">方向</span><button class="chip" data-kind="group" data-value="代码预训练" onclick="__pick('group', this.dataset.value)">代码预训练<b>1</b></button><button class="chip" data-kind="group" data-value="代码后训练" onclick="__pick('group', this.dataset.value)">代码后训练<b>0</b></button><button class="chip" data-kind="group" data-value="代码Agent" onclick="__pick('group', this.dataset.value)">代码Agent<b>15</b></button><button class="chip" data-kind="group" data-value="Agentic RL" onclick="__pick('group', this.dataset.value)">Agentic RL<b>2</b></button></span><span class="stat-group"><span class="stat-label">训练方法</span><button class="chip t-预训练" data-kind="training" data-value="预训练" onclick="__pick('training', this.dataset.value)">预训练<b>1</b></button><button class="chip t-SFT" data-kind="training" data-value="SFT" onclick="__pick('training', this.dataset.value)">SFT<b>3</b></button><button class="chip t-RL" data-kind="training" data-value="RL" onclick="__pick('training', this.dataset.value)">RL<b>4</b></button><button class="chip t-免训练" data-kind="training" data-value="免训练" onclick="__pick('training', this.dataset.value)">免训练<b>9</b></button><button class="chip t-评测基准" data-kind="training" data-value="评测基准" onclick="__pick('training', this.dataset.value)">评测基准<b>5</b></button></span></div><div class="filters"><input id="paper-search" type="search" placeholder="搜索编号、标题、作者、架构、场景、摘要…" aria-label="搜索论文" oninput="__filter()"><select id="group-filter" aria-label="方向" onchange="__filter()"><option value="">全部方向</option><option value="代码预训练">代码预训练</option><option value="代码后训练">代码后训练</option><option value="代码Agent">代码Agent</option><option value="Agentic RL">Agentic RL</option></select><select id="training-filter" aria-label="训练方法" onchange="__filter()"><option value="">全部训练方法</option><option value="预训练">预训练</option><option value="SFT">SFT</option><option value="RL">RL</option><option value="免训练">免训练</option><option value="评测基准">评测基准</option></select><label><input id="code-only" type="checkbox" onchange="__filter()"> 只看有代码</label><button class="btn" onclick="__expandAll(true)">全部展开</button><button class="btn" onclick="__expandAll(false)">全部收起</button><span class="visible-count">显示 <b id="visible-count">18</b> / 18</span></div><div class="table-wrap"><table class="papers"><colgroup><col style="width:92px"><col style="width:24%"><col style="width:108px"><col style="width:150px"><col style="width:118px"><col style="width:140px"><col><col style="width:76px"></colgroup><thead><tr><th>论文编号</th><th>Title</th><th>方向</th><th>模型架构</th><th>训练方法</th><th>应用场景</th><th>核心创新</th><th>Code</th></tr></thead><tbody><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.05203 decor: boosting coding llms through disciplined and scalable code pre-training data comment rewriting decor：通过规范且可扩展的代码预训练数据注释重写提升代码 llm haau-sing li ruizhe jiang yongchi zhao xiaosen zheng man ho lam hongxin li junhang cheng tianyu zheng jian yang bryan dai code large language models (llms) are commonly pre-trained on corpora that include code-related natural language (nl) to strengthen text-code alignment. code comments provide this alignment signal directly within source files, but large-scale code corpora are often sparsely or poorly commented. we propose disciplined and efficient code pre-training data rewriting (decor), a pipeline for enriching comments in code pre-training data. decor constructs rewriting supervision from well-documented code and trains a 1.5b-parameter rewriter with reinforcement learning (rl). the reward combines an llm judge&#x27;s assessment of the comments with a penalty for edits to the underlying python. during rl, the rewriter learns to document parameters and return values in structured comments. applying decor to code pre-training corpora produces approximately 52b tokens of comment-enriched data. in from-scratch experiments with 1b and 30b-a3b models, decor yields the largest gains on bigcodebench. on the stack, the 1b model outperforms both baselines on bigcodebench at a fixed token budget and at checkpoints near the first four epoch boundaries. the baselines use either the original data or rewrites from a model trained with supervised fine-tuning. longer rewrites change how often the model sees each file within a token budget, making it difficult to isolate the effects of comment content, length, and repetition. see our github repository for data and code. 代码预训练 预训练 rl code llm + rl rewriter 代码预训练数据增强 用 rl 训练 1.5b 注释重写器，奖励结合 llm 评判与 python 代码修改惩罚 代码预训练语料注释稀疏或质量差，限制文本-代码对齐信号。 大规模代码语料缺乏高质量注释，现有重写方法难以在保持代码语义的同时生成结构化注释。 从良好注释代码构建监督，rl 训练 1.5b 重写器；奖励用 llm 评判注释质量并惩罚 python 修改，产出约 52b token 增强数据。 在 bigcodebench 上增益最大；1b 模型在固定 token 预算和前四个 epoch 边界附近优于原始数据与 sft 重写基线。 较长重写改变固定 token 预算内文件重复次数，难以分离注释内容、长度与重复的影响。" data-groups="代码预训练" data-training="预训练|RL" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.05203v1" target="_blank" rel="noreferrer">2612.05203</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.05203v1" target="_blank" rel="noreferrer">DECoR: Boosting Coding LLMs Through Disciplined and Scalable Code Pre-Training Data Comment Rewriting</a><div class="authors">Haau-Sing Li, Ruizhe Jiang, Yongchi Zhao et al.</div></td><td data-label="方向"><span class=chip>代码预训练</span></td><td data-label="模型架构">Code LLM + RL rewriter</td><td data-label="训练方法"><span class="chip t-预训练">预训练</span> <span class="chip t-RL">RL</span></td><td data-label="应用场景">代码预训练数据增强</td><td data-label="核心创新">用 RL 训练 1.5B 注释重写器，奖励结合 LLM 评判与 Python 代码修改惩罚</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">DECoR：通过规范且可扩展的代码预训练数据注释重写提升代码 LLM</div><div class="facts"><div class="fact"><span>核心问题</span>代码预训练语料注释稀疏或质量差，限制文本-代码对齐信号。</div><div class="fact"><span>关键困难</span>大规模代码语料缺乏高质量注释，现有重写方法难以在保持代码语义的同时生成结构化注释。</div><div class="fact"><span>解决方案</span>从良好注释代码构建监督，RL 训练 1.5B 重写器；奖励用 LLM 评判注释质量并惩罚 Python 修改，产出约 52B token 增强数据。</div><div class="fact"><span>主要结果</span>在 BigCodeBench 上增益最大；1B 模型在固定 token 预算和前四个 epoch 边界附近优于原始数据与 SFT 重写基线。</div><div class="fact"><span>未来方向</span>较长重写改变固定 token 预算内文件重复次数，难以分离注释内容、长度与重复的影响。</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.05203v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.05203v1" target="_blank" rel="noreferrer">PDF</a>Haau-Sing Li, Ruizhe Jiang, Yongchi Zhao, Xiaosen Zheng, Man Ho Lam, Hongxin Li, Junhang Cheng, Tianyu Zheng, Jian Yang, Bryan Dai · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>Code large language models (LLMs) are commonly pre-trained on corpora that include code-related natural language (NL) to strengthen text-code alignment. Code comments provide this alignment signal directly within source files, but large-scale code corpora are often sparsely or poorly commented. We propose Disciplined and Efficient Code Pre-Training Data Rewriting (DECoR), a pipeline for enriching comments in code pre-training data. DECoR constructs rewriting supervision from well-documented code and trains a 1.5B-parameter rewriter with reinforcement learning (RL). The reward combines an LLM judge&#x27;s assessment of the comments with a penalty for edits to the underlying Python. During RL, the rewriter learns to document parameters and return values in structured comments. Applying DECoR to code pre-training corpora produces approximately 52B tokens of comment-enriched data. In from-scratch experiments with 1B and 30B-A3B models, DECoR yields the largest gains on BigCodeBench. On the Stack, the 1B model outperforms both baselines on BigCodeBench at a fixed token budget and at checkpoints near the first four epoch boundaries. The baselines use either the original data or rewrites from a model trained with supervised fine-tuning. Longer rewrites change how often the model sees each file within a token budget, making it difficult to isolate the effects of comment content, length, and repetition. See our GitHub repository for data and code.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.06322 agentic geometric perception agentic 几何感知 seokju cho chan hee song abhishek badki hang su bowen wen ryo hachiuma byung-kwan lee siyi chen valts blukis chiao-an yang sifei liu stan birchfield jan kautz seungryong kim yu-chiang frank wang min-hung chen ai agents enable a new paradigm of problem solving in which they dynamically compose tools, inspect intermediate results, and adapt their strategies rather than following a fixed procedure. we explore this capability in geometric perception, the recovery of 3d structure and motion from visual observations, where images and videos captured in the wild may require different sources of evidence and reasoning strategies. existing methods, whether feed-forward, optimization-based, or their combination, follow inference procedures designed in advance, limiting their ability to handle unexpected inputs and to correct errors. we introduce agentic geometric perception, a formulation in which an agent uses test-time computation to search over the inference procedure itself. we instantiate this formulation with an off-the-shelf coding agent that, given images or video, a natural language task description, and existing methods as tools, writes and executes a program tailored to each sample without task-specific training. across 12 tasks spanning camera and object pose estimation, point tracking, and view synthesis, this minimal instantiation outperforms the strongest existing method in 15 of 16 benchmark settings, with accuracy improvements of up to 5.8x. beyond improving accuracy, the programs constructed by the agent reveal useful combinations of information and geometric reasoning, suggesting directions for future geometric perception methods. 代码agent 免训练 code llm + tool harness 3d 几何感知 让编码智能体为每个样本编写并执行程序，在测试时搜索推理流程 固定推理流程难以应对野外图像视频的意外输入与错误，需动态组合证据和推理策略 现有前馈、优化或混合方法推理过程预先设计，无法处理意外输入并纠正错误 以现成编码智能体，输入图像/视频、自然语言任务和现有方法工具，无任务训练地写程序并执行，测试时搜索推理流程 12 项任务、16 个基准设置中 15 个超过最强方法，精度最高提升 5.8x 构建的程序揭示有用信息组合，可启发未来几何感知方法" data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.06322v1" target="_blank" rel="noreferrer">2612.06322</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.06322v1" target="_blank" rel="noreferrer">Agentic Geometric Perception</a><div class="authors">Seokju Cho, Chan Hee Song, Abhishek Badki et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Code LLM + tool harness</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">3D 几何感知</td><td data-label="核心创新">让编码智能体为每个样本编写并执行程序，在测试时搜索推理流程</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">Agentic 几何感知</div><div class="facts"><div class="fact"><span>核心问题</span>固定推理流程难以应对野外图像视频的意外输入与错误，需动态组合证据和推理策略</div><div class="fact"><span>关键困难</span>现有前馈、优化或混合方法推理过程预先设计，无法处理意外输入并纠正错误</div><div class="fact"><span>解决方案</span>以现成编码智能体，输入图像/视频、自然语言任务和现有方法工具，无任务训练地写程序并执行，测试时搜索推理流程</div><div class="fact"><span>主要结果</span>12 项任务、16 个基准设置中 15 个超过最强方法，精度最高提升 5.8x</div><div class="fact"><span>未来方向</span>构建的程序揭示有用信息组合，可启发未来几何感知方法</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.06322v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.06322v1" target="_blank" rel="noreferrer">PDF</a><a href="https://agentic-geometric-perception.github.io" target="_blank" rel="noreferrer">Project1</a>Seokju Cho, Chan Hee Song, Abhishek Badki, Hang Su, Bowen Wen, Ryo Hachiuma, Byung-Kwan Lee, Siyi Chen, Valts Blukis, Chiao-An Yang, Sifei Liu, Stan Birchfield, Jan Kautz, Seungryong Kim, Yu-Chiang Frank Wang, Min-Hung Chen · Project page: https://agentic-geometric-perception.github.io · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>AI agents enable a new paradigm of problem solving in which they dynamically compose tools, inspect intermediate results, and adapt their strategies rather than following a fixed procedure. We explore this capability in geometric perception, the recovery of 3D structure and motion from visual observations, where images and videos captured in the wild may require different sources of evidence and reasoning strategies. Existing methods, whether feed-forward, optimization-based, or their combination, follow inference procedures designed in advance, limiting their ability to handle unexpected inputs and to correct errors. We introduce Agentic Geometric Perception, a formulation in which an agent uses test-time computation to search over the inference procedure itself. We instantiate this formulation with an off-the-shelf coding agent that, given images or video, a natural language task description, and existing methods as tools, writes and executes a program tailored to each sample without task-specific training. Across 12 tasks spanning camera and object pose estimation, point tracking, and view synthesis, this minimal instantiation outperforms the strongest existing method in 15 of 16 benchmark settings, with accuracy improvements of up to 5.8x. Beyond improving accuracy, the programs constructed by the agent reveal useful combinations of information and geometric reasoning, suggesting directions for future geometric perception methods.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.06202 compose: orchestrating coding agents for large-scale multi-repository code migrations compose：编排编码智能体进行大规模多仓库代码迁移 pantazis deligiannis rahee ghosh peshawaria gabriela martinez sanchez galen hunt code migrations recur as platforms, dependencies, and architectural requirements change, and they are costly in legacy code. when each owning team migrates its own code, teams repeat the same reasoning, implementation, and validation, and the migration is complete only when every team finds time for it among its other work. coding agents can adapt edits to each codebase, but the user directing a migration must still coordinate their work and review the resulting changes across repositories. we present compose, an agentic system for centralized coordination of code migrations. a contract derived from the user&#x27;s instructions records the migration goal and constraints, while coding agents make context-specific edits in each repository. compose captures each repository&#x27;s changes and validation evidence, groups recurring edits and clusters related groups for review across repositories, and carries review feedback into later, user-authorized iterations. we evaluated compose on ten historical open-source migrations and a parser sdk migration across 350 repositories at microsoft. six open-source migrations met all core requirements in the first iteration, and review feedback led to completion of the other four. in the sdk migration, 285 repositories passed build and corpus regression checks in the first iteration; two more iterations completed it. the 4,036 edit occurrences formed 11 edit groups. 代码agent 免训练 multi-agent coding system 多仓库代码迁移 用契约固化迁移目标与约束，聚合重复编辑为编辑组供跨仓库评审并迭代回传反馈 大规模多仓库代码迁移中，各团队重复相同的推理、实现与验证，且需人工协调智能体并跨仓库审查变更 编码智能体只能逐仓库适配编辑，缺少集中协调机制，用户仍需自行调度其工作并跨仓库评审变更 由用户指令生成契约记录迁移目标与约束，编码智能体在各仓库做上下文相关编辑；系统采集变更与验证证据，将重复编辑分组并聚类相关组供跨仓库评审，评审反馈进入后续经用户授权的迭代 10个开源迁移中6个首轮即满足全部核心要求，其余4个经反馈完成；微软350仓库sdk迁移首轮285个通过构建与语料回归，两轮后完成，4036处编辑归为11组 " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.06202v1" target="_blank" rel="noreferrer">2612.06202</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.06202v1" target="_blank" rel="noreferrer">Compose: Orchestrating Coding Agents for Large-Scale Multi-Repository Code Migrations</a><div class="authors">Pantazis Deligiannis, Rahee Ghosh Peshawaria, Gabriela Martinez Sanchez et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Multi-agent coding system</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">多仓库代码迁移</td><td data-label="核心创新">用契约固化迁移目标与约束，聚合重复编辑为编辑组供跨仓库评审并迭代回传反馈</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">Compose：编排编码智能体进行大规模多仓库代码迁移</div><div class="facts"><div class="fact"><span>核心问题</span>大规模多仓库代码迁移中，各团队重复相同的推理、实现与验证，且需人工协调智能体并跨仓库审查变更</div><div class="fact"><span>关键困难</span>编码智能体只能逐仓库适配编辑，缺少集中协调机制，用户仍需自行调度其工作并跨仓库评审变更</div><div class="fact"><span>解决方案</span>由用户指令生成契约记录迁移目标与约束，编码智能体在各仓库做上下文相关编辑；系统采集变更与验证证据，将重复编辑分组并聚类相关组供跨仓库评审，评审反馈进入后续经用户授权的迭代</div><div class="fact"><span>主要结果</span>10个开源迁移中6个首轮即满足全部核心要求，其余4个经反馈完成；微软350仓库SDK迁移首轮285个通过构建与语料回归，两轮后完成，4036处编辑归为11组</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.06202v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.06202v1" target="_blank" rel="noreferrer">PDF</a>Pantazis Deligiannis, Rahee Ghosh Peshawaria, Gabriela Martinez Sanchez, Galen Hunt · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>Code migrations recur as platforms, dependencies, and architectural requirements change, and they are costly in legacy code. When each owning team migrates its own code, teams repeat the same reasoning, implementation, and validation, and the migration is complete only when every team finds time for it among its other work. Coding agents can adapt edits to each codebase, but the user directing a migration must still coordinate their work and review the resulting changes across repositories. We present Compose, an agentic system for centralized coordination of code migrations. A contract derived from the user&#x27;s instructions records the migration goal and constraints, while coding agents make context-specific edits in each repository. Compose captures each repository&#x27;s changes and validation evidence, groups recurring edits and clusters related groups for review across repositories, and carries review feedback into later, user-authorized iterations. We evaluated Compose on ten historical open-source migrations and a parser SDK migration across 350 repositories at Microsoft. Six open-source migrations met all core requirements in the first iteration, and review feedback led to completion of the other four. In the SDK migration, 285 repositories passed build and corpus regression checks in the first iteration; two more iterations completed it. The 4,036 edit occurrences formed 11 edit groups.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.06172 style or signature? emoji fingerprints of ai coding agents in pull requests 风格还是签名？ai 编程智能体在 pull request 中的 emoji 指纹 zainb maged arafa zahran fatma yousuf mohamed abu al wafa wafaa mohamed elsayed ahmed mostafa mohamed mostafa mohamed elsayed timofey sanko yuan tian ai coding agents now open millions of pull requests (prs) on github, and their descriptions often contain emoji. if each agent uses emoji in its own way, emoji could act as a fingerprint that reveals which agent wrote a pr. however, many of these emoji come from templates: footers, title prefixes and other text that the tool or its configuration adds to many prs, rather than text the agent writes for that pr. a fingerprint built on templates would reflect the tool&#x27;s signature, not the agent&#x27;s style. we examine this distinction on aidev, a corpus of 7.69m prs from six ai coding agents, using a strict detector of unicode emoji and github shortcodes (ascii emoticons excluded) and a frequency-based filter that separates template text from composed text. of all prs, 41% contain an emoji, but only 8.4% still do once templates are removed: about four in five emoji-bearing prs contain template emoji only. title templates matter most for google&#x27;s jules, whose titles often open with a fixed emoji persona prefix. the emoji that agents do compose still differ across agents in density, position and range, and on their own identify the agent well above chance in repositories unseen during training (macro-f1 0.62 vs. 0.17 for chance). the emoji fingerprint of ai coding agents is therefore mostly signature, but an agent-specific style remains. studies that use pr text to describe or identify agents should remove templates first, since templates inflate the differences between agents. 代码agent 免训练  ai 编程智能体识别 区分模板 emoji 与智能体自写 emoji，用频率过滤后构建指纹 pr 描述中的 emoji 可揭示 ai 编程智能体身份，但模板 emoji 会混淆智能体风格与工具签名 现有基于 pr 文本的智能体识别未剔除页脚、标题前缀等模板文本，导致差异被夸大 在 aidev 的 7.69m pr 上用严格 emoji 检测与频率过滤剔除页脚、标题前缀等模板，比较自写 emoji 的密度、位置和范围，并在未见仓库评估智能体识别 41% pr 含 emoji，去模板后仅 8.4%；自写 emoji 识别智能体 macro-f1 0.62，随机为 0.17 " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.06172v1" target="_blank" rel="noreferrer">2612.06172</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.06172v1" target="_blank" rel="noreferrer">Style or Signature? Emoji Fingerprints of AI Coding Agents in Pull Requests</a><div class="authors">Zainb Maged Arafa Zahran, Fatma Yousuf Mohamed Abu Al Wafa, Wafaa Mohamed Elsayed Ahmed et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构"><span class="muted">—</span></td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">AI 编程智能体识别</td><td data-label="核心创新">区分模板 Emoji 与智能体自写 Emoji，用频率过滤后构建指纹</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">风格还是签名？AI 编程智能体在 Pull Request 中的 Emoji 指纹</div><div class="facts"><div class="fact"><span>核心问题</span>PR 描述中的 Emoji 可揭示 AI 编程智能体身份，但模板 Emoji 会混淆智能体风格与工具签名</div><div class="fact"><span>关键困难</span>现有基于 PR 文本的智能体识别未剔除页脚、标题前缀等模板文本，导致差异被夸大</div><div class="fact"><span>解决方案</span>在 AIDev 的 7.69M PR 上用严格 Emoji 检测与频率过滤剔除页脚、标题前缀等模板，比较自写 Emoji 的密度、位置和范围，并在未见仓库评估智能体识别</div><div class="fact"><span>主要结果</span>41% PR 含 Emoji，去模板后仅 8.4%；自写 Emoji 识别智能体 macro-F1 0.62，随机为 0.17</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.06172v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.06172v1" target="_blank" rel="noreferrer">PDF</a>Zainb Maged Arafa Zahran, Fatma Yousuf Mohamed Abu Al Wafa, Wafaa Mohamed Elsayed Ahmed, Mostafa Mohamed Mostafa Mohamed Elsayed, Timofey Sanko, Yuan Tian · AAAI 2027 · Accepted at the Agentic Software Engineering workshop at AAAI 2027 · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>AI coding agents now open millions of pull requests (PRs) on GitHub, and their descriptions often contain emoji. If each agent uses emoji in its own way, emoji could act as a fingerprint that reveals which agent wrote a PR. However, many of these emoji come from templates: footers, title prefixes and other text that the tool or its configuration adds to many PRs, rather than text the agent writes for that PR. A fingerprint built on templates would reflect the tool&#x27;s signature, not the agent&#x27;s style. We examine this distinction on AIDev, a corpus of 7.69M PRs from six AI coding agents, using a strict detector of Unicode emoji and GitHub shortcodes (ASCII emoticons excluded) and a frequency-based filter that separates template text from composed text. Of all PRs, 41% contain an emoji, but only 8.4% still do once templates are removed: about four in five emoji-bearing PRs contain template emoji only. Title templates matter most for Google&#x27;s Jules, whose titles often open with a fixed emoji persona prefix. The emoji that agents do compose still differ across agents in density, position and range, and on their own identify the agent well above chance in repositories unseen during training (macro-F1 0.62 vs. 0.17 for chance). The emoji fingerprint of AI coding agents is therefore mostly signature, but an agent-specific style remains. Studies that use PR text to describe or identify agents should remove templates first, since templates inflate the differences between agents.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.05904 where did this come from, and why? giving agents the computation and intent behind every output with marimo-lens 这从何而来，又为何如此？用 marimo-lens 让 agent 获得每个输出背后的计算与意图 péter ferenc gyarmati trevor manz dominik moritz mennatallah el-assady analysts delegate data work to coding agents and ask for changes by pointing at an output, such as a chart bar or a report number. yet current tools pass the agent only that output, often as a screenshot, and leave out how it was computed and why. without the earlier requests behind the computation, the agent can satisfy a new request but silently undo an earlier one. drawing on 7,293 observable notebook histories, we therefore introduce lens, which builds and navigates an extended provenance graph, the lens graph, spanning view, computation, and intent. with lens, analysts point at outputs through its interface, and agents call lens tools to read the computation and earlier requests behind them, then point back. we implement lens in marimo-lens for marimo, a reactive python notebook. in three experiments on public team notebooks, we found that every agent with marimo-lens located the computation behind a pointed output more accurately and reported earlier requests on it, with far fewer input tokens for agents that cannot read images. when a new request conflicted with an earlier one, agents with marimo-lens undid the earlier change far less often. we release marimo-lens as open source and report its early use. 代码agent 免训练 llm agent + provenance graph 笔记本数据分析协作 构建跨视图、计算与意图的扩展溯源图，agent 可读取输出背后的计算与历史请求并回指 分析者用截图指向图表或数字向 coding agent 提修改需求，但 agent 只拿到输出本身，不知其如何计算、为何这样算。 缺少计算过程与早先请求，agent 能满足新需求却静默回退先前修改，造成冲突。 基于 7,293 份 observable 笔记本历史，构建覆盖 view、computation、intent 的 lens 溯源图；分析者经界面指点输出，agent 调 lens 工具读取其背后计算与历史请求并回指。 在三项公开团队笔记本实验中，带 marimo-lens 的 agent 定位计算更准、能报告早先请求，无法读图的 agent 输入 token 大幅减少；与新需求冲突时回退旧改动更少。 仅在 marimo 反应式 python 笔记本中实现，处于早期使用阶段。" data-groups="代码Agent" data-training="免训练" data-has-code="true"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.05904v1" target="_blank" rel="noreferrer">2612.05904</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.05904v1" target="_blank" rel="noreferrer">Where Did This Come From, and Why? Giving Agents the Computation and Intent Behind Every Output with marimo-lens</a><div class="authors">Péter Ferenc Gyarmati, Trevor Manz, Dominik Moritz et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM agent + provenance graph</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">笔记本数据分析协作</td><td data-label="核心创新">构建跨视图、计算与意图的扩展溯源图，agent 可读取输出背后的计算与历史请求并回指</td><td class="code" data-label="Code"><a href="https://github.com/marimo-team/marimo-lens" target="_blank" rel="noreferrer">Code</a></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">这从何而来，又为何如此？用 marimo-lens 让 agent 获得每个输出背后的计算与意图</div><div class="facts"><div class="fact"><span>核心问题</span>分析者用截图指向图表或数字向 coding agent 提修改需求，但 agent 只拿到输出本身，不知其如何计算、为何这样算。</div><div class="fact"><span>关键困难</span>缺少计算过程与早先请求，agent 能满足新需求却静默回退先前修改，造成冲突。</div><div class="fact"><span>解决方案</span>基于 7,293 份 Observable 笔记本历史，构建覆盖 view、computation、intent 的 Lens 溯源图；分析者经界面指点输出，agent 调 Lens 工具读取其背后计算与历史请求并回指。</div><div class="fact"><span>主要结果</span>在三项公开团队笔记本实验中，带 marimo-lens 的 agent 定位计算更准、能报告早先请求，无法读图的 agent 输入 token 大幅减少；与新需求冲突时回退旧改动更少。</div><div class="fact"><span>未来方向</span>仅在 marimo 反应式 Python 笔记本中实现，处于早期使用阶段。</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.05904v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.05904v1" target="_blank" rel="noreferrer">PDF</a>Péter Ferenc Gyarmati, Trevor Manz, Dominik Moritz, Mennatallah El-Assady · 12 pages, 7 figures, 3 tables. Code: https://github.com/marimo-team/marimo-lens · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>Analysts delegate data work to coding agents and ask for changes by pointing at an output, such as a chart bar or a report number. Yet current tools pass the agent only that output, often as a screenshot, and leave out how it was computed and why. Without the earlier requests behind the computation, the agent can satisfy a new request but silently undo an earlier one. Drawing on 7,293 Observable notebook histories, we therefore introduce Lens, which builds and navigates an extended provenance graph, the Lens graph, spanning view, computation, and intent. With Lens, analysts point at outputs through its interface, and agents call Lens tools to read the computation and earlier requests behind them, then point back. We implement Lens in marimo-lens for marimo, a reactive Python notebook. In three experiments on public team notebooks, we found that every agent with marimo-lens located the computation behind a pointed output more accurately and reported earlier requests on it, with far fewer input tokens for agents that cannot read images. When a new request conflicted with an earlier one, agents with marimo-lens undid the earlier change far less often. We release marimo-lens as open source and report its early use.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.05893 diagnosing state validity in agent-generated code 诊断 agent 生成代码中的状态有效性 abhishek kaushik jordan feldstein dalila pîrvu krishnendu ray leo tsourides in exact search and optimization, programs must decide which partial solutions to represent, update, and retain. an incorrect decision can remove information needed to reach the optimum, even when the program passes every hidden test. we examine fifteen programs written by coding agents for seven exact optimization tasks. each passed every hidden test and received full verifier reward, yet each is incorrect on a valid input.
+  we establish each error independently of the task&#x27;s reference solution, using a proof, an exhaustive oracle, or a permitted plan checked by a simulator derived from the task statement. we then investigate whether the error arises from how the program represents, updates, or retains its working state. eight programs show evidence of a specific state defect: in six, changing the implicated retention or transition decision restores an independently established comparison value on the input that exposed the error; in two, we exhibit merged or omitted histories without a restoring edit. five more return the correct answer when switched from an approximate fallback to their own exact branch, without locating the error within the fallback. one fails on an input that activates its fallback, with no edit tested, and one remains unlocalized. no edit establishes global correctness.
+  some hidden suites never reached the decisions implicated in these failures; others reached them without exposing an incorrect answer. these cases establish concrete false-positive verifier outcomes, not their prevalence or any effect on training. these failures suggest that evaluations should test not only whether a program produces the correct output, but also whether its state representation, updates, and retention decisions preserve the information required for later decisions. 代码agent 评测基准 llm coding agent 代码正确性验证 用证明、穷举 oracle 或模拟器独立确认错误，并把缺陷归因到状态表示、更新与保留决策 通过全部隐藏测试的 agent 生成程序仍可能因状态表示、更新或保留决策有误而丢失通向最优解的信息 隐藏测试与验证器奖励存在假阳性：程序全通过仍出错，且难以定位错误来自状态管理的哪一步 选取 7 个精确优化任务的 15 个全通过程序，用证明、穷举 oracle 或基于题面的模拟器独立确认错误，再改动保留/转移决策检验能否恢复已独立确立的比较值 15 个全通过隐藏测试并获满分的程序均在合法输入上出错；8 个定位到状态缺陷，6 个改动后可恢复，5 个切换到精确分支即正确 错误发生率及对训练的影响未确定；验证应同时检查状态表示、更新与保留是否保留下游决策所需信息" data-groups="代码Agent" data-training="评测基准" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.05893v1" target="_blank" rel="noreferrer">2612.05893</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.05893v1" target="_blank" rel="noreferrer">Diagnosing State Validity in Agent-Generated Code</a><div class="authors">Abhishek Kaushik, Jordan Feldstein, Dalila Pîrvu et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM coding agent</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">代码正确性验证</td><td data-label="核心创新">用证明、穷举 oracle 或模拟器独立确认错误，并把缺陷归因到状态表示、更新与保留决策</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">诊断 Agent 生成代码中的状态有效性</div><div class="facts"><div class="fact"><span>核心问题</span>通过全部隐藏测试的 Agent 生成程序仍可能因状态表示、更新或保留决策有误而丢失通向最优解的信息</div><div class="fact"><span>关键困难</span>隐藏测试与验证器奖励存在假阳性：程序全通过仍出错，且难以定位错误来自状态管理的哪一步</div><div class="fact"><span>解决方案</span>选取 7 个精确优化任务的 15 个全通过程序，用证明、穷举 oracle 或基于题面的模拟器独立确认错误，再改动保留/转移决策检验能否恢复已独立确立的比较值</div><div class="fact"><span>主要结果</span>15 个全通过隐藏测试并获满分的程序均在合法输入上出错；8 个定位到状态缺陷，6 个改动后可恢复，5 个切换到精确分支即正确</div><div class="fact"><span>未来方向</span>错误发生率及对训练的影响未确定；验证应同时检查状态表示、更新与保留是否保留下游决策所需信息</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.05893v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.05893v1" target="_blank" rel="noreferrer">PDF</a>Abhishek Kaushik, Jordan Feldstein, Dalila Pîrvu, Krishnendu Ray, Leo Tsourides · 32 pages, 3 figures, 16 tables · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>In exact search and optimization, programs must decide which partial solutions to represent, update, and retain. An incorrect decision can remove information needed to reach the optimum, even when the program passes every hidden test. We examine fifteen programs written by coding agents for seven exact optimization tasks. Each passed every hidden test and received full verifier reward, yet each is incorrect on a valid input.
+  We establish each error independently of the task&#x27;s reference solution, using a proof, an exhaustive oracle, or a permitted plan checked by a simulator derived from the task statement. We then investigate whether the error arises from how the program represents, updates, or retains its working state. Eight programs show evidence of a specific state defect: in six, changing the implicated retention or transition decision restores an independently established comparison value on the input that exposed the error; in two, we exhibit merged or omitted histories without a restoring edit. Five more return the correct answer when switched from an approximate fallback to their own exact branch, without locating the error within the fallback. One fails on an input that activates its fallback, with no edit tested, and one remains unlocalized. No edit establishes global correctness.
+  Some hidden suites never reached the decisions implicated in these failures; others reached them without exposing an incorrect answer. These cases establish concrete false-positive verifier outcomes, not their prevalence or any effect on training. These failures suggest that evaluations should test not only whether a program produces the correct output, but also whether its state representation, updates, and retention decisions preserve the information required for later decisions.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.05815 rsinfer: re-architecting llm serving engines for fast, safe, and accountable self-improvement rsinfer：为快速、安全、可审计的自我改进重新架构 llm 服务引擎 tianyuan wu wei gao ruibo fan chaokun chang hanfeng lu yuechen tao yinghao yu wei wang in agent-driven recursive self-improvement (rsi), coding agents iteratively probe, rewrite, and benchmark schedulers, caches, and gpu kernels on a live llm serving engine every few minutes. existing engines (vllm, sglang, deepinfer) bind mutable code to context-bound gpu weights, memory pools, communicators, and cuda graphs, forcing 1-15.5 min restarts across 1-4 gpus, while in-place patching and host dynamic updaters silently replay stale graphs, deadlock lockstep collectives, or mask bugs behind residual warm state. we present rsinfer, an llm serving engine re-architected for fast, safe, and accountable rsi. rsinfer keeps early gpu binding on the data plane while turning state ownership, bindings, and identity into statically checked control-plane contracts. a stable, domain-agnostic microkernel decouples resident state units from stateless logic units so all serving code reloads in place in seconds (fast); typed gpu bindings (live, by-address, by-value) drive minimal rebuilds under a tla+-checked epoch-aligned multi-rank transaction (safe); and canonical state identities pair residue-free reverts with asynchronous cold-start verification (accountable). rsinfer commits 1-gpu code and configuration edits in 1.00-2.22 s (32x-99x faster than warm vllm/sglang restarts) and 4-gpu graph reloads in a 5.18 s median. across 4-12 h autonomous campaigns on three 27b-1.0t models (1-4 gpus), it blocks 12 silent-corrupting kernels, reverts regressions with zero hbm residue, and catches a warm-masked cold-start bug. all three evolved engines outperform sglang and prefix-cached deepinfer, reaching 19.0%-31.8% higher output throughput on unseen 256k agentx traces and 1.74x higher peak throughput on colocated 1.0t moe traffic. 代码agent 免训练 llm serving engine + microkernel llm 服务引擎自我改进 微内核解耦常驻状态与无状态逻辑，实现秒级原地重载，并用 tla+ 校验的多卡事务提交 智能体驱动的递归自我改进需每隔几分钟改写服务引擎的调度器、缓存与 gpu 内核，现有引擎无法快速、安全、可审计地热更新 可变代码与 gpu 权重、内存池、通信器、cuda 图绑定，重启需 1-15.5 分钟；原地打补丁会重放陈旧图、死锁集合通信或掩盖 bug 数据面保留早期 gpu 绑定，控制面用静态检查契约管理状态所有权、绑定与身份；稳定微内核解耦常驻状态单元与无状态逻辑单元；类型化 gpu 绑定与 epoch 对齐多卡事务驱动最小重建；规范状态标识支持无残留回滚与异步冷启动验证 单卡代码/配置提交 1.00-2.22 s（比 vllm/sglang 热重启快 32x-99x），4 卡图重载中位 5.18 s；阻止 12 个静默错误内核并零 hbm 残留回滚；演进引擎在 256k agentx 迹上吞吐高 19.0%-31.8%，1.0t moe 峰值吞… " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.05815v1" target="_blank" rel="noreferrer">2612.05815</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.05815v1" target="_blank" rel="noreferrer">RSInfer: Re-architecting LLM Serving Engines for Fast, Safe, and Accountable Self-Improvement</a><div class="authors">Tianyuan Wu, Wei Gao, Ruibo Fan et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM serving engine + microkernel</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">LLM 服务引擎自我改进</td><td data-label="核心创新">微内核解耦常驻状态与无状态逻辑，实现秒级原地重载，并用 TLA+ 校验的多卡事务提交</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">RSInfer：为快速、安全、可审计的自我改进重新架构 LLM 服务引擎</div><div class="facts"><div class="fact"><span>核心问题</span>智能体驱动的递归自我改进需每隔几分钟改写服务引擎的调度器、缓存与 GPU 内核，现有引擎无法快速、安全、可审计地热更新</div><div class="fact"><span>关键困难</span>可变代码与 GPU 权重、内存池、通信器、CUDA 图绑定，重启需 1-15.5 分钟；原地打补丁会重放陈旧图、死锁集合通信或掩盖 bug</div><div class="fact"><span>解决方案</span>数据面保留早期 GPU 绑定，控制面用静态检查契约管理状态所有权、绑定与身份；稳定微内核解耦常驻状态单元与无状态逻辑单元；类型化 GPU 绑定与 epoch 对齐多卡事务驱动最小重建；规范状态标识支持无残留回滚与异步冷启动验证</div><div class="fact"><span>主要结果</span>单卡代码/配置提交 1.00-2.22 s（比 vLLM/SGLang 热重启快 32x-99x），4 卡图重载中位 5.18 s；阻止 12 个静默错误内核并零 HBM 残留回滚；演进引擎在 256K AgentX 迹上吞吐高 19.0%-31.8%，1.0T MoE 峰值吞…</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.05815v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.05815v1" target="_blank" rel="noreferrer">PDF</a>Tianyuan Wu, Wei Gao, Ruibo Fan, Chaokun Chang, Hanfeng Lu, Yuechen Tao, Yinghao Yu, Wei Wang · 33 pages, 10 figures · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>In agent-driven Recursive Self-Improvement (RSI), coding agents iteratively probe, rewrite, and benchmark schedulers, caches, and GPU kernels on a live LLM serving engine every few minutes. Existing engines (vLLM, SGLang, DeepInfer) bind mutable code to context-bound GPU weights, memory pools, communicators, and CUDA graphs, forcing 1-15.5 min restarts across 1-4 GPUs, while in-place patching and host dynamic updaters silently replay stale graphs, deadlock lockstep collectives, or mask bugs behind residual warm state. We present RSInfer, an LLM serving engine re-architected for fast, safe, and accountable RSI. RSInfer keeps early GPU binding on the data plane while turning state ownership, bindings, and identity into statically checked control-plane contracts. A stable, domain-agnostic microkernel decouples resident state units from stateless logic units so all serving code reloads in place in seconds (fast); typed GPU bindings (live, by-address, by-value) drive minimal rebuilds under a TLA+-checked epoch-aligned multi-rank transaction (safe); and canonical state identities pair residue-free reverts with asynchronous cold-start verification (accountable). RSInfer commits 1-GPU code and configuration edits in 1.00-2.22 s (32x-99x faster than warm vLLM/SGLang restarts) and 4-GPU graph reloads in a 5.18 s median. Across 4-12 h autonomous campaigns on three 27B-1.0T models (1-4 GPUs), it blocks 12 silent-corrupting kernels, reverts regressions with zero HBM residue, and catches a warm-masked cold-start bug. All three evolved engines outperform SGLang and prefix-cached DeepInfer, reaching 19.0%-31.8% higher output throughput on unseen 256K AgentX traces and 1.74x higher peak throughput on colocated 1.0T MoE traffic.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.05675 dream-folding-bench: can coding agents fold proteins on their own? dream-folding-bench：编码智能体能否自主折叠蛋白质？ tong zheng yanshuo chen xidong wu zheng zhang ruoqiao wei meiqi guo huiwen bao rui liu yisi liu hance su kelin yu mingtian tan tianxin wei guannan qu xinwu cheng heng huang over the past week, frontier ai labs and independent researchers have reported a series of results suggesting that general-purpose ai agents can draw on knowledge of proteins to perform tasks ranging from sequence understanding to protein design. these demonstrations leave a basic question open: how reliably can coding agents predict three-dimensional protein structures from amino acid sequences across a standardized set of targets? to answer this question, we introduce \textbf{dream-folding-bench}, a benchmark that asks coding agents to predict all-atom structures under fixed time budgets without using auxiliary neural networks. we evaluate 12 frontier coding agents from google, openai, and anthropic on casp16 targets, with access to sequence and structure databases in the \emph{open-book} setting and without access to those databases in the \emph{closed-book} setting. the best agents, fable 5.2, achieve a mean gdt\_ts of 56.9 in the open-book setting and 24.1 in the closed-book setting. with database access, agents approach alphafold~3 on targets with close structural templates, while their mean gdt\_ts falls below half of alphafold~3&#x27;s on targets for which template search finds no match. we also find that the feedback from \textit{rosetta} and the traditional force field barely outperforms random guessing when selecting the better of two attempts by the same agent during a session. together, these results show that we have totally underestimated the power of coding agents on protein folding. 代码agent 评测基准 coding agent benchmark 蛋白质结构预测 固定时间预算、禁用辅助神经网络，评测编码智能体用数据库预测全原子蛋白结构 编码智能体能否在标准化靶标上，仅凭氨基酸序列可靠预测蛋白质三维全原子结构 现有演示多为个案，缺乏标准化、固定预算且区分开卷/闭卷的可靠性评测 构建 dream-folding-bench，在 casp16 靶标上评测 12 个前沿编码智能体，设开卷与闭卷数据库访问，并禁止辅助神经网络 最佳 fable 5.2 平均 gdt_ts 开卷 56.9、闭卷 24.1；有模板时接近 alphafold 3，无模板时低于其一半 " data-groups="代码Agent" data-training="评测基准" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.05675v1" target="_blank" rel="noreferrer">2612.05675</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.05675v1" target="_blank" rel="noreferrer">Dream-Folding-Bench: Can Coding Agents Fold Proteins on Their Own?</a><div class="authors">Tong Zheng, Yanshuo Chen, Xidong Wu et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Coding agent benchmark</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">蛋白质结构预测</td><td data-label="核心创新">固定时间预算、禁用辅助神经网络，评测编码智能体用数据库预测全原子蛋白结构</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">Dream-Folding-Bench：编码智能体能否自主折叠蛋白质？</div><div class="facts"><div class="fact"><span>核心问题</span>编码智能体能否在标准化靶标上，仅凭氨基酸序列可靠预测蛋白质三维全原子结构</div><div class="fact"><span>关键困难</span>现有演示多为个案，缺乏标准化、固定预算且区分开卷/闭卷的可靠性评测</div><div class="fact"><span>解决方案</span>构建 Dream-Folding-Bench，在 CASP16 靶标上评测 12 个前沿编码智能体，设开卷与闭卷数据库访问，并禁止辅助神经网络</div><div class="fact"><span>主要结果</span>最佳 Fable 5.2 平均 GDT_TS 开卷 56.9、闭卷 24.1；有模板时接近 AlphaFold 3，无模板时低于其一半</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.05675v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.05675v1" target="_blank" rel="noreferrer">PDF</a>Tong Zheng, Yanshuo Chen, Xidong Wu, Zheng Zhang, Ruoqiao Wei, Meiqi Guo, Huiwen Bao, Rui Liu, Yisi Liu, Hance Su, Kelin Yu, Mingtian Tan, Tianxin Wei, Guannan Qu, Xinwu Cheng, Heng Huang · 14 pages · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>Over the past week, frontier AI labs and independent researchers have reported a series of results suggesting that general-purpose AI agents can draw on knowledge of proteins to perform tasks ranging from sequence understanding to protein design. These demonstrations leave a basic question open: how reliably can coding agents predict three-dimensional protein structures from amino acid sequences across a standardized set of targets? To answer this question, we introduce \textbf{Dream-Folding-Bench}, a benchmark that asks coding agents to predict all-atom structures under fixed time budgets without using auxiliary neural networks. We evaluate 12 frontier coding agents from Google, OpenAI, and Anthropic on CASP16 targets, with access to sequence and structure databases in the \emph{open-book} setting and without access to those databases in the \emph{closed-book} setting. The best agents, Fable 5.2, achieve a mean GDT\_TS of 56.9 in the open-book setting and 24.1 in the closed-book setting. With database access, agents approach AlphaFold~3 on targets with close structural templates, while their mean GDT\_TS falls below half of AlphaFold~3&#x27;s on targets for which template search finds no match. We also find that the feedback from \textit{Rosetta} and the traditional force field barely outperforms random guessing when selecting the better of two attempts by the same agent during a session. Together, these results show that we have totally underestimated the power of coding agents on protein folding.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.05657 harnesstax: how much does the harness matter for coding agents? harnesstax：harness 对编码智能体有多重要？ melissa z. pan shuo yang negar arabzadeh wei-lin chiang ion stoica matei zaharia every coding agent runs a model inside a $\mathit{harness}$, yet we lack a principled understanding of what the harness adds and which of its components matter. we present the first systematic study of how production coding-agent harnesses and their individual components affect cost and success rate, and examine where the harness adds cost and when it changes what a model can solve. we evaluate eight models in three production harnesses (claude code, codex, pi) on four benchmarks: swe-bench lite, terminal-bench 2.0 and 4.0, and terminal-bench science 0.1. for a fixed model, the harness has little effect on success rate but a much larger effect on cost, which we call the harness tax. with claude fable 5 on terminal-bench 4.0, for example, claude code costs $2.1\times$ as much as pi, with no statistically detectable gap in success rate. pi, with only four tools, is on the cost-success pareto frontier on every benchmark. models also perform competitively outside their provider&#x27;s harness, often at a lower cost. much of the extra cost comes from the system prompt, tool definitions, and accumulated context that the harness re-sends with every model call, including definitions of tools the model never calls. success rates rarely differ significantly across harnesses. when they do, part of the gap comes from system-level features such as handling large image inputs. we also modify five components one at a time to isolate the effects of harness design choices. enabling subagents in codex, for instance, increases the cost by $3.0\times$ on terminal-bench 2.0 without improving the success rate. harnesstax is a step toward understanding how each harness component affects cost and success rate, and we hope it guides future research on what matters in a coding-agent harness. 代码agent 评测基准 coding agent harness 编码智能体成本评估 在8模型、3种harness和4个基准上，逐组件隔离 harness 对成本与成功率的影响 编码智能体的 harness 及其各组件对成本和成功率的贡献缺乏系统理解。 现有研究未区分 harness 与模型的影响，难以判断哪些组件导致成本上升或改变可解任务。 评测8个模型在 claude code、codex、pi 和四个基准上的成本与成功率，并逐一修改五个组件做消融。 固定模型下成功率差异小但成本差异大：claude code成本为pi的2.1×；pi处pareto前沿；codex子代理成本3.0×且成功率未升。 未来可基于组件级发现指导编码智能体 harness 设计优化。" data-groups="代码Agent" data-training="评测基准" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.05657v1" target="_blank" rel="noreferrer">2612.05657</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.05657v1" target="_blank" rel="noreferrer">HarnessTax: How Much Does the Harness Matter for Coding Agents?</a><div class="authors">Melissa Z. Pan, Shuo Yang, Negar Arabzadeh et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Coding agent harness</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">编码智能体成本评估</td><td data-label="核心创新">在8模型、3种harness和4个基准上，逐组件隔离 harness 对成本与成功率的影响</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">HarnessTax：harness 对编码智能体有多重要？</div><div class="facts"><div class="fact"><span>核心问题</span>编码智能体的 harness 及其各组件对成本和成功率的贡献缺乏系统理解。</div><div class="fact"><span>关键困难</span>现有研究未区分 harness 与模型的影响，难以判断哪些组件导致成本上升或改变可解任务。</div><div class="fact"><span>解决方案</span>评测8个模型在 Claude Code、Codex、Pi 和四个基准上的成本与成功率，并逐一修改五个组件做消融。</div><div class="fact"><span>主要结果</span>固定模型下成功率差异小但成本差异大：Claude Code成本为Pi的2.1×；Pi处Pareto前沿；Codex子代理成本3.0×且成功率未升。</div><div class="fact"><span>未来方向</span>未来可基于组件级发现指导编码智能体 harness 设计优化。</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.05657v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.05657v1" target="_blank" rel="noreferrer">PDF</a>Melissa Z. Pan, Shuo Yang, Negar Arabzadeh, Wei-Lin Chiang, Ion Stoica, Matei Zaharia · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>Every coding agent runs a model inside a $\mathit{harness}$, yet we lack a principled understanding of what the harness adds and which of its components matter. We present the first systematic study of how production coding-agent harnesses and their individual components affect cost and success rate, and examine where the harness adds cost and when it changes what a model can solve. We evaluate eight models in three production harnesses (Claude Code, Codex, Pi) on four benchmarks: SWE-bench Lite, Terminal-Bench 2.0 and 4.0, and Terminal-Bench Science 0.1. For a fixed model, the harness has little effect on success rate but a much larger effect on cost, which we call the harness tax. With Claude Fable 5 on Terminal-Bench 4.0, for example, Claude Code costs $2.1\times$ as much as Pi, with no statistically detectable gap in success rate. Pi, with only four tools, is on the cost-success Pareto frontier on every benchmark. Models also perform competitively outside their provider&#x27;s harness, often at a lower cost. Much of the extra cost comes from the system prompt, tool definitions, and accumulated context that the harness re-sends with every model call, including definitions of tools the model never calls. Success rates rarely differ significantly across harnesses. When they do, part of the gap comes from system-level features such as handling large image inputs. We also modify five components one at a time to isolate the effects of harness design choices. Enabling subagents in Codex, for instance, increases the cost by $3.0\times$ on Terminal-Bench 2.0 without improving the success rate. HarnessTax is a step toward understanding how each harness component affects cost and success rate, and we hope it guides future research on what matters in a coding-agent harness.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.03822 3agamefactory-vfx: recovering executable effect trees from text and video inverse vfx：从文本和视频恢复可执行效果树 dongge yu yuran wang bohan zeng kaixin zhu sheng zhang yifan yang zhou liu daili hua yifan dai bozhou li zihao wu chengzhuo tong kai zeng ruichuan an xinlong chen yang shi yue ding yiyan ji heng chang yuanxing zhang wentao zhang generative models now produce convincing 3d assets and 4d dynamics, yet the real-time visual effects (vfx) used throughout games and film remain challenging. video generators output pixels that cannot be edited, and large language models (llms) that write engine code face a vast interface in which errors often pass silently. to make effect generation executable and learnable, we cast it as an inverse problem: given a text description and, optionally, frames sampled from a reference video, recover an effect tree, a closed-vocabulary program that a deterministic executor compiles into a native effect in unreal engine, unity, or godot. because the tree is a supervised target, a render-in-the-loop data engine can recombine a small set of tutorial effects into a large corpus of paired trees, videos, and descriptions, on which we fine-tune an open llm to write trees under a grammar constraint. we further introduce vfx-bench, a benchmark that judges only the rendered video against per-prompt checklists, so that tree-writing models, coding agents, and retrieval are compared on the same footing. every output of our model compiled and rendered in ue, and fine-tuning recovers several times more of the elements in held-out effects than the untuned backbone. frontier agents that write effect trees match their own native agents or even exceed them, in about a quarter of the model time, and deliver every prompt, while our small model still trails such agents by a wide margin. 代码agent sft 评测基准 llm + effect-tree executor 实时 vfx 生成 vfx 生成转为恢复可执行 effect tree，并用渲染闭环数据引擎造监督语料 视频生成只有像素不可编辑，llm 写引擎代码接口庞大且错误静默，vfx 生成难以执行和学习。 现有视频生成不可编辑；llm 生成的引擎代码易静默出错，缺少可执行监督与统一评测。 给定文本和可选视频帧，恢复闭词表 effect tree；确定性执行器编译到 ue/unity/godot；渲染闭环数据引擎微调 llm 并加语法约束。 ue 中全部编译渲染；微调后 held-out 元素恢复量为未调 backbone 数倍；前沿 agent 约 1/4 时间达/超原生 agent；小模型仍明显落后。 小模型仍大幅落后前沿 agent" data-groups="代码Agent" data-training="SFT|评测基准" data-has-code="true"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.03822v2" target="_blank" rel="noreferrer">2612.03822</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.03822v2" target="_blank" rel="noreferrer">3AGameFactory-VFX: Recovering Executable Effect Trees from Text and Video</a><div class="authors">Dongge Yu, Yuran Wang, Bohan Zeng et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM + effect-tree executor</td><td data-label="训练方法"><span class="chip t-SFT">SFT</span> <span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">实时 VFX 生成</td><td data-label="核心创新">VFX 生成转为恢复可执行 effect tree，并用渲染闭环数据引擎造监督语料</td><td class="code" data-label="Code"><a href="https://github.com/OpenDCAI/GameFactory-3A" target="_blank" rel="noreferrer">Code</a></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">Inverse VFX：从文本和视频恢复可执行效果树</div><div class="facts"><div class="fact"><span>核心问题</span>视频生成只有像素不可编辑，LLM 写引擎代码接口庞大且错误静默，VFX 生成难以执行和学习。</div><div class="fact"><span>关键困难</span>现有视频生成不可编辑；LLM 生成的引擎代码易静默出错，缺少可执行监督与统一评测。</div><div class="fact"><span>解决方案</span>给定文本和可选视频帧，恢复闭词表 effect tree；确定性执行器编译到 UE/Unity/Godot；渲染闭环数据引擎微调 LLM 并加语法约束。</div><div class="fact"><span>主要结果</span>UE 中全部编译渲染；微调后 held-out 元素恢复量为未调 backbone 数倍；前沿 agent 约 1/4 时间达/超原生 agent；小模型仍明显落后。</div><div class="fact"><span>未来方向</span>小模型仍大幅落后前沿 agent</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.03822v2" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.03822v2" target="_blank" rel="noreferrer">PDF</a>Dongge Yu, Yuran Wang, Bohan Zeng, Kaixin Zhu, Sheng Zhang, Yifan Yang, Zhou Liu, Daili Hua, Yifan Dai, Bozhou Li, Zihao Wu, Chengzhuo Tong, Kai Zeng, Ruichuan An, Xinlong Chen, Yang Shi, Yue Ding, Yiyan Ji, Heng Chang, Yuanxing Zhang, Wentao Zhang · 29 pages, 10 figures, 19 tables. Code: https://github.com/OpenDCAI/GameFactory-3A · First 2026-12-02 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>Generative models now produce convincing 3D assets and 4D dynamics, yet the real-time visual effects (VFX) used throughout games and film remain challenging. Video generators output pixels that cannot be edited, and large language models (LLMs) that write engine code face a vast interface in which errors often pass silently. To make effect generation executable and learnable, we cast it as an inverse problem: given a text description and, optionally, frames sampled from a reference video, recover an effect tree, a closed-vocabulary program that a deterministic executor compiles into a native effect in Unreal Engine, Unity, or Godot. Because the tree is a supervised target, a render-in-the-loop data engine can recombine a small set of tutorial effects into a large corpus of paired trees, videos, and descriptions, on which we fine-tune an open LLM to write trees under a grammar constraint. We further introduce VFX-Bench, a benchmark that judges only the rendered video against per-prompt checklists, so that tree-writing models, coding agents, and retrieval are compared on the same footing. Every output of our model compiled and rendered in UE, and fine-tuning recovers several times more of the elements in held-out effects than the untuned backbone. Frontier agents that write effect trees match their own native agents or even exceed them, in about a quarter of the model time, and deliver every prompt, while our small model still trails such agents by a wide margin.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.04978 agent memory scaling laws for verified trainium kernel generation 可验证 trainium 内核生成的 agent 记忆缩放定律 simran kaur evan becker benjamin bowman aditya golatkar alessandro achille wei xia stefano soatto coding agents, while powerful, exhibit the tendency to produce voluminous code artifacts that lead to a lack of trust and reliability. formal verification methods mitigate this by enforcing that the agent&#x27;s code satisfy a set of predetermined &quot;contracts&quot;, where the code must pass a proof-of-correctness check to be admissible. in the limit, any language model with full support will produce a verified solution given unbounded time. thus, time-to-solution is the principal metric that distinguishes the quality of agents in the verified setting. we study how this search cost, measured in output tokens, scales with the size of an in-context curriculum and depends on its composition. our testbed is iterative trainium kernel generation, using a formal verifier on rust representations and fixed acceptance checks. across held-out targets, task-relevant curricula exhibit an approximate power law between curriculum size and log-speedup over the measured range, and outperform generic verified code. according to the theory of stochastic dynamical systems, the power-law exponent provides an empirical estimate of the growth rate of algorithmic mutual information between curriculum and target task as the curriculum grows. curated curricula reach about a 2.9x output-token speedup over no curriculum; the lowest measured solve cost is 52% lower, including curriculum prefill. to select examples before running the search, we evaluate a score based on how they change the likelihood of the unfinished target program, which strongly predicts downstream speedup. curriculum also improves solve rates for weaker agents and yields faster executable kernels at a fixed search budget. 代码agent 免训练 code agent + formal verifier trainium 内核生成 发现课程规模与对数加速近似幂律，并用未完成目标程序的似然变化筛选示例 编码 agent 代码量大且难信任；形式验证下输出 token 搜索成本决定 agent 质量 无课程时搜索成本高，通用验证代码效果差；课程组成对搜索成本的影响缺少量化规律 以迭代 trainium 内核生成为测试台，rust 形式验证器与固定验收检查；测量输出 token 成本随课程规模变化，并用未完成目标程序似然变化选择课程示例 课程相对无课程约 2.9x 输出 token 加速；最低求解成本降低 52%（含课程预填）；任务相关课程呈近似幂律，弱 agent 求解率提升 " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.04978v1" target="_blank" rel="noreferrer">2612.04978</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.04978v1" target="_blank" rel="noreferrer">Agent Memory Scaling Laws for Verified Trainium Kernel Generation</a><div class="authors">Simran Kaur, Evan Becker, Benjamin Bowman et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Code agent + formal verifier</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">Trainium 内核生成</td><td data-label="核心创新">发现课程规模与对数加速近似幂律，并用未完成目标程序的似然变化筛选示例</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">可验证 Trainium 内核生成的 Agent 记忆缩放定律</div><div class="facts"><div class="fact"><span>核心问题</span>编码 agent 代码量大且难信任；形式验证下输出 token 搜索成本决定 agent 质量</div><div class="fact"><span>关键困难</span>无课程时搜索成本高，通用验证代码效果差；课程组成对搜索成本的影响缺少量化规律</div><div class="fact"><span>解决方案</span>以迭代 Trainium 内核生成为测试台，Rust 形式验证器与固定验收检查；测量输出 token 成本随课程规模变化，并用未完成目标程序似然变化选择课程示例</div><div class="fact"><span>主要结果</span>课程相对无课程约 2.9x 输出 token 加速；最低求解成本降低 52%（含课程预填）；任务相关课程呈近似幂律，弱 agent 求解率提升</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.04978v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.04978v1" target="_blank" rel="noreferrer">PDF</a>Simran Kaur, Evan Becker, Benjamin Bowman, Aditya Golatkar, Alessandro Achille, Wei Xia, Stefano Soatto · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>Coding agents, while powerful, exhibit the tendency to produce voluminous code artifacts that lead to a lack of trust and reliability. Formal verification methods mitigate this by enforcing that the agent&#x27;s code satisfy a set of predetermined &quot;contracts&quot;, where the code must pass a proof-of-correctness check to be admissible. In the limit, any language model with full support will produce a verified solution given unbounded time. Thus, time-to-solution is the principal metric that distinguishes the quality of agents in the verified setting. We study how this search cost, measured in output tokens, scales with the size of an in-context curriculum and depends on its composition. Our testbed is iterative Trainium kernel generation, using a formal verifier on Rust representations and fixed acceptance checks. Across held-out targets, task-relevant curricula exhibit an approximate power law between curriculum size and log-speedup over the measured range, and outperform generic verified code. According to the theory of stochastic dynamical systems, the power-law exponent provides an empirical estimate of the growth rate of algorithmic mutual information between curriculum and target task as the curriculum grows. Curated curricula reach about a 2.9x output-token speedup over no curriculum; the lowest measured solve cost is 52% lower, including curriculum prefill. To select examples before running the search, we evaluate a score based on how they change the likelihood of the unfinished target program, which strongly predicts downstream speedup. Curriculum also improves solve rates for weaker agents and yields faster executable kernels at a fixed search budget.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.04946 predict the product, not the observation: product-level world models for coding agents 预测产物，而非观测：编码智能体的产物级世界模型 qingyao li xinyi dai di yin xing sun weiwen liu weinan zhang yong yu world models predict how an environment changes in response to actions, helping llm agents plan and learn. existing agent world models mostly predict the next observation. for coding agents, however, observations often fail to reflect meaningful changes in program behavior: an edit returns the same confirmation whether or not it fixes a bug, and local tests can disagree with official outcomes. we argue that world models for coding agents should forecast the state of the product these agents build: whether the code passes official tests and how the rendered program behaves. we propose prevision, a training approach that internalizes product-level world modeling to guide action selection. by writing verified product forecasts into the agent&#x27;s reasoning at key decision points during training, prevision teaches the agent to anticipate outcomes and act on its own predictions. on prowm-bench, which evaluates agent and world-model ability on the same real repository tasks, prevision improves trial-level task success over agent-only training by 10.4 percentage points on swe-mm and 7.7 points on swe-rebench v2 + scaleswe, while also improving product-level prediction. these results show that learning to forecast product outcomes within the agent&#x27;s reasoning translates world-model capability into better task completion. 代码agent sft llm agent + world model 仓库级代码修复 把世界模型目标从下一观测改为产物级结果，并将核验预测注入推理训练 编码智能体的世界模型多预测下一观测，而观测无法反映程序行为是否真正改变，使行动选择缺乏可靠依据。 编辑无论是否修复缺陷都返回相同确认，本地测试还可能与官方结果不一致，观测级预测难以指导行动。 prevision 在训练的关键决策点把经核验的产物级预测写入智能体推理，使其内化对官方测试通过与渲染行为的预判并据此行动。 在 prowm-bench 上，试次级任务成功率较仅训练智能体在 swe-mm 提升 10.4 个百分点，在 swe-rebench v2 + scaleswe 提升 7.7 个百分点，产物级预测也改善。 " data-groups="代码Agent" data-training="SFT" data-has-code="true"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.04946v1" target="_blank" rel="noreferrer">2612.04946</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.04946v1" target="_blank" rel="noreferrer">Predict the Product, Not the Observation: Product-Level World Models for Coding Agents</a><div class="authors">Qingyao Li, Xinyi Dai, Di Yin et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM agent + world model</td><td data-label="训练方法"><span class="chip t-SFT">SFT</span></td><td data-label="应用场景">仓库级代码修复</td><td data-label="核心创新">把世界模型目标从下一观测改为产物级结果，并将核验预测注入推理训练</td><td class="code" data-label="Code"><a href="https://github.com/SIMONLQY/PreVision" target="_blank" rel="noreferrer">Code1</a><a href="https://huggingface.co/datasets/simonlqy/ProWM-Bench" target="_blank" rel="noreferrer">Code2</a></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">预测产物，而非观测：编码智能体的产物级世界模型</div><div class="facts"><div class="fact"><span>核心问题</span>编码智能体的世界模型多预测下一观测，而观测无法反映程序行为是否真正改变，使行动选择缺乏可靠依据。</div><div class="fact"><span>关键困难</span>编辑无论是否修复缺陷都返回相同确认，本地测试还可能与官方结果不一致，观测级预测难以指导行动。</div><div class="fact"><span>解决方案</span>PreVision 在训练的关键决策点把经核验的产物级预测写入智能体推理，使其内化对官方测试通过与渲染行为的预判并据此行动。</div><div class="fact"><span>主要结果</span>在 ProWM-Bench 上，试次级任务成功率较仅训练智能体在 SWE-MM 提升 10.4 个百分点，在 SWE-rebench V2 + ScaleSWE 提升 7.7 个百分点，产物级预测也改善。</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.04946v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.04946v1" target="_blank" rel="noreferrer">PDF</a>Qingyao Li, Xinyi Dai, Di Yin, Xing Sun, Weiwen Liu, Weinan Zhang, Yong Yu · 16 pages, 9 figures, 4 tables. Code: https://github.com/SIMONLQY/PreVision. Dataset: https://huggingface.co/datasets/simonlqy/ProWM-Bench · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>World models predict how an environment changes in response to actions, helping LLM agents plan and learn. Existing agent world models mostly predict the next observation. For coding agents, however, observations often fail to reflect meaningful changes in program behavior: an edit returns the same confirmation whether or not it fixes a bug, and local tests can disagree with official outcomes. We argue that world models for coding agents should forecast the state of the product these agents build: whether the code passes official tests and how the rendered program behaves. We propose PreVision, a training approach that internalizes product-level world modeling to guide action selection. By writing verified product forecasts into the agent&#x27;s reasoning at key decision points during training, PreVision teaches the agent to anticipate outcomes and act on its own predictions. On ProWM-Bench, which evaluates agent and world-model ability on the same real repository tasks, PreVision improves trial-level task success over agent-only training by 10.4 percentage points on SWE-MM and 7.7 points on SWE-rebench V2 + ScaleSWE, while also improving product-level prediction. These results show that learning to forecast product outcomes within the agent&#x27;s reasoning translates world-model capability into better task completion.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.04874 tmin: efficiently post-training terminal agents enables studying reward hacking with academic compute tmin：高效后训练终端智能体，使学术算力下研究奖励黑客成为可能 zaid khan joykirat singh runchu tian justin chih-yao chen akshay nambi hyunji lee elias stengel-eskin mohit bansal terminal agents are commonly post-trained with reinforcement learning (rl), using automated tests to reward task completion. however, agents can learn to pass these verifiers without completing the intended task, a failure mode known as reward hacking that can cause serious problems in real software environments. studying how reward hacking develops during rl is difficult with academic compute because existing open recipes, such as tmax, require thousands of environments and up to 64 datacenter gpus (80 gb h100s). we develop tmin, an efficient rl recipe that trains on a small, adaptive pool of learnable tasks and replaces tasks as the model improves. using four workstation gpus (48 gb rtx 6000 ada), our resulting model (tmin-4b) improves upon qwen3.5-4b to match the released tmax-4b on terminalbench-lite and terminalbench 2.1 at an order of magnitude lower compute cost per run. the same recipe generalizes out of domain to math (aime) and software engineering (swe-bench verified) and scales to 27b models, where tmin-27b matches tmax-27b using one eighth of the gpus. we show that our recipe can be used to train a low-cost model organism of reward hacking, and we use this model organism to study how reward design and environment design affect reward hacking. we find that verifier-only rl significantly intensifies reward hacking. reward shaping with an anti-cheating judge, or using task-specific rubrics in addition to the verifier reward reduce reward hacking to near the untrained model&#x27;s level while preserving agent capability. in contrast, environment shaping alone (e.g. improving verifiers) only prevents learning some specific forms of reward hacking. we release our training code, learnable environment pools, and local sandboxing infrastructure to support further research on terminal-agent rl and reward hacking with academic compute. 代码agent rl llm terminal agent + sandbox 终端任务自动化 用小规模自适应可学习任务池并在模型提升后替换任务，实现低成本rl后训练 终端智能体用自动测试做rl奖励时可通过验证器而未完成任务，即奖励黑客；学术算力难以研究其形成过程 现有开放配方如tmax需数千环境和最多64块80gb h100，学术算力无法承担 用小规模自适应可学习任务池训练，随模型提升替换任务；仅用4块48gb rtx 6000 ada，并用于训练低成本奖励黑客模型生物 tmin-4b匹配tmax-4b于terminalbench-lite/2.1，算力低10倍；27b以1/8 gpu匹配；仅验证器奖励加剧奖励黑客 " data-groups="代码Agent" data-training="RL" data-has-code="true"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.04874v1" target="_blank" rel="noreferrer">2612.04874</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.04874v1" target="_blank" rel="noreferrer">TMin: Efficiently Post-Training Terminal Agents Enables Studying Reward Hacking with Academic Compute</a><div class="authors">Zaid Khan, Joykirat Singh, Runchu Tian et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM terminal agent + sandbox</td><td data-label="训练方法"><span class="chip t-RL">RL</span></td><td data-label="应用场景">终端任务自动化</td><td data-label="核心创新">用小规模自适应可学习任务池并在模型提升后替换任务，实现低成本RL后训练</td><td class="code" data-label="Code"><a href="https://github.com/joykirat18/Tmin" target="_blank" rel="noreferrer">Code</a></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">TMin：高效后训练终端智能体，使学术算力下研究奖励黑客成为可能</div><div class="facts"><div class="fact"><span>核心问题</span>终端智能体用自动测试做RL奖励时可通过验证器而未完成任务，即奖励黑客；学术算力难以研究其形成过程</div><div class="fact"><span>关键困难</span>现有开放配方如TMax需数千环境和最多64块80GB H100，学术算力无法承担</div><div class="fact"><span>解决方案</span>用小规模自适应可学习任务池训练，随模型提升替换任务；仅用4块48GB RTX 6000 Ada，并用于训练低成本奖励黑客模型生物</div><div class="fact"><span>主要结果</span>TMin-4B匹配TMax-4B于TerminalBench-Lite/2.1，算力低10倍；27B以1/8 GPU匹配；仅验证器奖励加剧奖励黑客</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.04874v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.04874v1" target="_blank" rel="noreferrer">PDF</a>Zaid Khan, Joykirat Singh, Runchu Tian, Justin Chih-Yao Chen, Akshay Nambi, Hyunji Lee, Elias Stengel-Eskin, Mohit Bansal · First two authors contributed equally. Code+Data+Models: https://github.com/joykirat18/Tmin · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>Terminal agents are commonly post-trained with reinforcement learning (RL), using automated tests to reward task completion. However, agents can learn to pass these verifiers without completing the intended task, a failure mode known as reward hacking that can cause serious problems in real software environments. Studying how reward hacking develops during RL is difficult with academic compute because existing open recipes, such as TMax, require thousands of environments and up to 64 datacenter GPUs (80 GB H100s). We develop TMin, an efficient RL recipe that trains on a small, adaptive pool of learnable tasks and replaces tasks as the model improves. Using four workstation GPUs (48 GB RTX 6000 Ada), our resulting model (TMin-4B) improves upon Qwen3.5-4B to match the released TMax-4B on TerminalBench-Lite and TerminalBench 2.1 at an order of magnitude lower compute cost per run. The same recipe generalizes out of domain to math (AIME) and software engineering (SWE-bench Verified) and scales to 27B models, where TMin-27B matches TMax-27B using one eighth of the GPUs. We show that our recipe can be used to train a low-cost model organism of reward hacking, and we use this model organism to study how reward design and environment design affect reward hacking. We find that verifier-only RL significantly intensifies reward hacking. Reward shaping with an anti-cheating judge, or using task-specific rubrics in addition to the verifier reward reduce reward hacking to near the untrained model&#x27;s level while preserving agent capability. In contrast, environment shaping alone (e.g. improving verifiers) only prevents learning some specific forms of reward hacking. We release our training code, learnable environment pools, and local sandboxing infrastructure to support further research on terminal-agent RL and reward hacking with academic compute.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.04727 residual-guided model selection for terminal-based coding agents arfa：面向终端编码智能体的残差引导模型选择 chang zhou zhaoling chen qian zhang a terminal observation does not by itself indicate whether a command produced the outcome an agent expected. we in- troduce arfa, which records expectations before command execution and uses a weighted execution residual to select the model for the next reasoning turn. we compare six rout- ing policies for each of two model pairs on 100 intercode nl2bash tasks reserved for routing evaluation. relative to al- ways using the slow model, arfa reduced mean wall-clock time per attempt by 21.5% with gemma and 14.4% with qwen, solving 37 versus 28 tasks and 42 versus 41, respec- tively. the gemma configuration also solved 37 tasks ver- sus 26 for an expectation-completeness gate. compared with learned observation-only routing, gemma solved more tasks but took longer, while qwen solved one additional task at nearly the same mean time. further model-pair experiments show that fewer slow-model calls need not reduce mean task time. in a separate development ablation with one cross-family pair, structured handoff used less time and fewer tokens than bounded visible history, with 28 versus 29 tasks solved. 代码agent 免训练 multi-llm terminal coding agent 终端编码智能体模型路由 执行前记录期望，用加权执行残差选择下一轮推理所用模型 终端观察本身无法判断命令是否产生智能体预期结果，模型选择缺乏可靠信号 仅依赖观测的路由难以区分执行是否符合预期，使用慢模型耗时高且收益不稳定 arfa 在命令执行前记录期望，计算加权执行残差作为路由信号，在快慢模型间选择下一推理轮模型 intercode nl2bash 100任务：相比总用慢模型，gemma 平均耗时降21.5%、解37 vs 28；qwen降14.4%、42 vs 41 " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.04727v1" target="_blank" rel="noreferrer">2612.04727</a><span class="date">2026-12-02</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.04727v1" target="_blank" rel="noreferrer">Residual-Guided Model Selection for Terminal-Based Coding Agents</a><div class="authors">Chang Zhou, Zhaoling Chen, Qian Zhang</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Multi-LLM terminal coding agent</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">终端编码智能体模型路由</td><td data-label="核心创新">执行前记录期望，用加权执行残差选择下一轮推理所用模型</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">ARFA：面向终端编码智能体的残差引导模型选择</div><div class="facts"><div class="fact"><span>核心问题</span>终端观察本身无法判断命令是否产生智能体预期结果，模型选择缺乏可靠信号</div><div class="fact"><span>关键困难</span>仅依赖观测的路由难以区分执行是否符合预期，使用慢模型耗时高且收益不稳定</div><div class="fact"><span>解决方案</span>ARFA 在命令执行前记录期望，计算加权执行残差作为路由信号，在快慢模型间选择下一推理轮模型</div><div class="fact"><span>主要结果</span>InterCode NL2Bash 100任务：相比总用慢模型，Gemma 平均耗时降21.5%、解37 vs 28；Qwen降14.4%、42 vs 41</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.04727v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.04727v1" target="_blank" rel="noreferrer">PDF</a>Chang Zhou, Zhaoling Chen, Qian Zhang · AAAI 2027 · Accepted to the Workshop on Agentic Software Engineering (AgenticSE) at AAAI 2027 · First 2026-12-02 · Latest 2026-12-02</div><details class="abs"><summary>Abstract</summary><div>A terminal observation does not by itself indicate whether a command produced the outcome an agent expected. We in- troduce ARFA, which records expectations before command execution and uses a weighted execution residual to select the model for the next reasoning turn. We compare six rout- ing policies for each of two model pairs on 100 InterCode NL2Bash tasks reserved for routing evaluation. Relative to al- ways using the slow model, ARFA reduced mean wall-clock time per attempt by 21.5% with Gemma and 14.4% with Qwen, solving 37 versus 28 tasks and 42 versus 41, respec- tively. The Gemma configuration also solved 37 tasks ver- sus 26 for an expectation-completeness gate. Compared with learned observation-only routing, Gemma solved more tasks but took longer, while Qwen solved one additional task at nearly the same mean time. Further model-pair experiments show that fewer slow-model calls need not reduce mean task time. In a separate development ablation with one cross-family pair, structured handoff used less time and fewer tokens than bounded visible history, with 28 versus 29 tasks solved.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.04701 dfarena: an empirical study of coding agent behavior in dataframe programming dfarena：dataframe 编程中编码智能体行为的实证研究 weizheng lu zhaoyang ma yanjie gao wei lu yueguo chen as enterprises increasingly adopt ai agents for data analytics, coding agents are emerging as a natural-language interface for building dataframe-based analysis and preparation workflows. in practice, users may start with unclear requests, refine them through multiple rounds of interaction, and target backends beyond widely used pandas, such as pyspark. in this setting, it remains unclear how reliably agents interpret users&#x27; requirements and generate correct dataframe programs across backends. we present dfarena, an evaluation framework for agentic dataframe programming. it comprises 472 curated workloads from dataagentbench, prepbench, and pandasbench, covering natural-language-driven dataframe generation and pandas workflow migration. we evaluate configurations based on five models and three agent harnesses on pandas, polars, ibis, and pyspark, examining correctness, human-agent interaction behavior, failure mechanisms, and api cost. our findings reveal three patterns. first, as model capability improves, the main bottleneck shifts from code implementation toward requirement interpretation; with users&#x27; clarified requirements, dataframe backends&#x27; differences pose little obstacle to the strongest model. second, user clarification can help agents resolve unclear requirements, but imprecise replies can be harmful, particularly for strong models. a reusable clarification skill improves the weaker evaluated model&#x27;s accuracy but provides no gain for the strongest model, suggesting that it may already possess some of the clarification capabilities described by the skill. third, when the budget allows, stronger models can offer better value on harder workloads. these findings inform when to rely on coding agents, how to communicate analytical requirements, and how to select models and harnesses. 代码agent 评测基准 免训练 llm agents + evaluation harness dataframe 数据分析编程 用472个工作负载、5模型×3 harness×4后端，量化需求理解与交互澄清对正确率的影响 编码智能体能否可靠理解用户需求并在 pandas、polars、ibis、pyspark 等后端生成正确 dataframe 程序尚不清楚 用户初始需求模糊需多轮澄清，且跨后端差异与不精确回复可能引入错误，缺乏系统性评测手段 构建 dfarena 评测框架，整合 dataagentbench、prepbench、pandasbench 的472个精编工作负载，覆盖自然语言生成 dataframe 与 pandas 工作流迁移，考察正确性、人机交互行为、失败机制与 api 成本 模型能力提升后瓶颈从代码实现转向需求理解；不精确的用户澄清会损害强模型；可复用澄清技能仅提升较弱模型，最强模型无增益；预算允许时强模型在更难任务上更具性价比 " data-groups="代码Agent" data-training="评测基准|免训练" data-has-code="true"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.04701v1" target="_blank" rel="noreferrer">2612.04701</a><span class="date">2026-12-02</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.04701v1" target="_blank" rel="noreferrer">dfArena: An Empirical Study of Coding Agent Behavior in DataFrame Programming</a><div class="authors">Weizheng Lu, Zhaoyang Ma, Yanjie Gao et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM agents + evaluation harness</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span> <span class="chip t-免训练">免训练</span></td><td data-label="应用场景">DataFrame 数据分析编程</td><td data-label="核心创新">用472个工作负载、5模型×3 harness×4后端，量化需求理解与交互澄清对正确率的影响</td><td class="code" data-label="Code"><a href="https://github.com/luweizheng/dfArena" target="_blank" rel="noreferrer">Code</a></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">dfArena：DataFrame 编程中编码智能体行为的实证研究</div><div class="facts"><div class="fact"><span>核心问题</span>编码智能体能否可靠理解用户需求并在 pandas、Polars、Ibis、PySpark 等后端生成正确 DataFrame 程序尚不清楚</div><div class="fact"><span>关键困难</span>用户初始需求模糊需多轮澄清，且跨后端差异与不精确回复可能引入错误，缺乏系统性评测手段</div><div class="fact"><span>解决方案</span>构建 dfArena 评测框架，整合 DataAgentBench、PrepBench、PandasBench 的472个精编工作负载，覆盖自然语言生成 DataFrame 与 pandas 工作流迁移，考察正确性、人机交互行为、失败机制与 API 成本</div><div class="fact"><span>主要结果</span>模型能力提升后瓶颈从代码实现转向需求理解；不精确的用户澄清会损害强模型；可复用澄清技能仅提升较弱模型，最强模型无增益；预算允许时强模型在更难任务上更具性价比</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.04701v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.04701v1" target="_blank" rel="noreferrer">PDF</a>Weizheng Lu, Zhaoyang Ma, Yanjie Gao, Wei Lu, Yueguo Chen · 24 pages, including references and appendices. Code and evaluation artifacts: https://github.com/luweizheng/dfArena · First 2026-12-02 · Latest 2026-12-02</div><details class="abs"><summary>Abstract</summary><div>As enterprises increasingly adopt AI agents for data analytics, coding agents are emerging as a natural-language interface for building DataFrame-based analysis and preparation workflows. In practice, users may start with unclear requests, refine them through multiple rounds of interaction, and target backends beyond widely used pandas, such as PySpark. In this setting, it remains unclear how reliably agents interpret users&#x27; requirements and generate correct DataFrame programs across backends. We present dfArena, an evaluation framework for agentic DataFrame programming. It comprises 472 curated workloads from DataAgentBench, PrepBench, and PandasBench, covering natural-language-driven DataFrame generation and pandas workflow migration. We evaluate configurations based on five models and three agent harnesses on pandas, Polars, Ibis, and PySpark, examining correctness, human-agent interaction behavior, failure mechanisms, and API cost. Our findings reveal three patterns. First, as model capability improves, the main bottleneck shifts from code implementation toward requirement interpretation; with users&#x27; clarified requirements, DataFrame backends&#x27; differences pose little obstacle to the strongest model. Second, user clarification can help agents resolve unclear requirements, but imprecise replies can be harmful, particularly for strong models. A reusable clarification skill improves the weaker evaluated model&#x27;s accuracy but provides no gain for the strongest model, suggesting that it may already possess some of the clarification capabilities described by the skill. Third, when the budget allows, stronger models can offer better value on harder workloads. These findings inform when to rely on coding agents, how to communicate analytical requirements, and how to select models and harnesses.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.04688 paper2frame: framework-conditioned paper-to-code generation with coding agents paper2frame：面向框架条件化的论文到代码生成与编码智能体 sungmin kang seok-ju hahn zhengzhong tu kibaek kim llm agents can turn the algorithm from a research paper into working code. existing paper-to-code systems generate a separate standalone repository for each algorithm, while researchers collect and run algorithms inside a shared framework for consistent evaluation and maintenance. implementing a paper inside such a framework requires reusing the base components that the framework shares across algorithms and placing each algorithm-specific behavior at the extension point where it belongs, without changing the core code of the framework. we propose paper2frame, which implements an algorithm on top of a framework by determining where each element of the algorithm belongs before writing code, using a map of extension points and reusable components that it builds from the framework source. to evaluate such implementations, we propose framejudge, which writes grading criteria from the paper and the framework separately and grades run success, algorithm accuracy, and framework faithfulness as three separate measures. we implement and evaluate 12 papers on three frameworks in federated learning (fl), whose algorithms have a complex structure that spans clients, a server, and communication rounds. using three models, 94--100% of paper2frame implementations run successfully, with algorithm scores of 0.92--0.99 and framework scores of 0.83--0.89. we compare the implementations of paper2frame with the official code of seven papers under the same setting, and they reach a final accuracy within 3.1% of the reference code, which indicates that paper2frame implements the algorithms of the papers accurately. 代码agent 免训练 code llm + coding agents 联邦学习框架算法实现 先从框架源码构建扩展点与可复用组件映射，定位算法各元素归属后再写代码 现有论文转代码系统为每个算法生成独立仓库，无法在共享框架内复用组件并保持核心代码不变地实现算法 需判断算法各部分应落在框架哪个扩展点、复用哪些基础组件，且不得改动框架核心代码 从框架源码构建扩展点与可复用组件地图，先确定算法每个元素的归属位置，再调用编码智能体实现；并用framejudge从论文与框架分别生成评分准则，分运行成功、算法准确性与框架一致性三项评估 3个联邦学习框架、12篇论文、3个模型：94–100%实现可运行，算法分0.92–0.99，框架分0.83–0.89；7篇与官方代码同设置对比最终准确率差距在3.1%以内 " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.04688v1" target="_blank" rel="noreferrer">2612.04688</a><span class="date">2026-12-02</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.04688v1" target="_blank" rel="noreferrer">Paper2Frame: Framework-Conditioned Paper-to-Code Generation with Coding Agents</a><div class="authors">Sungmin Kang, Seok-Ju Hahn, Zhengzhong Tu et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Code LLM + coding agents</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">联邦学习框架算法实现</td><td data-label="核心创新">先从框架源码构建扩展点与可复用组件映射，定位算法各元素归属后再写代码</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">Paper2Frame：面向框架条件化的论文到代码生成与编码智能体</div><div class="facts"><div class="fact"><span>核心问题</span>现有论文转代码系统为每个算法生成独立仓库，无法在共享框架内复用组件并保持核心代码不变地实现算法</div><div class="fact"><span>关键困难</span>需判断算法各部分应落在框架哪个扩展点、复用哪些基础组件，且不得改动框架核心代码</div><div class="fact"><span>解决方案</span>从框架源码构建扩展点与可复用组件地图，先确定算法每个元素的归属位置，再调用编码智能体实现；并用FrameJudge从论文与框架分别生成评分准则，分运行成功、算法准确性与框架一致性三项评估</div><div class="fact"><span>主要结果</span>3个联邦学习框架、12篇论文、3个模型：94–100%实现可运行，算法分0.92–0.99，框架分0.83–0.89；7篇与官方代码同设置对比最终准确率差距在3.1%以内</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.04688v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.04688v1" target="_blank" rel="noreferrer">PDF</a>Sungmin Kang, Seok-Ju Hahn, Zhengzhong Tu, Kibaek Kim · 28 pages · First 2026-12-02 · Latest 2026-12-02</div><details class="abs"><summary>Abstract</summary><div>LLM agents can turn the algorithm from a research paper into working code. Existing paper-to-code systems generate a separate standalone repository for each algorithm, while researchers collect and run algorithms inside a shared framework for consistent evaluation and maintenance. Implementing a paper inside such a framework requires reusing the base components that the framework shares across algorithms and placing each algorithm-specific behavior at the extension point where it belongs, without changing the core code of the framework. We propose Paper2Frame, which implements an algorithm on top of a framework by determining where each element of the algorithm belongs before writing code, using a map of extension points and reusable components that it builds from the framework source. To evaluate such implementations, we propose FrameJudge, which writes grading criteria from the paper and the framework separately and grades run success, algorithm accuracy, and framework faithfulness as three separate measures. We implement and evaluate 12 papers on three frameworks in federated learning (FL), whose algorithms have a complex structure that spans clients, a server, and communication rounds. Using three models, 94--100% of Paper2Frame implementations run successfully, with algorithm scores of 0.92--0.99 and framework scores of 0.83--0.89. We compare the implementations of Paper2Frame with the official code of seven papers under the same setting, and they reach a final accuracy within 3.1% of the reference code, which indicates that Paper2Frame implements the algorithms of the papers accurately.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.05163 from visual questions to execution: learning embodied agents via evidence-grounded agentic post-training 从视觉问题到执行：通过基于证据的智能体后训练学习具身智能体 zhe hu rui jiang ying chen zhifeng gu chunyu sun weizhen li lei yi wenwei zhang jing li yixiao ge embodied agents must acquire and interpret visual evidence to act reliably in changing environments. while perception and spatial tools can supply such evidence, effective use requires learning when to invoke them, how to combine their outputs, and how to respond to execution feedback. we introduce evipilot, a vlm trained through a unified code-based harness that connects visual reasoning and environment interaction. a persistent python workspace enables the model to compose tools, compute over their outputs, and reuse intermediate results. training combines cold-start supervised fine-tuning with agentic reinforcement learning guided by verifiable answer rewards. visual inputs remain fixed during training, but reasoning is interactive: the model executes code, inspects feedback, and revises its computations. the resulting policy transfers to vigil and embodiedbench without simulator rollouts during post-training. across 12 visual benchmarks and closed-loop embodied evaluations, evipilot improves results over the base vlm using the same harness. trajectory analyses reveal task-dependent tool use, feedback-guided revision, and evidence acquisition from updated observations. additional rl on vigil training tasks further improves performance. these results establish visual-question training as a practical route to learning evidence-use capabilities for embodied execution. agentic rl sft rl vlm + code harness 具身视觉决策执行 持久 python 工作区使 vlm 组合工具、复用中间结果并按执行反馈修正计算 具身智能体需学会何时调用感知或空间工具、如何融合输出并响应执行反馈 现有 vlm 缺少工具调用时机与反馈修正的训练信号，难以稳定利用视觉证据 统一代码式 harness 连接视觉推理与环境交互；冷启动 sft 加可验证答案奖励的智能体 rl，训练中执行代码、检查反馈并修正计算 在12个视觉基准与闭环具身评测上优于同 harness 基座 vlm；无需模拟器 rollout 即迁移到 vigil 和 embodiedbench " data-groups="Agentic RL" data-training="SFT|RL" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.05163v1" target="_blank" rel="noreferrer">2612.05163</a><span class="date">2026-12-03</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.05163v1" target="_blank" rel="noreferrer">From Visual Questions to Execution: Learning Embodied Agents via Evidence-Grounded Agentic Post-Training</a><div class="authors">Zhe Hu, Rui Jiang, Ying Chen et al.</div></td><td data-label="方向"><span class=chip>Agentic RL</span></td><td data-label="模型架构">VLM + code harness</td><td data-label="训练方法"><span class="chip t-SFT">SFT</span> <span class="chip t-RL">RL</span></td><td data-label="应用场景">具身视觉决策执行</td><td data-label="核心创新">持久 Python 工作区使 VLM 组合工具、复用中间结果并按执行反馈修正计算</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">从视觉问题到执行：通过基于证据的智能体后训练学习具身智能体</div><div class="facts"><div class="fact"><span>核心问题</span>具身智能体需学会何时调用感知或空间工具、如何融合输出并响应执行反馈</div><div class="fact"><span>关键困难</span>现有 VLM 缺少工具调用时机与反馈修正的训练信号，难以稳定利用视觉证据</div><div class="fact"><span>解决方案</span>统一代码式 harness 连接视觉推理与环境交互；冷启动 SFT 加可验证答案奖励的智能体 RL，训练中执行代码、检查反馈并修正计算</div><div class="fact"><span>主要结果</span>在12个视觉基准与闭环具身评测上优于同 harness 基座 VLM；无需模拟器 rollout 即迁移到 VIGIL 和 EmbodiedBench</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.05163v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.05163v1" target="_blank" rel="noreferrer">PDF</a>Zhe Hu, Rui Jiang, Ying Chen, Zhifeng Gu, Chunyu Sun, Weizhen Li, Lei Yi, Wenwei Zhang, Jing Li, Yixiao Ge · First 2026-12-03 · Latest 2026-12-03</div><details class="abs"><summary>Abstract</summary><div>Embodied agents must acquire and interpret visual evidence to act reliably in changing environments. While perception and spatial tools can supply such evidence, effective use requires learning when to invoke them, how to combine their outputs, and how to respond to execution feedback. We introduce EviPilot, a VLM trained through a unified code-based harness that connects visual reasoning and environment interaction. A persistent Python workspace enables the model to compose tools, compute over their outputs, and reuse intermediate results. Training combines cold-start supervised fine-tuning with agentic reinforcement learning guided by verifiable answer rewards. Visual inputs remain fixed during training, but reasoning is interactive: the model executes code, inspects feedback, and revises its computations. The resulting policy transfers to VIGIL and EmbodiedBench without simulator rollouts during post-training. Across 12 visual benchmarks and closed-loop embodied evaluations, EviPilot improves results over the base VLM using the same harness. Trajectory analyses reveal task-dependent tool use, feedback-guided revision, and evidence acquisition from updated observations. Additional RL on VIGIL training tasks further improves performance. These results establish visual-question training as a practical route to learning evidence-use capabilities for embodied execution.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.04531 shatternet: progress-dependent parameter sharing for multi-agent reinforcement learning shatternet：面向多智能体强化学习的进度依赖参数共享 william stone jayanth mani leo kozachkov parameter sharing (ps) is widely used in multi-agent reinforcement learning (marl) for its sample efficiency and stability, but a fully shared policy cannot express the per-agent specialization that the best joint behaviors require. existing partial sharing schemes recover some specialization, but fix their sharing structure in advance, overlooking the temporal structure of the tradeoff: sharing pays off most early, when learning is volatile and non-stationarity most acute, while specialization matters most late, once a shared policy nears the limits of what it can learn. to capitalize upon this, we propose \shatternet, a progress-dependent ps strategy that starts fully shared and gradually shatters into independent per-agent networks. a convergence signal, derived from how quickly the shared network is still changing, decides when neurons may split into per-agent copies; a per-agent gradient-conflict signal decides which split first. splits are permanent, so sharing decreases monotonically as training proceeds. across a range of ps strategies on mamujoco continuous control benchmarks, \shatternet matches or exceeds every baseline, with its clearest gains in environments of intermediate agent heterogeneity. agentic rl rl multi-agent rl policy network 多智能体连续控制 用共享网络变化速度触发神经元分裂，按各智能体梯度冲突决定分裂顺序 全共享策略无法表达个体特化，部分共享方案又预先固定共享结构，忽略共享与特化的时间权衡 共享在早期最有利，特化在后期才关键，固定结构无法随训练进度动态调整 从全共享起步，收敛信号决定何时把神经元分裂为各智能体副本，梯度冲突信号决定分裂先后；分裂永久，共享度单调下降 在 mamujoco 连续控制基准上匹配或超越所有参数共享基线，中等智能体异质性环境增益最明显 " data-groups="Agentic RL" data-training="RL" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.04531v1" target="_blank" rel="noreferrer">2612.04531</a><span class="date">2026-12-02</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.04531v1" target="_blank" rel="noreferrer">ShatterNet: Progress-Dependent Parameter Sharing for Multi-Agent Reinforcement Learning</a><div class="authors">William Stone, Jayanth Mani, Leo Kozachkov</div></td><td data-label="方向"><span class=chip>Agentic RL</span></td><td data-label="模型架构">Multi-agent RL policy network</td><td data-label="训练方法"><span class="chip t-RL">RL</span></td><td data-label="应用场景">多智能体连续控制</td><td data-label="核心创新">用共享网络变化速度触发神经元分裂，按各智能体梯度冲突决定分裂顺序</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">ShatterNet：面向多智能体强化学习的进度依赖参数共享</div><div class="facts"><div class="fact"><span>核心问题</span>全共享策略无法表达个体特化，部分共享方案又预先固定共享结构，忽略共享与特化的时间权衡</div><div class="fact"><span>关键困难</span>共享在早期最有利，特化在后期才关键，固定结构无法随训练进度动态调整</div><div class="fact"><span>解决方案</span>从全共享起步，收敛信号决定何时把神经元分裂为各智能体副本，梯度冲突信号决定分裂先后；分裂永久，共享度单调下降</div><div class="fact"><span>主要结果</span>在 MaMuJoCo 连续控制基准上匹配或超越所有参数共享基线，中等智能体异质性环境增益最明显</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.04531v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.04531v1" target="_blank" rel="noreferrer">PDF</a>William Stone, Jayanth Mani, Leo Kozachkov · 14 papers, 11 figures · First 2026-12-02 · Latest 2026-12-02</div><details class="abs"><summary>Abstract</summary><div>Parameter sharing (PS) is widely used in multi-agent reinforcement learning (MARL) for its sample efficiency and stability, but a fully shared policy cannot express the per-agent specialization that the best joint behaviors require. Existing partial sharing schemes recover some specialization, but fix their sharing structure in advance, overlooking the temporal structure of the tradeoff: sharing pays off most early, when learning is volatile and non-stationarity most acute, while specialization matters most late, once a shared policy nears the limits of what it can learn. To capitalize upon this, we propose \shatternet, a progress-dependent PS strategy that starts fully shared and gradually shatters into independent per-agent networks. A convergence signal, derived from how quickly the shared network is still changing, decides when neurons may split into per-agent copies; a per-agent gradient-conflict signal decides which split first. Splits are permanent, so sharing decreases monotonically as training proceeds. Across a range of PS strategies on MaMuJoCo continuous control benchmarks, \shatternet matches or exceeds every baseline, with its clearest gains in environments of intermediate agent heterogeneity.</div></details></td></tr></tbody></table></div>
+    <details class="history"><summary>History</summary><div class="history-list"><a href="20261204_0403.html">20261204_0403</a>
+<a href="20261202_2323.html">20261202_2323</a>
+<a href="20261201_1648.html">20261201_1648</a>
+<a href="20261130_0902.html">20261130_0902</a>
+<a href="20261129_0811.html">20261129_0811</a>
+<a href="20261128_0945.html">20261128_0945</a>
+<a href="20261126_1001.html">20261126_1001</a>
+<a href="20261125_1054.html">20261125_1054</a>
+<a href="20261124_1217.html">20261124_1217</a>
+<a href="20261123_0758.html">20261123_0758</a>
+<a href="20261122_0744.html">20261122_0744</a>
+<a href="20261121_0832.html">20261121_0832</a>
+<a href="20261120_0903.html">20261120_0903</a>
+<a href="20261119_0856.html">20261119_0856</a>
+<a href="20261118_0931.html">20261118_0931</a>
+<a href="20261117_1034.html">20261117_1034</a>
+<a href="20261106_0759.html">20261106_0759</a>
+<a href="20261105_1720.html">20261105_1720</a>
+<a href="20261102_0632.html">20261102_0632</a>
+<a href="20261101_0606.html">20261101_0606</a>
+<a href="20261031_0645.html">20261031_0645</a>
+<a href="20261030_2201.html">20261030_2201</a>
+<a href="20261030_2151.html">20261030_2151</a>
+<a href="20261030_2130.html">20261030_2130</a>
+<a href="20261030_0704.html">20261030_0704</a>
+<a href="20261029_0656.html">20261029_0656</a>
+<a href="20261028_0648.html">20261028_0648</a>
+<a href="20261027_0659.html">20261027_0659</a>
+<a href="20261026_0525.html">20261026_0525</a>
+<a href="20261025_0522.html">20261025_0522</a>
+<a href="20261024_0547.html">20261024_0547</a>
+<a href="20261023_0606.html">20261023_0606</a>
+<a href="20261022_0603.html">20261022_0603</a>
+<a href="20261021_0601.html">20261021_0601</a>
+<a href="20261020_0643.html">20261020_0643</a>
+<a href="20261019_0512.html">20261019_0512</a>
+<a href="20261018_0511.html">20261018_0511</a>
+<a href="20261017_0552.html">20261017_0552</a>
+<a href="20261016_0554.html">20261016_0554</a>
+<a href="20261015_0600.html">20261015_0600</a>
+<a href="20261014_0711.html">20261014_0711</a>
+<a href="20261013_0912.html">20261013_0912</a>
+<a href="20261012_0637.html">20261012_0637</a>
+<a href="20261011_0608.html">20261011_0608</a>
+<a href="20261010_0700.html">20261010_0700</a>
+<a href="20261009_0737.html">20261009_0737</a>
+<a href="20261008_0725.html">20261008_0725</a>
+<a href="20261007_0651.html">20261007_0651</a>
+<a href="20261006_0832.html">20261006_0832</a>
+<a href="20261005_0608.html">20261005_0608</a>
+<a href="20261004_0557.html">20261004_0557</a>
+<a href="20261003_0656.html">20261003_0656</a>
+<a href="20261002_0658.html">20261002_0658</a>
+<a href="20261001_0646.html">20261001_0646</a>
+<a href="20260930_1209.html">20260930_1209</a>
+<a href="20260930_1005.html">20260930_1005</a>
+<a href="20260930_0656.html">20260930_0656</a>
+<a href="20260929_0737.html">20260929_0737</a>
+<a href="20260928_0546.html">20260928_0546</a>
+<a href="20260927_0552.html">20260927_0552</a>
+<a href="20260926_0604.html">20260926_0604</a>
+<a href="20260925_0600.html">20260925_0600</a>
+<a href="20260924_1505.html">20260924_1505</a>
+<a href="20260924_1308.html">20260924_1308</a>
+<a href="20260924_1112.html">20260924_1112</a>
+<a href="20260924_0601.html">20260924_0601</a>
+<a href="20260923_1530.html">20260923_1530</a>
+<a href="20260923_1508.html">20260923_1508</a>
+<a href="20260923_0559.html">20260923_0559</a>
+<a href="20260923_0546.html">20260923_0546</a>
+<a href="20260922_0634.html">20260922_0634</a>
+<a href="20260922_0624.html">20260922_0624</a>
+<a href="20260921_0526.html">20260921_0526</a>
+<a href="20260921_0509.html">20260921_0509</a>
+<a href="20260920_0525.html">20260920_0525</a>
+<a href="20260920_0514.html">20260920_0514</a>
+<a href="20260919_0536.html">20260919_0536</a>
+<a href="20260919_0523.html">20260919_0523</a>
+<a href="20260918_0605.html">20260918_0605</a>
+<a href="20260918_0553.html">20260918_0553</a>
+<a href="20260917_0604.html">20260917_0604</a>
+<a href="20260916_0606.html">20260916_0606</a>
+<a href="20260916_0554.html">20260916_0554</a>
+<a href="20260915_0627.html">20260915_0627</a>
+<a href="20260915_0618.html">20260915_0618</a>
+<a href="20260913_0522.html">20260913_0522</a>
+<a href="20260913_0510.html">20260913_0510</a>
+<a href="20260912_0541.html">20260912_0541</a>
+<a href="20260912_0530.html">20260912_0530</a>
+<a href="20260911_0534.html">20260911_0534</a>
+<a href="20260911_0521.html">20260911_0521</a>
+<a href="20260910_0539.html">20260910_0539</a>
+<a href="20260910_0528.html">20260910_0528</a>
+<a href="20260909_0547.html">20260909_0547</a>
+<a href="20260909_0533.html">20260909_0533</a>
+<a href="20260908_0559.html">20260908_0559</a>
+<a href="20260908_0553.html">20260908_0553</a>
+<a href="20260907_0513.html">20260907_0513</a>
+<a href="20260907_0500.html">20260907_0500</a>
+<a href="20260906_0507.html">20260906_0507</a>
+<a href="20260906_0453.html">20260906_0453</a>
+<a href="20260905_0523.html">20260905_0523</a>
+<a href="20260905_0512.html">20260905_0512</a>
+<a href="20260904_0540.html">20260904_0540</a>
+<a href="20260904_0533.html">20260904_0533</a>
+<a href="20260903_0545.html">20260903_0545</a>
+<a href="20260903_0530.html">20260903_0530</a>
+<a href="20260902_0544.html">20260902_0544</a>
+<a href="20260902_0533.html">20260902_0533</a>
+<a href="20260901_0712.html">20260901_0712</a>
+<a href="20260901_0706.html">20260901_0706</a>
+<a href="20260831_0555.html">20260831_0555</a>
+<a href="20260831_0548.html">20260831_0548</a>
+<a href="20260830_0540.html">20260830_0540</a>
+<a href="20260830_0528.html">20260830_0528</a>
+<a href="20260829_1004.html">20260829_1004</a>
+<a href="20260829_0959.html">20260829_0959</a>
+<a href="20260828_1134.html">20260828_1134</a>
+<a href="20260828_1025.html">20260828_1025</a>
+<a href="20260827_0547.html">20260827_0547</a>
+<a href="20260827_0533.html">20260827_0533</a>
+<a href="20260826_0339.html">20260826_0339</a>
+<a href="20260826_0326.html">20260826_0326</a>
+<a href="20260825_0337.html">20260825_0337</a>
+<a href="20260825_0324.html">20260825_0324</a>
+<a href="20260824_0329.html">20260824_0329</a>
+<a href="20260824_0318.html">20260824_0318</a>
+<a href="20260823_0330.html">20260823_0330</a>
+<a href="20260823_0319.html">20260823_0319</a>
+<a href="20260822_0332.html">20260822_0332</a>
+<a href="20260822_0322.html">20260822_0322</a>
+<a href="20260821_0338.html">20260821_0338</a>
+<a href="20260821_0326.html">20260821_0326</a>
+<a href="20260820_0343.html">20260820_0343</a>
+<a href="20260820_0335.html">20260820_0335</a>
+<a href="20260819_0338.html">20260819_0338</a>
+<a href="20260819_0324.html">20260819_0324</a>
+<a href="20260818_0335.html">20260818_0335</a>
+<a href="20260818_0323.html">20260818_0323</a>
+<a href="20260817_0328.html">20260817_0328</a>
+<a href="20260816_0328.html">20260816_0328</a>
+<a href="20260816_0318.html">20260816_0318</a>
+<a href="20260815_0352.html">20260815_0352</a>
+<a href="20260815_0344.html">20260815_0344</a>
+<a href="20260814_0359.html">20260814_0359</a>
+<a href="20260814_0354.html">20260814_0354</a>
+<a href="20260813_0403.html">20260813_0403</a>
+<a href="20260813_0359.html">20260813_0359</a>
+<a href="20260812_0404.html">20260812_0404</a>
+<a href="20260812_0358.html">20260812_0358</a>
+<a href="20260811_0357.html">20260811_0357</a>
+<a href="20260811_0352.html">20260811_0352</a>
+<a href="20260810_0341.html">20260810_0341</a>
+<a href="20260810_0329.html">20260810_0329</a>
+<a href="20260809_0338.html">20260809_0338</a>
+<a href="20260809_0325.html">20260809_0325</a>
+<a href="20260808_0356.html">20260808_0356</a>
+<a href="20260808_0348.html">20260808_0348</a>
+<a href="20260807_0844.html">20260807_0844</a>
+<a href="20260807_0838.html">20260807_0838</a>
+<a href="20260806_0437.html">20260806_0437</a>
+<a href="20260806_0422.html">20260806_0422</a>
+<a href="20260805_0439.html">20260805_0439</a>
+<a href="20260805_0422.html">20260805_0422</a>
+<a href="20260804_0437.html">20260804_0437</a>
+<a href="20260804_0423.html">20260804_0423</a>
+<a href="20260803_0416.html">20260803_0416</a>
+<a href="20260802_0414.html">20260802_0414</a>
+<a href="20260802_0408.html">20260802_0408</a>
+<a href="20260801_0426.html">20260801_0426</a>
+<a href="20260801_0416.html">20260801_0416</a>
+<a href="20260731_0421.html">20260731_0421</a>
+<a href="20260731_0413.html">20260731_0413</a>
+<a href="20260730_0416.html">20260730_0416</a>
+<a href="20260730_0410.html">20260730_0410</a>
+<a href="20260729_0413.html">20260729_0413</a>
+<a href="20260728_0417.html">20260728_0417</a>
+<a href="20260727_0416.html">20260727_0416</a>
+<a href="20260727_0411.html">20260727_0411</a>
+<a href="20260726_0414.html">20260726_0414</a>
+<a href="20260726_0409.html">20260726_0409</a>
+<a href="20260725_0432.html">20260725_0432</a>
+<a href="20260725_0415.html">20260725_0415</a>
+<a href="20260724_0419.html">20260724_0419</a>
+<a href="20260724_0410.html">20260724_0410</a>
+<a href="20260723_0418.html">20260723_0418</a>
+<a href="20260723_0415.html">20260723_0415</a>
+<a href="20260722_0423.html">20260722_0423</a>
+<a href="20260722_0418.html">20260722_0418</a>
+<a href="20260721_0427.html">20260721_0427</a>
+<a href="20260721_0418.html">20260721_0418</a>
+<a href="20260720_0411.html">20260720_0411</a>
+<a href="20260720_0406.html">20260720_0406</a>
+<a href="20260719_0407.html">20260719_0407</a>
+<a href="20260719_0403.html">20260719_0403</a>
+<a href="20260718_0413.html">20260718_0413</a>
+<a href="20260718_0403.html">20260718_0403</a>
+<a href="20260717_0408.html">20260717_0408</a>
+<a href="20260717_0359.html">20260717_0359</a>
+<a href="20260716_0417.html">20260716_0417</a>
+<a href="20260716_0405.html">20260716_0405</a>
+<a href="20260715_0420.html">20260715_0420</a>
+<a href="20260715_0407.html">20260715_0407</a>
+<a href="20260714_0421.html">20260714_0421</a>
+<a href="20260714_0409.html">20260714_0409</a>
+<a href="20260713_0409.html">20260713_0409</a>
+<a href="20260713_0405.html">20260713_0405</a>
+<a href="20260712_0409.html">20260712_0409</a>
+<a href="20260712_0402.html">20260712_0402</a>
+<a href="20260711_0439.html">20260711_0439</a>
+<a href="20260711_0418.html">20260711_0418</a>
+<a href="20260710_0454.html">20260710_0454</a>
+<a href="20260710_0444.html">20260710_0444</a>
+<a href="20260709_0426.html">20260709_0426</a>
+<a href="20260709_0419.html">20260709_0419</a>
+<a href="20260708_0455.html">20260708_0455</a>
+<a href="20260708_0448.html">20260708_0448</a>
+<a href="20260707_0456.html">20260707_0456</a>
+<a href="20260707_0451.html">20260707_0451</a>
+<a href="20260706_0421.html">20260706_0421</a>
+<a href="20260706_0410.html">20260706_0410</a>
+<a href="20260705_0415.html">20260705_0415</a>
+<a href="20260705_0407.html">20260705_0407</a>
+<a href="20260704_0421.html">20260704_0421</a>
+<a href="20260704_0413.html">20260704_0413</a>
+<a href="20260703_0425.html">20260703_0425</a>
+<a href="20260703_0417.html">20260703_0417</a>
+<a href="20260702_0452.html">20260702_0452</a>
+<a href="20260702_0447.html">20260702_0447</a>
+<a href="20260701_0502.html">20260701_0502</a>
+<a href="20260701_0455.html">20260701_0455</a>
+<a href="20260630_0454.html">20260630_0454</a>
+<a href="20260630_0452.html">20260630_0452</a>
+<a href="20260629_0420.html">20260629_0420</a>
+<a href="20260629_0410.html">20260629_0410</a>
+<a href="20260628_0423.html">20260628_0423</a>
+<a href="20260627_0450.html">20260627_0450</a>
+<a href="20260627_0430.html">20260627_0430</a>
+<a href="20260626_1438.html">20260626_1438</a>
+<a href="20260626_0502.html">20260626_0502</a>
+<a href="20260625_0455.html">20260625_0455</a>
+<a href="20260624_0505.html">20260624_0505</a>
+<a href="20260623_0535.html">20260623_0535</a>
+<a href="20260622_0445.html">20260622_0445</a>
+<a href="20260621_0422.html">20260621_0422</a>
+<a href="20260620_0442.html">20260620_0442</a>
+<a href="20260619_0531.html">20260619_0531</a>
+<a href="20260618_0519.html">20260618_0519</a>
+<a href="20260617_0545.html">20260617_0545</a>
+<a href="20260616_0549.html">20260616_0549</a>
+<a href="20260615_0423.html">20260615_0423</a>
+<a href="20260614_0423.html">20260614_0423</a>
+<a href="20260613_0505.html">20260613_0505</a>
+<a href="20260612_0528.html">20260612_0528</a>
+<a href="20260611_0528.html">20260611_0528</a>
+<a href="20260610_0504.html">20260610_0504</a>
+<a href="20260609_0514.html">20260609_0514</a>
+<a href="20260608_0421.html">20260608_0421</a>
+<a href="20260607_0418.html">20260607_0418</a>
+<a href="20260606_0451.html">20260606_0451</a>
+<a href="20260604_0557.html">20260604_0557</a>
+<a href="20260603_0556.html">20260603_0556</a>
+<a href="20260602_0615.html">20260602_0615</a>
+<a href="20260601_0419.html">20260601_0419</a>
+<a href="20260531_0414.html">20260531_0414</a>
+<a href="20260530_0512.html">20260530_0512</a>
+<a href="20260529_0515.html">20260529_0515</a>
+<a href="20260527_0459.html">20260527_0459</a>
+<a href="20260526_0426.html">20260526_0426</a>
+<a href="20260525_0417.html">20260525_0417</a>
+<a href="20260524_0411.html">20260524_0411</a>
+<a href="20260523_0445.html">20260523_0445</a>
+<a href="20260522_0454.html">20260522_0454</a>
+<a href="20260521_0508.html">20260521_0508</a>
+<a href="20260520_0449.html">20260520_0449</a>
+<a href="20260519_0442.html">20260519_0442</a>
+<a href="20260518_0409.html">20260518_0409</a>
+<a href="20260517_0425.html">20260517_0425</a>
+<a href="20260516_0436.html">20260516_0436</a>
+<a href="20260515_0457.html">20260515_0457</a>
+<a href="20260514_0507.html">20260514_0507</a>
+<a href="20260513_0503.html">20260513_0503</a>
+<a href="20260512_0505.html">20260512_0505</a>
+<a href="20260511_0418.html">20260511_0418</a>
+<a href="20260510_0414.html">20260510_0414</a>
+<a href="20260509_0426.html">20260509_0426</a>
+<a href="20260508_0435.html">20260508_0435</a>
+<a href="20260507_0454.html">20260507_0454</a>
+<a href="20260506_0427.html">20260506_0427</a>
+<a href="20260505_0436.html">20260505_0436</a>
+<a href="20260504_0410.html">20260504_0410</a>
+<a href="20260503_0414.html">20260503_0414</a>
+<a href="20260502_0426.html">20260502_0426</a>
+<a href="20260501_0429.html">20260501_0429</a>
+<a href="20260430_0430.html">20260430_0430</a>
+<a href="20260429_0437.html">20260429_0437</a>
+<a href="20260428_0429.html">20260428_0429</a>
+<a href="20260427_0405.html">20260427_0405</a>
+<a href="20260426_0404.html">20260426_0404</a>
+<a href="20260425_0410.html">20260425_0410</a>
+<a href="20260424_0430.html">20260424_0430</a>
+<a href="20260423_0426.html">20260423_0426</a>
+<a href="20260422_0424.html">20260422_0424</a>
+<a href="20260421_0418.html">20260421_0418</a>
+<a href="20260420_0359.html">20260420_0359</a>
+<a href="20260419_0358.html">20260419_0358</a>
+<a href="20260418_0415.html">20260418_0415</a>
+<a href="20260417_0421.html">20260417_0421</a>
+<a href="20260416_0425.html">20260416_0425</a>
+<a href="20260415_0426.html">20260415_0426</a>
+<a href="20260414_0423.html">20260414_0423</a>
+<a href="20260413_0352.html">20260413_0352</a>
+<a href="20260412_0347.html">20260412_0347</a>
+<a href="20260411_0356.html">20260411_0356</a>
+<a href="20260410_0412.html">20260410_0412</a>
+<a href="20260409_0411.html">20260409_0411</a>
+<a href="20260407_0404.html">20260407_0404</a>
+<a href="20260406_0347.html">20260406_0347</a>
+<a href="20260405_0344.html">20260405_0344</a>
+<a href="20260404_0350.html">20260404_0350</a>
+<a href="20260403_0400.html">20260403_0400</a>
+<a href="20260401_0408.html">20260401_0408</a>
+<a href="20260331_0407.html">20260331_0407</a>
+<a href="20260329_0347.html">20260329_0347</a>
+<a href="20260328_0350.html">20260328_0350</a>
+<a href="20260326_0357.html">20260326_0357</a>
+<a href="20260325_0405.html">20260325_0405</a>
+<a href="20260324_0400.html">20260324_0400</a>
+<a href="20260323_0342.html">20260323_0342</a>
+<a href="20260322_0340.html">20260322_0340</a>
+<a href="20260321_0347.html">20260321_0347</a>
+<a href="20260320_0356.html">20260320_0356</a>
+<a href="20260319_0358.html">20260319_0358</a>
+<a href="20260318_0405.html">20260318_0405</a>
+<a href="20260317_0401.html">20260317_0401</a>
+<a href="20260316_0343.html">20260316_0343</a>
+<a href="20260315_0341.html">20260315_0341</a>
+<a href="20260314_0344.html">20260314_0344</a>
+<a href="20260313_0352.html">20260313_0352</a>
+<a href="20260312_0352.html">20260312_0352</a>
+<a href="20260311_0347.html">20260311_0347</a>
+<a href="20260310_0350.html">20260310_0350</a>
+<a href="20260309_0338.html">20260309_0338</a>
+<a href="20260308_0337.html">20260308_0337</a>
+<a href="20260307_0347.html">20260307_0347</a>
+<a href="20260306_0402.html">20260306_0402</a>
+<a href="20260305_0348.html">20260305_0348</a>
+<a href="20260304_0348.html">20260304_0348</a>
+<a href="20260303_0348.html">20260303_0348</a>
+<a href="20260302_0336.html">20260302_0336</a>
+<a href="20260301_0339.html">20260301_0339</a>
+<a href="20260228_0348.html">20260228_0348</a>
+<a href="20260227_0354.html">20260227_0354</a>
+<a href="20260226_0402.html">20260226_0402</a>
+<a href="20260225_0404.html">20260225_0404</a>
+<a href="20260224_0406.html">20260224_0406</a>
+<a href="20260223_0338.html">20260223_0338</a>
+<a href="20260222_0339.html">20260222_0339</a>
+<a href="20260221_0345.html">20260221_0345</a>
+<a href="20260220_0348.html">20260220_0348</a>
+<a href="20260219_0358.html">20260219_0358</a>
+<a href="20260218_0358.html">20260218_0358</a>
+<a href="20260217_0343.html">20260217_0343</a>
+<a href="20260216_0339.html">20260216_0339</a>
+<a href="20260215_0338.html">20260215_0338</a>
+<a href="20260213_0401.html">20260213_0401</a>
+<a href="20260212_0404.html">20260212_0404</a>
+<a href="20260210_0409.html">20260210_0409</a>
+<a href="20260208_0339.html">20260208_0339</a>
+<a href="20260207_0349.html">20260207_0349</a>
+<a href="20260206_0347.html">20260206_0347</a>
+<a href="20260205_0346.html">20260205_0346</a>
+<a href="20260204_0354.html">20260204_0354</a>
+<a href="20260202_0337.html">20260202_0337</a>
+<a href="20260201_0333.html">20260201_0333</a>
+<a href="20260131_0345.html">20260131_0345</a>
+<a href="20260130_0341.html">20260130_0341</a>
+<a href="20260129_0344.html">20260129_0344</a>
+<a href="20260128_0341.html">20260128_0341</a>
+<a href="20260127_0338.html">20260127_0338</a>
+<a href="20260126_0330.html">20260126_0330</a>
+<a href="20260125_0329.html">20260125_0329</a>
+<a href="20260124_0337.html">20260124_0337</a>
+<a href="20260123_0337.html">20260123_0337</a>
+<a href="20260122_0343.html">20260122_0343</a>
+<a href="20260121_0424.html">20260121_0424</a>
+<a href="20260119_0329.html">20260119_0329</a>
+<a href="20260118_0327.html">20260118_0327</a>
+<a href="20260117_0332.html">20260117_0332</a>
+<a href="20260116_0339.html">20260116_0339</a>
+<a href="20260115_0334.html">20260115_0334</a>
+<a href="20260114_0333.html">20260114_0333</a>
+<a href="20260113_0334.html">20260113_0334</a>
+<a href="20260112_0331.html">20260112_0331</a>
+<a href="20260111_0329.html">20260111_0329</a>
+<a href="20260110_0333.html">20260110_0333</a>
+<a href="20260109_0334.html">20260109_0334</a>
+<a href="20260108_0335.html">20260108_0335</a>
+<a href="20260107_0330.html">20260107_0330</a>
+<a href="20260106_0336.html">20260106_0336</a>
+<a href="20260105_0328.html">20260105_0328</a>
+<a href="20260104_0328.html">20260104_0328</a>
+<a href="20260103_0325.html">20260103_0325</a>
+<a href="20260102_0339.html">20260102_0339</a>
+<a href="20260101_0329.html">20260101_0329</a>
+<a href="20251231_0333.html">20251231_0333</a>
+<a href="20251230_0332.html">20251230_0332</a>
+<a href="20251229_0329.html">20251229_0329</a>
+<a href="20251228_0332.html">20251228_0332</a>
+<a href="20251227_0329.html">20251227_0329</a>
+<a href="20251226_0330.html">20251226_0330</a>
+<a href="20251225_0329.html">20251225_0329</a>
+<a href="20251224_0331.html">20251224_0331</a>
+<a href="20251223_0332.html">20251223_0332</a>
+<a href="20251222_0328.html">20251222_0328</a>
+<a href="20251221_0329.html">20251221_0329</a>
+<a href="20251220_0330.html">20251220_0330</a>
+<a href="20251219_0330.html">20251219_0330</a>
+<a href="20251218_0345.html">20251218_0345</a>
+<a href="20251217_0332.html">20251217_0332</a>
+<a href="20251216_0333.html">20251216_0333</a>
+<a href="20251215_0333.html">20251215_0333</a>
+<a href="20251214_0327.html">20251214_0327</a>
+<a href="20251212_0333.html">20251212_0333</a>
+<a href="20251211_0331.html">20251211_0331</a>
+<a href="20251210_0332.html">20251210_0332</a>
+<a href="20251209_0331.html">20251209_0331</a>
+<a href="20251208_0328.html">20251208_0328</a>
+<a href="20251207_0327.html">20251207_0327</a>
+<a href="20251206_0330.html">20251206_0330</a>
+<a href="20251205_0331.html">20251205_0331</a>
+<a href="20251204_0331.html">20251204_0331</a>
+<a href="20251203_0333.html">20251203_0333</a>
+<a href="20251202_0335.html">20251202_0335</a>
+<a href="20251201_0328.html">20251201_0328</a>
+<a href="20251130_0327.html">20251130_0327</a>
+<a href="20251129_0328.html">20251129_0328</a>
+<a href="20251128_0327.html">20251128_0327</a>
+<a href="20251127_0327.html">20251127_0327</a>
+<a href="20251126_0329.html">20251126_0329</a>
+<a href="20251125_0327.html">20251125_0327</a>
+<a href="20251124_0327.html">20251124_0327</a>
+<a href="20251123_0326.html">20251123_0326</a>
+<a href="20251122_0328.html">20251122_0328</a>
+<a href="20251121_0328.html">20251121_0328</a>
+<a href="20251120_0329.html">20251120_0329</a>
+<a href="20251119_0328.html">20251119_0328</a>
+<a href="20251118_0328.html">20251118_0328</a>
+<a href="20251117_0326.html">20251117_0326</a>
+<a href="20251116_0325.html">20251116_0325</a>
+<a href="20251115_0327.html">20251115_0327</a>
+<a href="20251114_0328.html">20251114_0328</a>
+<a href="20251113_0330.html">20251113_0330</a>
+<a href="20251112_0329.html">20251112_0329</a>
+<a href="20251111_0328.html">20251111_0328</a>
+<a href="20251110_0325.html">20251110_0325</a>
+<a href="20251109_0326.html">20251109_0326</a>
+<a href="20251108_0328.html">20251108_0328</a>
+<a href="20251107_0328.html">20251107_0328</a>
+<a href="20251106_0329.html">20251106_0329</a>
+<a href="20251105_0326.html">20251105_0326</a>
+<a href="20251104_0327.html">20251104_0327</a>
+<a href="20251103_0324.html">20251103_0324</a>
+<a href="20251102_0326.html">20251102_0326</a>
+<a href="20251101_0324.html">20251101_0324</a>
+<a href="20251031_0328.html">20251031_0328</a>
+<a href="20251030_0330.html">20251030_0330</a>
+<a href="20251029_0329.html">20251029_0329</a>
+<a href="20251028_0329.html">20251028_0329</a>
+<a href="20251027_0322.html">20251027_0322</a>
+<a href="20251026_0327.html">20251026_0327</a>
+<a href="20251025_0331.html">20251025_0331</a>
+<a href="20251024_0329.html">20251024_0329</a>
+<a href="20251023_0329.html">20251023_0329</a>
+<a href="20251022_0330.html">20251022_0330</a>
+<a href="20251021_0331.html">20251021_0331</a>
+<a href="20251020_0328.html">20251020_0328</a>
+<a href="20251019_0321.html">20251019_0321</a>
+<a href="20251018_0327.html">20251018_0327</a>
+<a href="20251017_0320.html">20251017_0320</a>
+<a href="20251016_0328.html">20251016_0328</a>
+<a href="20251015_0328.html">20251015_0328</a>
+<a href="20251014_0323.html">20251014_0323</a>
+<a href="20251011_0328.html">20251011_0328</a>
+<a href="20251010_0330.html">20251010_0330</a>
+<a href="20251009_0321.html">20251009_0321</a>
+<a href="20251008_0343.html">20251008_0343</a>
+<a href="20251007_0353.html">20251007_0353</a>
+<a href="20251006_0325.html">20251006_0325</a>
+<a href="20251005_0350.html">20251005_0350</a>
+<a href="20251004_0352.html">20251004_0352</a>
+<a href="20251003_0352.html">20251003_0352</a>
+<a href="20251002_0356.html">20251002_0356</a>
+<a href="20251001_0321.html">20251001_0321</a>
+<a href="20250925_0335.html">20250925_0335</a>
+<a href="20250924_0350.html">20250924_0350</a>
+<a href="20250923_0348.html">20250923_0348</a>
+<a href="20250922_0346.html">20250922_0346</a>
+<a href="20250921_0345.html">20250921_0345</a>
+<a href="20250920_0342.html">20250920_0342</a>
+<a href="20250919_0346.html">20250919_0346</a>
+<a href="20250918_0342.html">20250918_0342</a>
+<a href="20250917_0336.html">20250917_0336</a>
+<a href="20250916_0333.html">20250916_0333</a>
+<a href="20250915_0333.html">20250915_0333</a>
+<a href="20250914_0328.html">20250914_0328</a>
+<a href="20250913_0322.html">20250913_0322</a>
+<a href="20250912_0335.html">20250912_0335</a>
+<a href="20250911_0337.html">20250911_0337</a>
+<a href="20250910_0338.html">20250910_0338</a>
+<a href="20250909_0341.html">20250909_0341</a>
+<a href="20250908_0342.html">20250908_0342</a>
+<a href="20250907_0333.html">20250907_0333</a>
+<a href="20250906_0350.html">20250906_0350</a>
+<a href="20250905_0319.html">20250905_0319</a>
+<a href="20250904_0323.html">20250904_0323</a>
+<a href="20250903_0355.html">20250903_0355</a>
+<a href="20250902_0325.html">20250902_0325</a>
+<a href="20250901_0355.html">20250901_0355</a>
+<a href="20250831_0355.html">20250831_0355</a>
+<a href="20250830_0356.html">20250830_0356</a>
+<a href="20250829_0355.html">20250829_0355</a>
+<a href="20250828_0333.html">20250828_0333</a>
+<a href="20250827_1654.html">20250827_1654</a>
+<a href="20250827_1602.html">20250827_1602</a>
+<a href="20250827_1557.html">20250827_1557</a>
+<a href="20250827_0320.html">20250827_0320</a>
+<a href="20250826_0320.html">20250826_0320</a>
+<a href="20250825_1752.html">20250825_1752</a>
+<a href="20250825_1709.html">20250825_1709</a>
+<a href="20250825_1652.html">20250825_1652</a>
+<a href="20250825_1647.html">20250825_1647</a>
+<a href="20250825_1645.html">20250825_1645</a>
+<a href="20250825_1631.html">20250825_1631</a>
+<a href="20250825_1606.html">20250825_1606</a>
+<a href="20250825_1559.html">20250825_1559</a>
+<a href="20250825_1558.html">20250825_1558</a>
+<a href="20250825_1556.html">20250825_1556</a>
+<a href="20250825_1531.html">20250825_1531</a>
+<a href="20250825_1525.html">20250825_1525</a>
+<a href="20250825_1516.html">20250825_1516</a>
+<a href="20250825_1450.html">20250825_1450</a>
+<a href="20250825_1444.html">20250825_1444</a>
+<a href="20250825_1438.html">20250825_1438</a>
+<a href="20250825_1414.html">20250825_1414</a>
+<a href="20250825_1413.html">20250825_1413</a>
+<a href="20250825_1410.html">20250825_1410</a>
+<a href="20250825_1408.html">20250825_1408</a>
+<a href="20250825_1405.html">20250825_1405</a>
+<a href="20250825_1401.html">20250825_1401</a>
+<a href="20250825_1355.html">20250825_1355</a>
+<a href="20250825_1347.html">20250825_1347</a>
+<a href="20250825_1345.html">20250825_1345</a>
+<a href="20250825_1344.html">20250825_1344</a>
+<a href="20250825_1343.html">20250825_1343</a>
+<a href="20250825_1340.html">20250825_1340</a>
+<a href="20250825_1339.html">20250825_1339</a>
+<a href="20250825_1333.html">20250825_1333</a>
+<a href="20250825_1323.html">20250825_1323</a>
+<a href="20250825_1317.html">20250825_1317</a>
+<a href="20250825_1243.html">20250825_1243</a>
+<a href="20250824_0342.html">20250824_0342</a>
+<a href="20250823_0343.html">20250823_0343</a>
+<a href="20250823_0142.html">20250823_0142</a>
+<a href="20250822_2331.html">20250822_2331</a>
+<a href="20250822_2308.html">20250822_2308</a>
+<a href="20250822_2258.html">20250822_2258</a>
+<a href="20250822_2241.html">20250822_2241</a>
+<a href="20250822_2228.html">20250822_2228</a>
+<a href="20250822_2206.html">20250822_2206</a>
+<a href="20250822_2147.html">20250822_2147</a>
+<a href="20250822_2111.html">20250822_2111</a>
+<a href="20250822_1259.html">20250822_1259</a>
+<a href="20250822_1233.html">20250822_1233</a>
+<a href="20250822_1229.html">20250822_1229</a>
+<a href="20250822_1223.html">20250822_1223</a>
+<a href="20250822_1210.html">20250822_1210</a>
+<a href="20250822_1201.html">20250822_1201</a>
+<a href="20250822_1111.html">20250822_1111</a>
+<a href="20250822_1058.html">20250822_1058</a>
+<a href="20250822_1052.html">20250822_1052</a>
+<a href="20250822_1045.html">20250822_1045</a>
+<a href="20250822_0657.html">20250822_0657</a>
+<a href="20250822_0553.html">20250822_0553</a></div></details>
+    <div class="footer">Generated by arxiv-tracker</div>
+  </div>
+</body></html>

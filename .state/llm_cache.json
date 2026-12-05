@@ -12288,5 +12288,331 @@
    "title_zh": "SpatialDarwin：面向空间推理的 harness 进化"
   },
   "saved": "2026-12-04"
+ },
+ "2612.04531@p1": {
+  "data": {
+   "challenge": "共享在早期最有利，特化在后期才关键，固定结构无法随训练进度动态调整",
+   "future": "",
+   "problem": "全共享策略无法表达个体特化，部分共享方案又预先固定共享结构，忽略共享与特化的时间权衡",
+   "results": "在 MaMuJoCo 连续控制基准上匹配或超越所有参数共享基线，中等智能体异质性环境增益最明显",
+   "solution": "从全共享起步，收敛信号决定何时把神经元分裂为各智能体副本，梯度冲突信号决定分裂先后；分裂永久，共享度单调下降",
+   "tags": {
+    "application": "多智能体连续控制",
+    "architecture": "Multi-agent RL policy network",
+    "innovation": "用共享网络变化速度触发神经元分裂，按各智能体梯度冲突决定分裂顺序",
+    "training": [
+     "RL"
+    ]
+   },
+   "title_zh": "ShatterNet：面向多智能体强化学习的进度依赖参数共享"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.04688@p1": {
+  "data": {
+   "challenge": "需判断算法各部分应落在框架哪个扩展点、复用哪些基础组件，且不得改动框架核心代码",
+   "future": "",
+   "problem": "现有论文转代码系统为每个算法生成独立仓库，无法在共享框架内复用组件并保持核心代码不变地实现算法",
+   "results": "3个联邦学习框架、12篇论文、3个模型：94–100%实现可运行，算法分0.92–0.99，框架分0.83–0.89；7篇与官方代码同设置对比最终准确率差距在3.1%以内",
+   "solution": "从框架源码构建扩展点与可复用组件地图，先确定算法每个元素的归属位置，再调用编码智能体实现；并用FrameJudge从论文与框架分别生成评分准则，分运行成功、算法准确性与框架一致性三项评估",
+   "tags": {
+    "application": "联邦学习框架算法实现",
+    "architecture": "Code LLM + coding agents",
+    "innovation": "先从框架源码构建扩展点与可复用组件映射，定位算法各元素归属后再写代码",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "Paper2Frame：面向框架条件化的论文到代码生成与编码智能体"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.04701@p1": {
+  "data": {
+   "challenge": "用户初始需求模糊需多轮澄清，且跨后端差异与不精确回复可能引入错误，缺乏系统性评测手段",
+   "future": "",
+   "problem": "编码智能体能否可靠理解用户需求并在 pandas、Polars、Ibis、PySpark 等后端生成正确 DataFrame 程序尚不清楚",
+   "results": "模型能力提升后瓶颈从代码实现转向需求理解；不精确的用户澄清会损害强模型；可复用澄清技能仅提升较弱模型，最强模型无增益；预算允许时强模型在更难任务上更具性价比",
+   "solution": "构建 dfArena 评测框架，整合 DataAgentBench、PrepBench、PandasBench 的472个精编工作负载，覆盖自然语言生成 DataFrame 与 pandas 工作流迁移，考察正确性、人机交互行为、失败机制与 API 成本",
+   "tags": {
+    "application": "DataFrame 数据分析编程",
+    "architecture": "LLM agents + evaluation harness",
+    "innovation": "用472个工作负载、5模型×3 harness×4后端，量化需求理解与交互澄清对正确率的影响",
+    "training": [
+     "评测基准",
+     "免训练"
+    ]
+   },
+   "title_zh": "dfArena：DataFrame 编程中编码智能体行为的实证研究"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.04727@p1": {
+  "data": {
+   "challenge": "仅依赖观测的路由难以区分执行是否符合预期，使用慢模型耗时高且收益不稳定",
+   "future": "",
+   "problem": "终端观察本身无法判断命令是否产生智能体预期结果，模型选择缺乏可靠信号",
+   "results": "InterCode NL2Bash 100任务：相比总用慢模型，Gemma 平均耗时降21.5%、解37 vs 28；Qwen降14.4%、42 vs 41",
+   "solution": "ARFA 在命令执行前记录期望，计算加权执行残差作为路由信号，在快慢模型间选择下一推理轮模型",
+   "tags": {
+    "application": "终端编码智能体模型路由",
+    "architecture": "Multi-LLM terminal coding agent",
+    "innovation": "执行前记录期望，用加权执行残差选择下一轮推理所用模型",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "ARFA：面向终端编码智能体的残差引导模型选择"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.04874@p1": {
+  "data": {
+   "challenge": "现有开放配方如TMax需数千环境和最多64块80GB H100，学术算力无法承担",
+   "future": "",
+   "problem": "终端智能体用自动测试做RL奖励时可通过验证器而未完成任务，即奖励黑客；学术算力难以研究其形成过程",
+   "results": "TMin-4B匹配TMax-4B于TerminalBench-Lite/2.1，算力低10倍；27B以1/8 GPU匹配；仅验证器奖励加剧奖励黑客",
+   "solution": "用小规模自适应可学习任务池训练，随模型提升替换任务；仅用4块48GB RTX 6000 Ada，并用于训练低成本奖励黑客模型生物",
+   "tags": {
+    "application": "终端任务自动化",
+    "architecture": "LLM terminal agent + sandbox",
+    "innovation": "用小规模自适应可学习任务池并在模型提升后替换任务，实现低成本RL后训练",
+    "training": [
+     "RL"
+    ]
+   },
+   "title_zh": "TMin：高效后训练终端智能体，使学术算力下研究奖励黑客成为可能"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.04946@p1": {
+  "data": {
+   "challenge": "编辑无论是否修复缺陷都返回相同确认，本地测试还可能与官方结果不一致，观测级预测难以指导行动。",
+   "future": "",
+   "problem": "编码智能体的世界模型多预测下一观测，而观测无法反映程序行为是否真正改变，使行动选择缺乏可靠依据。",
+   "results": "在 ProWM-Bench 上，试次级任务成功率较仅训练智能体在 SWE-MM 提升 10.4 个百分点，在 SWE-rebench V2 + ScaleSWE 提升 7.7 个百分点，产物级预测也改善。",
+   "solution": "PreVision 在训练的关键决策点把经核验的产物级预测写入智能体推理，使其内化对官方测试通过与渲染行为的预判并据此行动。",
+   "tags": {
+    "application": "仓库级代码修复",
+    "architecture": "LLM agent + world model",
+    "innovation": "把世界模型目标从下一观测改为产物级结果，并将核验预测注入推理训练",
+    "training": [
+     "SFT"
+    ]
+   },
+   "title_zh": "预测产物，而非观测：编码智能体的产物级世界模型"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.04978@p1": {
+  "data": {
+   "challenge": "无课程时搜索成本高，通用验证代码效果差；课程组成对搜索成本的影响缺少量化规律",
+   "future": "",
+   "problem": "编码 agent 代码量大且难信任；形式验证下输出 token 搜索成本决定 agent 质量",
+   "results": "课程相对无课程约 2.9x 输出 token 加速；最低求解成本降低 52%（含课程预填）；任务相关课程呈近似幂律，弱 agent 求解率提升",
+   "solution": "以迭代 Trainium 内核生成为测试台，Rust 形式验证器与固定验收检查；测量输出 token 成本随课程规模变化，并用未完成目标程序似然变化选择课程示例",
+   "tags": {
+    "application": "Trainium 内核生成",
+    "architecture": "Code agent + formal verifier",
+    "innovation": "发现课程规模与对数加速近似幂律，并用未完成目标程序的似然变化筛选示例",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "可验证 Trainium 内核生成的 Agent 记忆缩放定律"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.05163@p1": {
+  "data": {
+   "challenge": "现有 VLM 缺少工具调用时机与反馈修正的训练信号，难以稳定利用视觉证据",
+   "future": "",
+   "problem": "具身智能体需学会何时调用感知或空间工具、如何融合输出并响应执行反馈",
+   "results": "在12个视觉基准与闭环具身评测上优于同 harness 基座 VLM；无需模拟器 rollout 即迁移到 VIGIL 和 EmbodiedBench",
+   "solution": "统一代码式 harness 连接视觉推理与环境交互；冷启动 SFT 加可验证答案奖励的智能体 RL，训练中执行代码、检查反馈并修正计算",
+   "tags": {
+    "application": "具身视觉决策执行",
+    "architecture": "VLM + code harness",
+    "innovation": "持久 Python 工作区使 VLM 组合工具、复用中间结果并按执行反馈修正计算",
+    "training": [
+     "SFT",
+     "RL"
+    ]
+   },
+   "title_zh": "从视觉问题到执行：通过基于证据的智能体后训练学习具身智能体"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.05203@p1": {
+  "data": {
+   "challenge": "大规模代码语料缺乏高质量注释，现有重写方法难以在保持代码语义的同时生成结构化注释。",
+   "future": "较长重写改变固定 token 预算内文件重复次数，难以分离注释内容、长度与重复的影响。",
+   "problem": "代码预训练语料注释稀疏或质量差，限制文本-代码对齐信号。",
+   "results": "在 BigCodeBench 上增益最大；1B 模型在固定 token 预算和前四个 epoch 边界附近优于原始数据与 SFT 重写基线。",
+   "solution": "从良好注释代码构建监督，RL 训练 1.5B 重写器；奖励用 LLM 评判注释质量并惩罚 Python 修改，产出约 52B token 增强数据。",
+   "tags": {
+    "application": "代码预训练数据增强",
+    "architecture": "Code LLM + RL rewriter",
+    "innovation": "用 RL 训练 1.5B 注释重写器，奖励结合 LLM 评判与 Python 代码修改惩罚",
+    "training": [
+     "预训练",
+     "RL"
+    ]
+   },
+   "title_zh": "DECoR：通过规范且可扩展的代码预训练数据注释重写提升代码 LLM"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.05657@p1": {
+  "data": {
+   "challenge": "现有研究未区分 harness 与模型的影响，难以判断哪些组件导致成本上升或改变可解任务。",
+   "future": "未来可基于组件级发现指导编码智能体 harness 设计优化。",
+   "problem": "编码智能体的 harness 及其各组件对成本和成功率的贡献缺乏系统理解。",
+   "results": "固定模型下成功率差异小但成本差异大：Claude Code成本为Pi的2.1×；Pi处Pareto前沿；Codex子代理成本3.0×且成功率未升。",
+   "solution": "评测8个模型在 Claude Code、Codex、Pi 和四个基准上的成本与成功率，并逐一修改五个组件做消融。",
+   "tags": {
+    "application": "编码智能体成本评估",
+    "architecture": "Coding agent harness",
+    "innovation": "在8模型、3种harness和4个基准上，逐组件隔离 harness 对成本与成功率的影响",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "HarnessTax：harness 对编码智能体有多重要？"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.05675@p1": {
+  "data": {
+   "challenge": "现有演示多为个案，缺乏标准化、固定预算且区分开卷/闭卷的可靠性评测",
+   "future": "",
+   "problem": "编码智能体能否在标准化靶标上，仅凭氨基酸序列可靠预测蛋白质三维全原子结构",
+   "results": "最佳 Fable 5.2 平均 GDT_TS 开卷 56.9、闭卷 24.1；有模板时接近 AlphaFold 3，无模板时低于其一半",
+   "solution": "构建 Dream-Folding-Bench，在 CASP16 靶标上评测 12 个前沿编码智能体，设开卷与闭卷数据库访问，并禁止辅助神经网络",
+   "tags": {
+    "application": "蛋白质结构预测",
+    "architecture": "Coding agent benchmark",
+    "innovation": "固定时间预算、禁用辅助神经网络，评测编码智能体用数据库预测全原子蛋白结构",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "Dream-Folding-Bench：编码智能体能否自主折叠蛋白质？"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.05815@p1": {
+  "data": {
+   "challenge": "可变代码与 GPU 权重、内存池、通信器、CUDA 图绑定，重启需 1-15.5 分钟；原地打补丁会重放陈旧图、死锁集合通信或掩盖 bug",
+   "future": "",
+   "problem": "智能体驱动的递归自我改进需每隔几分钟改写服务引擎的调度器、缓存与 GPU 内核，现有引擎无法快速、安全、可审计地热更新",
+   "results": "单卡代码/配置提交 1.00-2.22 s（比 vLLM/SGLang 热重启快 32x-99x），4 卡图重载中位 5.18 s；阻止 12 个静默错误内核并零 HBM 残留回滚；演进引擎在 256K AgentX 迹上吞吐高 19.0%-31.8%，1.0T MoE 峰值吞…",
+   "solution": "数据面保留早期 GPU 绑定，控制面用静态检查契约管理状态所有权、绑定与身份；稳定微内核解耦常驻状态单元与无状态逻辑单元；类型化 GPU 绑定与 epoch 对齐多卡事务驱动最小重建；规范状态标识支持无残留回滚与异步冷启动验证",
+   "tags": {
+    "application": "LLM 服务引擎自我改进",
+    "architecture": "LLM serving engine + microkernel",
+    "innovation": "微内核解耦常驻状态与无状态逻辑，实现秒级原地重载，并用 TLA+ 校验的多卡事务提交",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "RSInfer：为快速、安全、可审计的自我改进重新架构 LLM 服务引擎"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.05893@p1": {
+  "data": {
+   "challenge": "隐藏测试与验证器奖励存在假阳性：程序全通过仍出错，且难以定位错误来自状态管理的哪一步",
+   "future": "错误发生率及对训练的影响未确定；验证应同时检查状态表示、更新与保留是否保留下游决策所需信息",
+   "problem": "通过全部隐藏测试的 Agent 生成程序仍可能因状态表示、更新或保留决策有误而丢失通向最优解的信息",
+   "results": "15 个全通过隐藏测试并获满分的程序均在合法输入上出错；8 个定位到状态缺陷，6 个改动后可恢复，5 个切换到精确分支即正确",
+   "solution": "选取 7 个精确优化任务的 15 个全通过程序，用证明、穷举 oracle 或基于题面的模拟器独立确认错误，再改动保留/转移决策检验能否恢复已独立确立的比较值",
+   "tags": {
+    "application": "代码正确性验证",
+    "architecture": "LLM coding agent",
+    "innovation": "用证明、穷举 oracle 或模拟器独立确认错误，并把缺陷归因到状态表示、更新与保留决策",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "诊断 Agent 生成代码中的状态有效性"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.05904@p1": {
+  "data": {
+   "challenge": "缺少计算过程与早先请求，agent 能满足新需求却静默回退先前修改，造成冲突。",
+   "future": "仅在 marimo 反应式 Python 笔记本中实现，处于早期使用阶段。",
+   "problem": "分析者用截图指向图表或数字向 coding agent 提修改需求，但 agent 只拿到输出本身，不知其如何计算、为何这样算。",
+   "results": "在三项公开团队笔记本实验中，带 marimo-lens 的 agent 定位计算更准、能报告早先请求，无法读图的 agent 输入 token 大幅减少；与新需求冲突时回退旧改动更少。",
+   "solution": "基于 7,293 份 Observable 笔记本历史，构建覆盖 view、computation、intent 的 Lens 溯源图；分析者经界面指点输出，agent 调 Lens 工具读取其背后计算与历史请求并回指。",
+   "tags": {
+    "application": "笔记本数据分析协作",
+    "architecture": "LLM agent + provenance graph",
+    "innovation": "构建跨视图、计算与意图的扩展溯源图，agent 可读取输出背后的计算与历史请求并回指",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "这从何而来，又为何如此？用 marimo-lens 让 agent 获得每个输出背后的计算与意图"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.06172@p1": {
+  "data": {
+   "challenge": "现有基于 PR 文本的智能体识别未剔除页脚、标题前缀等模板文本，导致差异被夸大",
+   "future": "",
+   "problem": "PR 描述中的 Emoji 可揭示 AI 编程智能体身份，但模板 Emoji 会混淆智能体风格与工具签名",
+   "results": "41% PR 含 Emoji，去模板后仅 8.4%；自写 Emoji 识别智能体 macro-F1 0.62，随机为 0.17",
+   "solution": "在 AIDev 的 7.69M PR 上用严格 Emoji 检测与频率过滤剔除页脚、标题前缀等模板，比较自写 Emoji 的密度、位置和范围，并在未见仓库评估智能体识别",
+   "tags": {
+    "application": "AI 编程智能体识别",
+    "architecture": "",
+    "innovation": "区分模板 Emoji 与智能体自写 Emoji，用频率过滤后构建指纹",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "风格还是签名？AI 编程智能体在 Pull Request 中的 Emoji 指纹"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.06202@p1": {
+  "data": {
+   "challenge": "编码智能体只能逐仓库适配编辑，缺少集中协调机制，用户仍需自行调度其工作并跨仓库评审变更",
+   "future": "",
+   "problem": "大规模多仓库代码迁移中，各团队重复相同的推理、实现与验证，且需人工协调智能体并跨仓库审查变更",
+   "results": "10个开源迁移中6个首轮即满足全部核心要求，其余4个经反馈完成；微软350仓库SDK迁移首轮285个通过构建与语料回归，两轮后完成，4036处编辑归为11组",
+   "solution": "由用户指令生成契约记录迁移目标与约束，编码智能体在各仓库做上下文相关编辑；系统采集变更与验证证据，将重复编辑分组并聚类相关组供跨仓库评审，评审反馈进入后续经用户授权的迭代",
+   "tags": {
+    "application": "多仓库代码迁移",
+    "architecture": "Multi-agent coding system",
+    "innovation": "用契约固化迁移目标与约束，聚合重复编辑为编辑组供跨仓库评审并迭代回传反馈",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "Compose：编排编码智能体进行大规模多仓库代码迁移"
+  },
+  "saved": "2026-12-05"
+ },
+ "2612.06322@p1": {
+  "data": {
+   "challenge": "现有前馈、优化或混合方法推理过程预先设计，无法处理意外输入并纠正错误",
+   "future": "构建的程序揭示有用信息组合，可启发未来几何感知方法",
+   "problem": "固定推理流程难以应对野外图像视频的意外输入与错误，需动态组合证据和推理策略",
+   "results": "12 项任务、16 个基准设置中 15 个超过最强方法，精度最高提升 5.8x",
+   "solution": "以现成编码智能体，输入图像/视频、自然语言任务和现有方法工具，无任务训练地写程序并执行，测试时搜索推理流程",
+   "tags": {
+    "application": "3D 几何感知",
+    "architecture": "Code LLM + tool harness",
+    "innovation": "让编码智能体为每个样本编写并执行程序，在测试时搜索推理流程",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "Agentic 几何感知"
+  },
+  "saved": "2026-12-05"
  }
 }
