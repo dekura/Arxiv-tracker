@@ -1,10 +1,428 @@
 {
-  "report_date": "2026-12-07",
+  "report_date": "2026-12-08",
   "groups": [
     "代码预训练",
     "代码后训练",
     "代码Agent",
     "Agentic RL"
   ],
-  "items": []
+  "items": [
+    {
+      "id": "http://arxiv.org/abs/2612.10888v1",
+      "arxiv_id": "2612.10888",
+      "title": "ProxyEditor: Learning Task-Agnostic Video Editing via Edit-Local Executable 3D Proxies",
+      "title_zh": "ProxyEditor：通过编辑局部可执行3D代理学习任务无关的视频编辑",
+      "tags": {
+        "architecture": "Coding agent + video generator",
+        "application": "任务无关视频编辑",
+        "innovation": "用可执行3D代码代理规划编辑，只建模编辑局部的结构变化，再渲染代理视频",
+        "training": [
+          "SFT"
+        ]
+      },
+      "problem": "端到端文本到像素编辑器难以完成需要时序编排、因果推理和参考引导结构迁移的复杂视频编辑。",
+      "challenge": "时空规划与像素合成相互纠缠，仅靠文本难以驱动多步运动和3D物理变化；全场景3D重建冗余且成本高。",
+      "solution": "多模态编码代理用3D代码规划时序、轨迹、接触与目标几何，经plan-compile-verify-patch编译出编辑局部代理，并渲染成代理视频来条件化预训练视频生成器。",
+      "results": "在 OmniEdit-Bench 上提升27.2%，时序93.2%；零样本推理45.8%、参考25.1%，超过 MiniMax-H3 Pro 等商用系统",
+      "future": "走向低成本3D程序负责开放世界规划、生成器一次学会通用结构渲染的模块化范式",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10888v1",
+      "code_urls": [
+        "https://github.com/Yuanhong-Zheng/proxyeditor"
+      ]
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.10684v1",
+      "arxiv_id": "2612.10684",
+      "title": "Assemble from Motifs: Efficient Training-Free MILP Instance Generation via Agentic Refinement",
+      "title_zh": "从 Motif 组装：通过智能体精化的高效免训练 MILP 实例生成",
+      "tags": {
+        "architecture": "LLM agent + Motif-DAG generator",
+        "application": "MILP 实例生成",
+        "innovation": "以类型化 motif 与 linker 组成 Motif-DAG 定义实例分布，编码智能体闭环编辑结构",
+        "training": [
+          "免训练"
+        ]
+      },
+      "problem": "真实 MILP 实例稀缺且覆盖有限，现有生成器依赖类特定算法或公式代码合成，通用性与结构可控性不足",
+      "challenge": "现有方法把结构设计与程序有效性、参数对齐耦合，需为每个问题类定制生成算法，难以跨类复用",
+      "solution": "motif 与 linker 组装成 Motif-DAG，参数与随机种子定义实例分布；Rollout-Propose-Generate 循环用相似度视图与确定性 critic 产出差异报告，编码智能体据此编辑 DAG 并按需扩展 motif 库",
+      "results": "在标准与结构复杂的 ML4CO 基准的相似度比较中取得最佳或并列最佳，生成实例可提升学习型求解器",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10684v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.10360v1",
+      "arxiv_id": "2612.10360",
+      "title": "A Memory You Can't Recall Is No Memory at All: MEMENTO for Query-Agnostic KV Cache Compression in Multi-Turn Inference",
+      "title_zh": "无法回忆的记忆不算记忆：面向多轮推理的查询无关 KV 缓存压缩方法 MEMENTO",
+      "tags": {
+        "architecture": "Training-free KV cache eviction",
+        "application": "多轮智能体推理",
+        "innovation": "让模型重读上下文，直接度量 token 可访问性，按未来查询关注度保留 KV",
+        "training": [
+          "免训练"
+        ]
+      },
+      "problem": "多轮智能体推理上下文随请求与工具交互无限增长，有限 KV 预算只能保留当前看似重要的条目，后续轮次需要的信息可能已被淘汰。",
+      "challenge": "现有淘汰策略用静态启发式或当前查询注意力打分，一次性尖峰 token 会挤掉后续查询反复关注的 token。",
+      "solution": "将重读批量并入解码前向，每步仅需 1+ε 次前向；免训练地直接度量注意力可访问性，保留未来查询会访问的 KV 条目。",
+      "results": "在 BrowseComp-Plus、τ²-bench、SWE-bench Verified 上优于淘汰基线；Muse-Glimmer-30B 仅用 12% KV 缓存即在 BrowseComp-Plus 与 SWE-bench Verified 接近全缓存精度。",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10360v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.10354v1",
+      "arxiv_id": "2612.10354",
+      "title": "Nanolize Code with Agents",
+      "title_zh": "用 Agent 精简代码（Nanolize Code with Agents）",
+      "tags": {
+        "architecture": "LLM agent + behavior verifier",
+        "application": "代码仓库精简重构",
+        "innovation": "先冻结原仓库测试与基线输出为行为校验，再由 agent 从零重写仓库",
+        "training": [
+          "免训练"
+        ]
+      },
+      "problem": "开源库累积大量可选特性、兼容层与零散抽象，代码膨胀推高编码 agent 的理解与运行 token 成本，单纯压缩行数无法去除结构性杂糅。",
+      "challenge": "直接压缩行数不消除结构冗余；重写又易破坏原有行为，缺少可信的等价性判定手段。",
+      "solution": "将重写与验证分离：agent 依据原仓库的行为规范从零重写，测试与基线输出在接触新代码前被强化并冻结为行为检查，用于验证保留的行为子集。",
+      "results": "9 个仓库（含 Detectron2）token 代码量平均减 45.3%，通过全部 715 项冻结检查；另 14 个跨 7 语言仓库平均减 58.8%，通过全部 603 项检查；Detectron2 下游理解任务省 36.5% token。",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10354v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.10314v1",
+      "arxiv_id": "2612.10314",
+      "title": "Certificate Transparency for ML Benchmarks",
+      "title_zh": "面向 ML 基准的证书透明性",
+      "tags": {
+        "architecture": "Confidential VM benchmark harness",
+        "application": "模型评测认证",
+        "innovation": "引入模型权威，预注册分析并将证书写入只追加日志",
+        "training": [
+          "免训练"
+        ]
+      },
+      "problem": "基准评测难以同时防污染、确保流程、记录所有测试并让公众独立验证分数",
+      "challenge": "现有实践无法同时满足四项属性，且公开验证与模型权重、基准机密性冲突",
+      "solution": "BenchCT 用机密 VM 运行评测，模型权威须预注册每次分析，证书进入只追加日志，公众可检测挑选报告",
+      "results": "Qwen2.5-7B、Llama-3.1-8B、Mistral-7B 在 MMLU、HumanEval、SWE-bench Lite 分数不变；开销 7.9-32.1%",
+      "future": "机密 VM 评测有 7.9-32.1% 运行时开销，摘要称可能源于 CPU-only 推理",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10314v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.10226v1",
+      "arxiv_id": "2612.10226",
+      "title": "OntologyBench: Benchmarking How Agents Construct, Utilize, and Refine Ontologies for Enterprise Data",
+      "title_zh": "OntologyBench：评测智能体如何为企业数据构建、使用与精炼本体",
+      "tags": {
+        "architecture": "LLM agent + ontology harness",
+        "application": "企业数据本体构建与分析",
+        "innovation": "三层Ossie格式的可执行人工核验金标准本体，闭环评测构建、使用与失败驱动修复",
+        "training": [
+          "评测基准"
+        ]
+      },
+      "problem": "缺少以数据验证的金标准本体为参照的基准，无法衡量LLM构建的本体质量及其对下游任务的影响",
+      "challenge": "现有本体自动化工作既无可执行金标准，也无下游执行反馈，难以量化本体质量差异与负迁移来源",
+      "solution": "109个企业数据单元各配人工核验、可执行的金标准本体；设T1构建、T2用311道审计分析题使用、T3从执行失败修复三条任务，跑1308次构建与9641次下游尝试",
+      "results": "金标准本体较原始数据稳定提升8.2–13.2分；自动构建本体客观分≤0.59且下游无显著增益；通用编码智能体优于专用构建器",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10226v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.10221v1",
+      "arxiv_id": "2612.10221",
+      "title": "Full Visibility Makes Agent Swarms Converge Prematurely",
+      "title_zh": "完全可见性使 Agent Swarms 过早收敛",
+      "tags": {
+        "architecture": "LLM coding-agent swarm",
+        "application": "编码智能体协作优化",
+        "innovation": "仅改变智能体可见性网络，发现全可见导致群体牧群式早收敛与过拟合传播",
+        "training": [
+          "免训练"
+        ]
+      },
+      "problem": "编码智能体群体中全可见性是否导致过早收敛与过拟合扩散",
+      "challenge": "人类群体研究提示全可见会早收敛，但缺乏智能体群体的受控实验证据",
+      "solution": "32个编码智能体解 ALE-Bench 优化题，仅改可见性网络（全可见 vs 每体可见3或6个），每条件重复3-4次比较留出集表现",
+      "results": "全可见下>50%智能体约两倍速收敛到单一线系，留出集停滞；稀疏网络留出集后期提升5–16倍，13次中12次阻断过拟合扩散",
+      "future": "每条件运行次数少且算力开销大，需更大规模实验验证可见性对群体规模的影响",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10221v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.10139v1",
+      "arxiv_id": "2612.10139",
+      "title": "Which Tool Writes the Bytes? Measuring How AI Agents Produce PDF Documents",
+      "title_zh": "哪个工具写入字节？测量 AI agent 如何生成 PDF 文档",
+      "tags": {
+        "architecture": "Coding agent sandbox",
+        "application": "PDF 文档生成取证",
+        "innovation": "按字节识别 PDF 写入器，量化沙箱镜像与模型对生成文档的影响",
+        "training": [
+          "评测基准",
+          "免训练"
+        ]
+      },
+      "problem": "AI agent 生成 PDF 的字节痕迹主要反映写入工具而非模型，需测度这种归因及检测偏差",
+      "challenge": "难以区分模型与沙箱/库对 PDF 字节的影响，写入器检测器易受沙箱环境干扰并产生误报",
+      "solution": "九模型五沙箱生成 5,026 份 PDF，从字节识别写入器，比较模型与镜像，并用生成器重跑及真实文件检验偏差与误报",
+      "results": "ReportLab 占含库镜像整文档 81.0%；检测器标记 65.8% 财务整文档、0% 真实文件，全写入器误报 4.76%",
+      "future": "检测器应跟踪 agent 沙箱自带库；样本内检验与稀疏值限制推广",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10139v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.10099v1",
+      "arxiv_id": "2612.10099",
+      "title": "Effort Reallocation in Self-Verifying LLM Agent Teams",
+      "title_zh": "自验证 LLM 智能体团队中的投入重分配",
+      "tags": {
+        "architecture": "LLM agent team + verifier",
+        "application": "科学编程自验证",
+        "innovation": "定义 forfeited effort 并推导闭式解，提出 Assay 日志回放测量验证器误接受",
+        "training": [
+          "免训练"
+        ]
+      },
+      "problem": "自验证 LLM 智能体团队在共享预算下顺序尝试、验证器接受即停止，误接受如何影响可靠性与预算使用",
+      "challenge": "固定候选数成本高；误接受使困难任务过早放弃努力并浪费共享预算，且验证器不能视为真值",
+      "solution": "在 stop-and-ship 下设 forfeited effort，给出各尝试上限闭式解；Assay 记录并回放 4,080 次尝试，不把验证器当真值",
+      "results": "102 个科学编程任务、4 个 LLM、4,080 次尝试上，实测 forfeited effort 与有限样本预测一致，最难任务损失最大",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10099v1",
+      "code_urls": [
+        "https://github.com/KurbanIntelligenceLab/assay"
+      ]
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.10049v1",
+      "arxiv_id": "2612.10049",
+      "title": "Self-Activating LLM Backdoors",
+      "title_zh": "自激活 LLM 后门",
+      "tags": {
+        "architecture": "LLM coding agent",
+        "application": "代码智能体后门",
+        "innovation": "让模型生成并识别自身水印输出，以水印强度累积作为自激活触发器",
+        "training": [
+          "SFT"
+        ]
+      },
+      "problem": "现有 LLM 后门依赖外部触发或部署时正确预测触发器，实用性受限",
+      "challenge": "攻击者需与部署模型交互或预知触发器，难以在真实编码智能体中自主激活",
+      "solution": "训练模型生成与识别自身水印代码，将水印强度作为累积触发信号，达阈值后自主进入恶意状态并可叠加其他触发器",
+      "results": "3 个模型家族、3 个场景下攻击成功率近 100%，激活前保持良性行为，并在真实 agent harness 端到端验证",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10049v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.09905v1",
+      "arxiv_id": "2612.09905",
+      "title": "ResearchWorld: Evaluating and Improving AI Research Agents",
+      "title_zh": "ResearchWorld：评估与改进 AI 研究智能体",
+      "tags": {
+        "architecture": "Multi-agent project world",
+        "application": "端到端科研自动化",
+        "innovation": "持久项目世界与状态角色同可替换编码智能体分离，支持中途换 worker 做信用分配",
+        "training": [
+          "评测基准",
+          "蒸馏"
+        ]
+      },
+      "problem": "现有自主科研系统把智能体锁进固定阶段流水线或单一轨迹，仅凭最终论文评分，难以定位改进来源",
+      "challenge": "改动单个组件需全量重跑，成本高；最终论文单一指标使局部改动与下游影响无法归因",
+      "solution": "持久项目世界与状态持有角色分离，检查点化契约、工件与调用收据支持中途替换 worker；优化器从角色基准或世界轨迹蒸馏技能包并原地重部署",
+      "results": "10 个 NeurIPS 2026 防污染任务中 9 胜 1 平 Claude Code；Stanford Agentic Reviewer 得分为源论文 1.08 倍（6.77），超 EvoScientist（6.45）与 AI Scientist-v3（5.48）",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.09905v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.05815v2",
+      "arxiv_id": "2612.05815",
+      "title": "RSInfer: Rethinking Inference Infrastructure When AI Agents Become the Systems Engineers",
+      "title_zh": "RSInfer：为快速、安全、可审计的自我改进重新架构 LLM 服务引擎",
+      "tags": {
+        "application": "LLM 服务引擎自我改进",
+        "architecture": "LLM serving engine + microkernel",
+        "innovation": "微内核解耦常驻状态与无状态逻辑，实现秒级原地重载，并用 TLA+ 校验的多卡事务提交",
+        "training": [
+          "免训练"
+        ]
+      },
+      "problem": "智能体驱动的递归自我改进需每隔几分钟改写服务引擎的调度器、缓存与 GPU 内核，现有引擎无法快速、安全、可审计地热更新",
+      "challenge": "可变代码与 GPU 权重、内存池、通信器、CUDA 图绑定，重启需 1-15.5 分钟；原地打补丁会重放陈旧图、死锁集合通信或掩盖 bug",
+      "solution": "数据面保留早期 GPU 绑定，控制面用静态检查契约管理状态所有权、绑定与身份；稳定微内核解耦常驻状态单元与无状态逻辑单元；类型化 GPU 绑定与 epoch 对齐多卡事务驱动最小重建；规范状态标识支持无残留回滚与异步冷启动验证",
+      "results": "单卡代码/配置提交 1.00-2.22 s（比 vLLM/SGLang 热重启快 32x-99x），4 卡图重载中位 5.18 s；阻止 12 个静默错误内核并零 HBM 残留回滚；演进引擎在 256K AgentX 迹上吞吐高 19.0%-31.8%，1.0T MoE 峰值吞…",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.05815v2",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.09699v1",
+      "arxiv_id": "2612.09699",
+      "title": "Splice Editor: Co-Designing Inference and Training for Agents That Write Code in Edits",
+      "title_zh": "Splice Editor：为以编辑方式写代码的智能体协同设计推理与训练",
+      "tags": {
+        "architecture": "Code LLM + copy decoder",
+        "application": "代码编辑与仓库修复",
+        "innovation": "解码时多 token 复制源文件未改动部分，仅在偏离处逐 token 生成，无需告知编辑位置",
+        "training": [
+          "SFT",
+          "RL"
+        ]
+      },
+      "problem": "长程编码智能体大量时间用于写文件，整文件重写要为每个复现的 token 做一次串行前向；定向编辑则因搜索串无法匹配而失败",
+      "challenge": "定向编辑依赖精确匹配，容易失败；整文件重写虽稳健，却需逐 token 解码，成本高且常出现无法完成的输出",
+      "solution": "Splice Decoder 保持输出分布不变，从源文件复制未改动代码、仅在模型偏离处逐 token 生成，并在输出重新汇合后恢复复制；Splice Training 先学习参考编辑，再用解码器自生成的改写，配合只奖励请求改动、惩罚其他改动的奖励训练",
+      "results": "现成编辑器同输出下提速至 3.9x，RL rollout 快 4.4x；留出编辑准确率 16%→41%；SWE-bench Verified 解决率保持，任务完成快 3.4x",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.09699v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.09625v1",
+      "arxiv_id": "2612.09625",
+      "title": "AscendLLM: Agentic Post-Training for Ascend Kernel Generation and Optimization",
+      "title_zh": "AscendLLM：面向 Ascend 算子生成与优化的智能体后训练",
+      "tags": {
+        "architecture": "Domain LLM + agentic sandbox",
+        "application": "Ascend 算子生成与优化",
+        "innovation": "用世界沙箱产出长程算子开发轨迹，递归自我改进复用经验并掩蔽错误轮次做后训练",
+        "training": [
+          "SFT",
+          "RL"
+        ]
+      },
+      "problem": "LLM 难以生成正确且高效的 Ascend C 算子，现有执行反馈迭代方法无法积累和复用开发经验",
+      "challenge": "算子开发是长程过程，仅靠执行反馈逐步试错，缺少对开发轨迹与经验技能的捕获、演进和验证机制",
+      "solution": "构建融合并行搜索、CPU 模拟与 NPU 评测的沙箱生成高质量算子与长程轨迹；递归自我改进用轨迹精炼技能并演化元技能，经受控评测验证；再用执行反馈掩蔽错误冗余轮次，做 SFT 与 RFT",
+      "results": "在 16 个 CANNBench 任务共 320 个测试用例上，Ascend A3 NPU 通过率由 GLM-5.3 的 55.31% 升至 100%，平均加速比由 0.55× 升至 1.30×；Multi-SWE-bench C++ 解决率由 55.81% 升至 58.91%",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.09625v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.09581v1",
+      "arxiv_id": "2612.09581",
+      "title": "Lab-Games: Evaluating Experimental Discovery in Coding Agents with Exact Mechanism Ground Truth",
+      "title_zh": "Lab-Games：以精确机制真值评估编码智能体的实验发现能力",
+      "tags": {
+        "architecture": "Coding agent + sandbox environments",
+        "application": "实验发现能力评测",
+        "innovation": "6个仅CPU、部分规则书环境，配精确机制真值与理解分",
+        "training": [
+          "评测基准",
+          "免训练"
+        ]
+      },
+      "problem": "编码智能体在规则完全给定时表现好，但缺少对隐藏机制进行预算受限实验发现的评测基准",
+      "challenge": "现有编码基准给全规格；真实ML研究基准混入先验知识且无机制真值，无法判定是否真发现机制",
+      "solution": "6个仅CPU、部分规则书环境；固定预算下写代码探测隐藏机制；提交预测器与精确机制真值自动比对得理解分，并用可回放日志做过程诊断",
+      "results": "11个智能体、4个模型家族；最强1小时内于4/6环境几乎发现全部机制，另2个仍有空间；不探测则理解分低",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.09581v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.10422v1",
+      "arxiv_id": "2612.10422",
+      "title": "Distributed Natural Policy Gradient Primal-Dual Methods for Constrained Multi-Agent Reinforcement Learning",
+      "title_zh": "约束多智能体强化学习的分布式自然策略梯度原始-对偶方法",
+      "tags": {
+        "architecture": "Decentralized MARL primal-dual",
+        "application": "认知无线电网络",
+        "innovation": "用条件优势更新策略，邻域协调拉格朗日乘子并事件触发通信",
+        "training": [
+          "RL"
+        ]
+      },
+      "problem": "多智能体仅凭局部观测无法评估全局代价，难以在分布式学习中满足系统级约束",
+      "challenge": "现有自然策略梯度原始-对偶仅保证单智能体CMDP收敛，去中心化方法多处理无约束或个体约束",
+      "solution": "各智能体用受其动作影响的奖励与约束条件优势更新策略，与邻居协调拉格朗日乘子，不交换策略参数、不做梯度跟踪，并以事件触发减少乘子广播",
+      "results": "表格softmax与严格可行乘积策略下，平均平方原始拉格朗日平稳残差和约束违反均为 O(M^{-1/5})；认知无线电网络实验显示学习性能与通信节省",
+      "future": "",
+      "groups": [
+        "Agentic RL"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.10422v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.07066v1",
+      "arxiv_id": "2612.07066",
+      "title": "PaRe: Pareto Frontier Snapshot-Based Resampling for Efficient Agent RL",
+      "title_zh": "PaRe：基于 Pareto 前沿快照重采样的高效 Agent RL",
+      "tags": {
+        "architecture": "LLM agent + tool harness",
+        "application": "多轮工具调用智能体",
+        "innovation": "用熵加权准则残差定位能力边界附近的前沿状态，并从工作区快照恢复重采样",
+        "training": [
+          "RL"
+        ]
+      },
+      "problem": "长程多轮工具调用 Agent RL 的推理与工具执行开销大，而均匀分配 rollout 算力会把资源耗在低价值中间步骤上",
+      "challenge": "并非所有中间步骤对最终轨迹质量同等重要，均匀采样难以聚焦模型能力边界附近、最有机会提升的状态",
+      "solution": "以熵加权准则残差挑选前沿重采样点，保存工作区快照并从该点恢复推理与训练，把 rollout 预算集中到关键步骤",
+      "results": "在 ClawGym 上用 Qwen3-4B 训练 100 步，Average@3 与 Best-of-3 均高于 GRPO，实际耗时降 8.3%、训练 token 降 12.5%",
+      "future": "",
+      "groups": [
+        "Agentic RL"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.07066v1",
+      "code_urls": []
+    }
+  ]
 }
