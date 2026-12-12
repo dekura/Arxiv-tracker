@@ -1,5 +1,5 @@
 {
-  "report_date": "2026-12-11",
+  "report_date": "2026-12-12",
   "groups": [
     "代码预训练",
     "代码后训练",
@@ -8,443 +8,345 @@
   ],
   "items": [
     {
-      "id": "http://arxiv.org/abs/2612.17336v1",
-      "arxiv_id": "2612.17336",
-      "title": "Agentic Video Motion Editing with Point Tracks",
-      "title_zh": "基于点轨迹的智能体视频运动编辑",
+      "id": "http://arxiv.org/abs/2612.13254v2",
+      "arxiv_id": "2612.13254",
+      "title": "Spec2Repo: Benchmarking Coding Agents on Software Generation from Behavioral Specifications",
+      "title_zh": "Spec2Repo：基于行为规格的软件生成编码智能体基准",
       "tags": {
-        "architecture": "Agent + track-conditioned video-to-vide…",
-        "application": "视频运动编辑",
-        "innovation": "编码智能体用视觉工具把源视频点轨迹改写成目标轨迹，再以轨迹条件化生成编辑视频",
+        "architecture": "LLM agent + test harness",
+        "application": "从行为规格生成软件仓库",
+        "innovation": "空工作区+仅行为规格输入，用公开接口单元测试按1,962项能力逐项计分（FCR）",
+        "training": [
+          "评测基准",
+          "免训练"
+        ]
+      },
+      "problem": "现有仓库级代码生成基准在输入中给出模块布局或函数签名类型，或以参考解判对错，未把设计决策留给智能体",
+      "challenge": "输入泄露设计或依赖参考解，难以评估智能体自主设计与跨组件行为的正确性",
+      "solution": "150个任务、5种语言，从行为规格与空工作区出发，16,597个测试用例仅经声明的公开接口逐项与跨组件验证，聚合为1,962项能力并计算功能完成率FCR",
+      "results": "在两种脚手架下评测六个前沿模型；最佳模型通过73.2%能力但仅解决8.7%问题，失败多因组件交接处一两个行为错误，代码存在但写错",
+      "future": "智能体用与实现同一规格理解写出的单元测试自检，一旦通过即停止，而非代码真正正确",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.13254v2",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.14381v1",
+      "arxiv_id": "2612.14381",
+      "title": "CARTA: Coordinating Session Admission, Context Compaction, and Cache Eviction for Memory-Constrained LLM Agent Serving",
+      "title_zh": "CARTA：为内存受限的 LLM Agent 服务协调会话准入、上下文压缩与缓存驱逐",
+      "tags": {
+        "architecture": "LLM serving engine + agent harness",
+        "application": "Agent 服务与 KV 缓存管理",
+        "innovation": "用预期压缩收益提前指导会话准入与缓存驱逐，压缩计划仅在保留全部可复用缓存 token 时生效",
         "training": [
           "免训练"
         ]
       },
-      "problem": "许多编辑需要改变动作及其引发的事件（如传球到位、球击倒球瓶），同时保持视频其余部分不变",
-      "challenge": "指令式编辑器与视频生成模型难以从文本推断精确运动，易改变外观或破坏场景其余内容",
-      "solution": "编码智能体借助视觉工具测量源视频点轨迹，并写代码将其转换为提示对应的目标轨迹；轨迹条件视频到视频模型按目标轨迹生成，未改动轨迹保留原场景；新会话智能体复查结果并按用户反馈修正轨迹",
-      "results": "在动作、交互与物理事件编辑上，编辑准确性与场景保持性优于开源视频编辑器和商用视频生成模型（摘要未给具体数字）",
+      "problem": "固定 GPU 内存下前缀缓存限制并发，准入过多会话导致缓存反复驱逐与上下文重算，吞吐崩溃",
+      "challenge": "上下文压缩可降低单会话内存，但改变后的上下文与已缓存前缀不匹配，触发 KV 状态重算",
+      "solution": "harness 对空闲会话生成压缩计划，选择性屏蔽旧工具结果并权衡未来 token 节省与恢复代价；准入控制按压缩后内存投影调整并发上限；驱逐策略综合即时回收、持续节省与重预填充代价选会话",
+      "results": "在 vLLM 实现；内存受限 SWE-bench 回放中平均请求吞吐较 Concur 提升 14-32%；106 次续写中累计上下文 token 减少 36%，解决率 71.7% 对 72.6%",
       "future": "",
       "groups": [
         "代码Agent"
       ],
-      "html_url": "https://arxiv.org/abs/2612.17336v1",
+      "html_url": "https://arxiv.org/abs/2612.14381v1",
       "code_urls": []
     },
     {
-      "id": "http://arxiv.org/abs/2612.17324v1",
-      "arxiv_id": "2612.17324",
-      "title": "PhysHow: Grounding Procedural Knowledge into Physical Experience",
-      "title_zh": "PhysHow：将程序性知识扎根为物理经验",
+      "id": "http://arxiv.org/abs/2612.14378v1",
+      "arxiv_id": "2612.14378",
+      "title": "Dataset as Policy: Generalizing Dexterity through Agentic Composition",
+      "title_zh": "Dataset as Policy：通过智能体化组合泛化灵巧操作",
       "tags": {
-        "architecture": "Coding agent + simulator",
-        "application": "机器人物理操作",
-        "innovation": "用物理 fail-to-pass 检查自动生成并闭环修订仿真环境",
+        "architecture": "Coding agent + snippet graph",
+        "application": "多指手灵巧操作",
+        "innovation": "把遥操作数据切成接触片段并连成图，编码智能体按新指令规划并组合成程序",
         "training": [
-          "免训练",
+          "免训练"
+        ]
+      },
+      "problem": "每个新物体、场景或任务都需要新的遥操作示范与再训练；而编码智能体难以生成灵巧操作所需的富接触手指运动",
+      "challenge": "模仿学习依赖针对新任务采集示范并重新训练策略；基于大模型的编码智能体虽无需机器人数据即可遵循指令，却无法产生接触丰富的指部动作",
+      "solution": "按手-物接触变化将300小时双手遥操作数据切为接触片段，按兼容手状态连成图；给定指令后智能体在图上规划路径，用立体视觉与指尖触觉把片段拟合到目标物体，并补写片段未覆盖的运动",
+      "results": "真机上拧开三个未见瓶盖、在闪光下抓放、完成数据集中不存在的八阶段任务，成功率80%；无接触片段的编码智能体18%，同数据微调的VLA为0%",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.14378v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.15607v1",
+      "arxiv_id": "2612.15607",
+      "title": "Rebuilding an Enterprise Software Development Lifecycle Around Coding Agents: An Industrial Experience Report from the London Specialty Insurance Market",
+      "title_zh": "围绕编码智能体重构企业软件开发生命周期：来自伦敦特种保险市场的工业经验报告",
+      "tags": {
+        "architecture": "Role-specialised agent pipeline",
+        "application": "企业软件交付",
+        "innovation": "把精化、估算、状态报告等交付角色编码为专用智能体，并以可执行发现与机器可检验约束替代敏捷仪式",
+        "training": [
+          "免训练"
+        ]
+      },
+      "problem": "编码智能体大幅降低软件生成边际成本后，基于 Scrum、以估算驱动的交付流程失去经济学依据",
+      "challenge": "多数敏捷仪式实质是低带宽人工沟通的代理指标；当产出与验证原型的成本低于估算本身时，这些代理手段不再成立",
+      "solution": "将精化、规模评估、状态汇报、可追溯性做成专用智能体，其暴露的仪式直接取消而非自动化；领域专家构建一次性原型，由智能体流水线转为行为导向 backlog；以持续拉式流与结果跟踪取代估算和冲刺规划；把静态类型、schema、规则引擎、自动化测试等机器可检验约束作为主正确性门禁，叠加基于风险的人机分层评审",
+      "results": "相对原 Scrum 计划提前约 12 个月交付，成本约为被替代的更大团队的 60%；作者自述为单案例、非受控观察",
+      "future": "单案例且无对照，存在效度威胁；缺少多案例与量化验证",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.15607v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.11280v2",
+      "arxiv_id": "2612.11280",
+      "title": "Programmatic Discovery of Physical Dynamics",
+      "title_zh": "物理动力学的程序化发现",
+      "tags": {
+        "application": "物理模拟程序生成",
+        "architecture": "LLM coding agent loop",
+        "innovation": "编码智能体反复写、执行、改程序，直接搜索可复现数据的完整模拟程序",
+        "training": [
+          "免训练"
+        ]
+      },
+      "problem": "从测量数据自动获得可执行、可读、可检验的物理模拟程序，而非黑箱预测器",
+      "challenge": "机器学习拟合多为黑箱，只预测不给出清晰物理解释；手工写模拟程序依赖专家",
+      "solution": "提出 programmatic regression，AutoSim 让编码智能体针对测量数据编写完整程序，执行并迭代修正，产出可运行、可读、可编辑的模拟软件",
+      "results": "对比学习方法中，20个物理数据集有9个取得最低中位终端预测误差；审计3个生成求解器可识别物理项与数值格式",
+      "future": "需结合物理合理性检查、版本追踪与独立数据验证以建立信任",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.11280v2",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.13980v1",
+      "arxiv_id": "2612.13980",
+      "title": "Who Said That? Identity and Intent in Coding-Agent Handoffs",
+      "title_zh": "谁说的？编码智能体交接中的身份与意图",
+      "tags": {
+        "architecture": "Multi-agent LLM coding agents",
+        "application": "编码智能体交接审计",
+        "innovation": "把智能体的自述与系统投递、执行、权限记录逐条对齐核验",
+        "training": [
+          "免训练"
+        ]
+      },
+      "problem": "交接消息的身份归属与意图易被误读，仅凭投递成功或最终任务状态无法判断实际发生了什么",
+      "challenge": "同名智能体、收到自身消息、跨会话工作区，使智能体自述与实际交付和执行记录脱节，缺少可核对证据",
+      "solution": "追踪 12 个 Claude Code 案例，逐条消息记录从投递、解释、批准动作到最终结果，并将智能体叙述与系统记录链接比对",
+      "results": "定性发现：同名 Alice 自回消息被误报为对方回复、冒烟测试报告被误当问题回复、Plan 模式队友越权写入文件、Auto 队友未经用户批准完成写入；也有交接正确传递拒绝、区分预测与实测",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.13980v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.13924v1",
+      "arxiv_id": "2612.13924",
+      "title": "PatchlessBench: Can Coding Agents Spot High-Severity Fixes Inside the Patchless Window?",
+      "title_zh": "PatchlessBench：编码智能体能否在无补丁窗口内发现高危修复？",
+      "tags": {
+        "architecture": "Coding agent evaluation harness",
+        "application": "高危修复检测",
+        "innovation": "构建无补丁窗口基准：从5仓库200提交中识别89个高危修复",
+        "training": [
           "评测基准"
         ]
       },
-      "problem": "在线指南缺少可执行的物理细节，机器人难以把书面步骤转化为可验证的物理经验",
-      "challenge": "物理流程没有自动测试可检验，指南省略水流方向、倾洒等关键细节，只能靠试错获得",
-      "solution": "编码 agent 从指南生成场景、带安全约束的子目标和交互规则，依据仿真诊断迭代，直到静止不达标且闭环专家在采样场景全部成功",
-      "results": "物理有效率超 90%，构建 500 个环境；前沿策略成功率至多 28.9%；练习后两模型平均成功率 25.0%→37.5%，π0.5 专家演示 0%→14.5%",
+      "problem": "公开修复提交在安全公告前已可见却未被标记，现有扫描器依赖公告，无法在无补丁窗口内发现高危修复。",
+      "challenge": "编码智能体须从大量近期提交中区分安全修复；提交标题少提示，且即使展示90%改动代码仍漏检。",
+      "solution": "每个任务给智能体5个仓库和200个近期提交，要求挑出89个高危修复；评测8种智能体配置各3次，并同时报告召回率与精确率。",
+      "results": "最佳智能体仍漏59%的修复；89个中31个无任何智能体任一次提出，其中22个至少一次展示≥90%改动代码。",
       "future": "",
       "groups": [
         "代码Agent"
       ],
-      "html_url": "https://arxiv.org/abs/2612.17324v1",
+      "html_url": "https://arxiv.org/abs/2612.13924v1",
       "code_urls": []
     },
     {
-      "id": "http://arxiv.org/abs/2612.17282v1",
-      "arxiv_id": "2612.17282",
-      "title": "How AI Agents Refactor, and How We Perceive It",
-      "title_zh": "AI 智能体如何重构，以及我们如何感知",
+      "id": "http://arxiv.org/abs/2612.13899v1",
+      "arxiv_id": "2612.13899",
+      "title": "CaP-Safe: Benchmarking Adversarial Robustness of Agent-Generated Robot Programs",
+      "title_zh": "CaP-Safe：基准测试智能体生成机器人程序的对抗鲁棒性",
       "tags": {
-        "architecture": "Empirical PR mining study",
-        "application": "GitHub PR 重构分析",
-        "innovation": "按文档、意图、重构操作与评审成本四维度，对比人类与 5 个 AI 智能体的重构 PR",
+        "architecture": "Agent + Isaac Sim benchmark",
+        "application": "机器人操作程序安全评测",
+        "innovation": "将开发期与部署期攻击分开注入，按ISO-12100物理安全属性度量程序安全性",
+        "training": [
+          "评测基准",
+          "免训练"
+        ]
+      },
+      "problem": "编码智能体交付可在无智能体参与下自主运行的机器人程序，开发期或部署期攻击会留下持久的安全缺陷",
+      "challenge": "现有工作只评测任务完成、机器人模型安全或软件环境下的智能体安全，忽视程序开发与物理部署阶段攻击",
+      "solution": "在Isaac Sim构建11个操作任务，每任务绑定ISO-12100物理安全属性，分别在无攻击、开发攻击（文本上下文/仿真场景）和部署攻击（环境）下评测8个智能体模型",
+      "results": "8个模型平均安全分在开发攻击下下降28%、部署攻击下下降32%；攻击后的程序缺陷很少迁移到新本体，却可通过生成数据传给VLA策略",
+      "future": "",
+      "groups": [
+        "代码Agent"
+      ],
+      "html_url": "https://arxiv.org/abs/2612.13899v1",
+      "code_urls": []
+    },
+    {
+      "id": "http://arxiv.org/abs/2612.13894v1",
+      "arxiv_id": "2612.13894",
+      "title": "git-signoff: Bringing Human Accountability Back to Agent-Powered Research",
+      "title_zh": "git-signoff：让人类问责回归智能体驱动的研究",
+      "tags": {
+        "architecture": "Harness-agnostic review protocol",
+        "application": "代码审查与问责",
+        "innovation": "反转审查关系，由智能体面谈人类并生成签名证明提交",
         "training": [
           "免训练"
         ]
       },
-      "problem": "开发者如何在 GitHub PR 中向 AI 智能体表达重构需求，智能体如何处理并响应重构 PR，尚缺乏理解",
-      "challenge": "现有研究缺乏跨人类与多种 AI 智能体，对重构文档、意图、操作及评审影响的系统比较",
-      "solution": "从 AIDev 数据集提取 11,345 个重构相关 PR，覆盖人类与 OpenAI Codex、Devin、GitHub Copilot、Cursor、Claude Code，文本挖掘并对比文档、意图、重构操作与评审工作量",
-      "results": "分析 11,345 个重构相关 PR，覆盖人类与 5 个主流 AI 智能体，揭示其重构实践与评审差异",
-      "future": "",
+      "problem": "智能体生成代码占比上升，人工审查退化为橡皮图章，难以保证正确性与理解",
+      "challenge": "智能体代码量与速度使彻底人工审查过慢，短期激励不足",
+      "solution": "合并前智能体沿机制意图、权衡边界、故障与所有权四轴面谈人类，通过后生成绑定提交树与风险的GSA",
+      "results": "在科研分析仓库部署并记录GSA实践，明确证明范围而非保证代码正确",
+      "future": "GSA仅证明审查发生与风险接受，不证明代码正确",
       "groups": [
         "代码Agent"
       ],
-      "html_url": "https://arxiv.org/abs/2612.17282v1",
+      "html_url": "https://arxiv.org/abs/2612.13894v1",
       "code_urls": []
     },
     {
-      "id": "http://arxiv.org/abs/2612.16993v1",
-      "arxiv_id": "2612.16993",
-      "title": "From Vibe-Coding to Verified-Coding: A Case Study in Human-Architected, AI-Assisted, Human-Audited Verification of MoE-Inference Support in nano-vLLM",
-      "title_zh": "从 Vibe-Coding 到 Verified-Coding：nano-vLLM 中 MoE 推理支持的人构架、AI 辅助、人审计验证案例研究",
+      "id": "http://arxiv.org/abs/2612.13627v1",
+      "arxiv_id": "2612.13627",
+      "title": "Blaze: Portable ML Compilation From Plain Loops for Humans and Agents",
+      "title_zh": "Blaze：面向人类与智能体、从普通循环出发的可移植 ML 编译",
       "tags": {
-        "architecture": "LLM + Verus verifier",
-        "application": "MoE 推理基础设施验证",
-        "innovation": "AI 起草 Verus 契约、专家审计，组合定理证明 MoE 组件等价",
+        "architecture": "MLIR compiler + typed loop DSL",
+        "application": "多硬件算子编译",
+        "innovation": "把普通标量循环与声明式调度经 MLIR 编译到六种后端，并加入四阶段验证",
         "training": [
-          "免训练"
+          "其他"
         ]
       },
-      "problem": "AI 生成代码正确性依赖测试而非形式验证，缺乏可组合验证的推理基础设施构建流程",
-      "challenge": "MoE 推理需组合 GQA、TP、EP、DP 并行与融合 kernel，组件契约与全局性质难人工验证",
-      "solution": "九个子组件由 AI 起草 Verus 契约并人工审计；组合定理证完备性、无数据竞争/死锁，认证融合 Triton kernel 与单 all-reduce 替换等价",
-      "results": "端到端最高 1.43x 加速，GSM8K 匹配 vLLM；生产 vLLM 手调 kernel 仍快 1.5-2.6x",
-      "future": "",
+      "problem": "算子源码混入硬件细节，改 tile 需同步改指针、swizzle 与 barrier；内存安全与反向传播未经验证，且锁定单一厂商",
+      "challenge": "现有 kernel 语言将硬件细节写进算子代码，难以移植、验证，也难以让智能体安全搜索调度",
+      "solution": "类型化循环语言 .blz、声明式调度语言 Lum 与 MLIR 编译器，把标量循环降为硬件中立的 tile 程序，在融合前自动微分，并以 Lean 4 定理、Z3/IR 检查与 float64 影子运行做四阶段验证",
+      "results": "在 Blackwell/Ada、MI350X、Apple Silicon 与 x86-64 且不链接厂商数学库时，匹配或超越专用推理引擎、torch.compile 与端侧训练框架",
+      "future": "开源编译器计划于 2026 年 12 月发布",
       "groups": [
         "代码Agent"
       ],
-      "html_url": "https://arxiv.org/abs/2612.16993v1",
+      "html_url": "https://arxiv.org/abs/2612.13627v1",
       "code_urls": []
     },
     {
-      "id": "http://arxiv.org/abs/2612.16984v1",
-      "arxiv_id": "2612.16984",
-      "title": "Can Coding Agents Build Search Engines?",
-      "title_zh": "Coding Agents 能构建搜索引擎吗？",
+      "id": "http://arxiv.org/abs/2612.13502v1",
+      "arxiv_id": "2612.13502",
+      "title": "AI4Sci-Bench: End-To-End Science Tasks for AI Agents",
+      "title_zh": "AI4Sci-Bench：面向 AI Agent 的端到端科学任务",
       "tags": {
-        "architecture": "LLM coding agents + harness",
-        "application": "搜索引擎开发",
-        "innovation": "首个搜索引擎开发基准，47个任务覆盖搜索流水线、模型训练与RAG，公私验证隔离",
+        "architecture": "LLM agent + verifier",
+        "application": "端到端科学分析",
+        "innovation": "用真实科研任务与密封参考重跑代码，验证科学推理链",
         "training": [
           "评测基准"
         ]
       },
-      "problem": "编码智能体能否在真实场景中自主构建有效且高效的搜索引擎",
-      "challenge": "现有智能体虽能产出可执行方案，但难以适配任务需求、权衡质量与延迟资源、利用验证反馈并泛化到未见查询",
-      "solution": "构建 Search-Engine Bench：47个真实任务覆盖搜索栈，公开验证数据交互开发与私有留出查询隔离评测，并用多种LLM与编码代理框架评测",
-      "results": "多数运行可产出可执行方案，但在任务适配、质量-延迟-资源权衡、验证反馈利用和未见查询泛化上仍有明显局限",
-      "future": "公开数据与评测工具包，欢迎社区贡献以持续扩展基准",
+      "problem": "缺乏评估 AI Agent 端到端科研分析能力的基准，尤其科学推理链",
+      "challenge": "模型能处理原始数据并运行科研软件，却难以完成从数据到正确结论的决策链",
+      "solution": "汇集 10+ 机构 100 个可验证任务，Agent 自选方法，验证器重跑代码并与专家校验的密封参考比对",
+      "results": "七个前沿模型中最佳单次通过率 24.3%，31 个任务无一通过；两例产出专家未知结果，一例修正参考解",
+      "future": "邀请科学界贡献各领域任务，扩展基准覆盖",
       "groups": [
         "代码Agent"
       ],
-      "html_url": "https://arxiv.org/abs/2612.16984v1",
+      "html_url": "https://arxiv.org/abs/2612.13502v1",
       "code_urls": []
     },
     {
-      "id": "http://arxiv.org/abs/2612.16953v1",
-      "arxiv_id": "2612.16953",
-      "title": "Reliability Must Be A Protocol-Level Requirement of the Agentic Web",
-      "title_zh": "可靠性必须是 Agentic Web 的协议级要求",
+      "id": "http://arxiv.org/abs/2612.13330v1",
+      "arxiv_id": "2612.13330",
+      "title": "Execution-Verified Multiagent Pipelines for Natural Language Visualization Code Generation",
+      "title_zh": "执行验证的多智能体流水线：自然语言可视化代码生成",
       "tags": {
-        "architecture": "LLM agents + protocol",
-        "application": "智能体通信与工具调用",
-        "innovation": "用持久上下文句柄、结构化错误信号与确定性任务边界在会话层强制可验证承诺",
-        "training": [
-          "免训练",
-          "评测基准"
-        ]
-      },
-      "problem": "Agentic Web 中 LLM 智能体经 MCP/A2A 协作时，无状态请求-响应协议无法防止错误承诺。",
-      "challenge": "语义损坏的工具响应能通过传输层校验，协议不可见，模型智能本身无法保证输出正确。",
-      "solution": "实现 ACP：持久上下文句柄、结构化错误信号、确定性任务边界，并在工具输出注入语义噪声下对比 MCP。",
-      "results": "APPS/SWE-bench 等四基准 FCR：ACP=0.000，MCP=0.27–1.00，跨三个模型家族一致。",
-      "future": "",
-      "groups": [
-        "代码Agent"
-      ],
-      "html_url": "https://arxiv.org/abs/2612.16953v1",
-      "code_urls": []
-    },
-    {
-      "id": "http://arxiv.org/abs/2612.16914v1",
-      "arxiv_id": "2612.16914",
-      "title": "StackEvolve: Autonomous Optimization of AI Systems with Coding Agents",
-      "title_zh": "StackEvolve：用编码智能体自主优化AI系统",
-      "tags": {
-        "architecture": "Coding-agent optimization framework",
-        "application": "分布式AI系统优化",
-        "innovation": "编码智能体异步并行搜索，四门验证与整步回滚阻断无效加速补丁",
+        "architecture": "LLM multi-agent pipeline",
+        "application": "自然语言生成图表代码",
+        "innovation": "以代码成功执行为交付契约，采用四门验证、类型化修复与可靠性循环",
         "training": [
           "免训练"
         ]
       },
-      "problem": "端到端优化在线分布式AI系统困难，单次基准噪声大，快速补丁可能违反数值或服务契约",
-      "challenge": "共享基础设施漂移、单次运行基准有噪声，快补丁易静默破坏数值/服务契约",
-      "solution": "隔离工作树异步并行编码代理，结合文件租约、子系统图、微探针与profile引导；冻结四门：静态检查、同节点交错AB/BA小样本序贯门控、证据审查、整步回滚",
-      "results": "verl编码智能体RL整步2.32x、非环境3.81x；vLLM/Slime直接迁移；复用verl使200步数学RL 1.65x且精度匹配",
-      "future": "",
+      "problem": "生成的图表代码不一定能运行，能运行的代码也可能画出错误图表",
+      "challenge": "现有代码智能体缺少执行验证与交付约束，首次运行成功率低且需多次执行",
+      "solution": "先路由请求、推断意图并绑定数据，再由 orchestrator 与 workers 规划样式和生成代码；四门 harness 做类型化修复，循环至最小可验证 scaffold",
+      "results": "VisEval 首次执行交付 135/150 vs 14/150，平均执行 1.16 vs 3.06；Vega 不可交付 1/54 vs 11/54",
+      "future": "执行验证只保证交付不保证正确，下一步需引入渲染图表验证",
       "groups": [
         "代码Agent"
       ],
-      "html_url": "https://arxiv.org/abs/2612.16914v1",
-      "code_urls": []
-    },
-    {
-      "id": "http://arxiv.org/abs/2612.16912v1",
-      "arxiv_id": "2612.16912",
-      "title": "CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies",
-      "title_zh": "CodeScaff：从智能体编写的程序到零样本移动双臂视觉运动策略",
-      "tags": {
-        "architecture": "Program-scaffolded RL + distillation",
-        "application": "移动双臂机器人操作",
-        "innovation": "以程序执行为 RL 起点，仅在 critic 判断收益更高时模仿程序动作",
-        "training": [
-          "RL",
-          "蒸馏"
-        ]
-      },
-      "problem": "编程智能体生成的机器人操作程序依赖精确位姿，抓取滑脱或物体移动后无法恢复",
-      "challenge": "程序在物理随机化下鲁棒性差，直接行为克隆缺少纠错数据，真实部署易失败",
-      "solution": "从程序成功执行的中间状态启动教师 RL，按 critic 收益选择性模仿程序动作，再用教师示范与学生访问状态纠错训练视觉运动学生",
-      "results": "十个仿真任务平均成功率 95.9%，原程序 21.9%；零样本部署六项真实双臂任务，教师纠错均优于纯行为克隆",
-      "future": "",
-      "groups": [
-        "代码Agent"
-      ],
-      "html_url": "https://arxiv.org/abs/2612.16912v1",
-      "code_urls": []
-    },
-    {
-      "id": "http://arxiv.org/abs/2612.16829v1",
-      "arxiv_id": "2612.16829",
-      "title": "What Makes a Good Rubric Reward? Reinforcement Learning for Coding Agents Beyond Correctness",
-      "title_zh": "什么构成好的 Rubric 奖励？超越正确性的编码智能体强化学习",
-      "tags": {
-        "architecture": "LLM coding agent + rubric judge",
-        "application": "仓库级代码修复",
-        "innovation": "系统比较通用、成对比较、任务特定三类 rubric 构建投入对 patch 与轨迹奖励及泛化的影响",
-        "training": [
-          "RL"
-        ]
-      },
-      "problem": "rubric 规格投入程度如何影响编码智能体在强化学习中习得的行为及其对未见任务的泛化，尚不清楚",
-      "challenge": "现有工作采用不同 rubric 构建策略，但只在目标域内行为上评测，缺少对分布外泛化的系统分析",
-      "solution": "从每个质量维度写一次的通用 rubric、由更强参考智能体做成对比较，到智能体自行生成任务特定 rubric，分别作为 patch 奖励与轨迹奖励，并在多个智能体基准上跨分布评测",
-      "results": "保持 pass@1，SWE-bench Verified 上残留草稿产物由 29.5% 降至 5.4%，patch 大小接近金 patch；对最终提交评分时，高投入 rubric 更利于向 OOD 基准迁移",
-      "future": "",
-      "groups": [
-        "代码Agent"
-      ],
-      "html_url": "https://arxiv.org/abs/2612.16829v1",
-      "code_urls": []
-    },
-    {
-      "id": "http://arxiv.org/abs/2612.16566v1",
-      "arxiv_id": "2612.16566",
-      "title": "PhysCoder: Monocular Video-to-Simulation via Agentic Algorithm Discovery",
-      "title_zh": "PhysCoder：通过智能体算法发现实现单目视频到仿真",
-      "tags": {
-        "architecture": "LLM coding agent + renderer",
-        "application": "单目视频转物理仿真",
-        "innovation": "智能体不直接猜场景参数，而是改写数值优化算法去拟合深度、相机与物体掩码特征",
-        "training": [
-          "免训练"
-        ]
-      },
-      "problem": "从单目视频估计相互依赖的几何、物体位姿、相机参数与潜在物理属性，生成可用于物理仿真的场景",
-      "challenge": "手工设计的流水线数值精确却难以跨场景泛化；智能体方法灵活但无法直接设定数值场景参数，精度受限",
-      "solution": "用现成编码智能体迭代重构重建算法：搜索、组合并编写数值方法拟合底层视觉特征，并以逐物体逐帧的渲染-特征对比和步骤诊断作为数值反馈来定位误差、修正算法",
-      "results": "在CLEVRER、Physion++、PhysInOne 的100段合成刚体视频上全指标领先：位置误差较手工初始算法降42%、物体尺度误差降10%，较直接设值智能体分别优2.6倍与2.9倍",
-      "future": "",
-      "groups": [
-        "代码Agent"
-      ],
-      "html_url": "https://arxiv.org/abs/2612.16566v1",
+      "html_url": "https://arxiv.org/abs/2612.13330v1",
       "code_urls": [
-        "https://github.com/davidfox-66/PhysCoder"
+        "https://github.com/arian47/execution-verified-multiagent-nl2vis"
       ]
     },
     {
-      "id": "http://arxiv.org/abs/2612.16206v1",
-      "arxiv_id": "2612.16206",
-      "title": "Coordinated KV Cache Residency and Adaptive Prefix Eviction for Agentic LLM Serving",
-      "title_zh": "面向 Agentic LLM 服务的协调 KV 缓存驻留与自适应前缀驱逐",
+      "id": "http://arxiv.org/abs/2612.13150v1",
+      "arxiv_id": "2612.13150",
+      "title": "Agentic-Grep: Grep-Centric Context Management with Feedback-Trained Reranking for Software Issue Localization",
+      "title_zh": "Agentic-Grep：以 grep 为中心、带反馈训练重排序的上下文管理用于软件问题定位",
       "tags": {
-        "architecture": "Multi-instance KV cache serving system",
-        "application": "智能体 LLM 推理服务",
-        "innovation": "将 KV 块作为全局共享对象并优先回收副本，APP 自适应驱逐前缀",
+        "architecture": "LLM agent + grep reranker",
+        "application": "仓库级问题定位",
+        "innovation": "用当前轨迹上下文与后续反馈训练重排序器，为 grep 结果排序",
         "training": [
-          "免训练"
-        ]
-      },
-      "problem": "多实例 KV 缓存分层存储存在重复副本、实例互不可见、驱逐策略对前缀复用建模粗糙，导致全局内存预算下可达前缀复用低。",
-      "challenge": "现有分层缓存保留重复副本，实例无法访问彼此缓存，驱逐仅粗粒度建模前缀复用，浪费聚合容量。",
-      "solution": "CoRE 把每个 KV 块作为全局共享逻辑对象供所有实例访问并优先回收重复副本；APP 先驱逐重写后不可用后缀，按交错请求测重访间隔，在线切换三种返回时间模型。",
-      "results": "四个 agentic 编码负载上，CoRE 平均 TTFT 最多降 38%（有主机层）/52%（无），APP 单独降 34%；仿真连续前缀命中率较 LRU +6.4 点。",
-      "future": "",
-      "groups": [
-        "代码Agent"
-      ],
-      "html_url": "https://arxiv.org/abs/2612.16206v1",
-      "code_urls": []
-    },
-    {
-      "id": "http://arxiv.org/abs/2612.10139v3",
-      "arxiv_id": "2612.10139",
-      "title": "Which Tool Writes the Bytes? Measuring How AI Agents Produce PDF Documents",
-      "title_zh": "哪个工具写入字节？测量 AI agent 如何生成 PDF 文档",
-      "tags": {
-        "application": "PDF 文档生成取证",
-        "architecture": "Coding agent sandbox",
-        "innovation": "按字节识别 PDF 写入器，量化沙箱镜像与模型对生成文档的影响",
-        "training": [
-          "评测基准",
-          "免训练"
-        ]
-      },
-      "problem": "AI agent 生成 PDF 的字节痕迹主要反映写入工具而非模型，需测度这种归因及检测偏差",
-      "challenge": "难以区分模型与沙箱/库对 PDF 字节的影响，写入器检测器易受沙箱环境干扰并产生误报",
-      "solution": "九模型五沙箱生成 5,026 份 PDF，从字节识别写入器，比较模型与镜像，并用生成器重跑及真实文件检验偏差与误报",
-      "results": "ReportLab 占含库镜像整文档 81.0%；检测器标记 65.8% 财务整文档、0% 真实文件，全写入器误报 4.76%",
-      "future": "检测器应跟踪 agent 沙箱自带库；样本内检验与稀疏值限制推广",
-      "groups": [
-        "代码Agent"
-      ],
-      "html_url": "https://arxiv.org/abs/2612.10139v3",
-      "code_urls": []
-    },
-    {
-      "id": "http://arxiv.org/abs/2612.16094v1",
-      "arxiv_id": "2612.16094",
-      "title": "UNAGI: An Operational Framework for Measuring Developer Performance in Agentic Coding",
-      "title_zh": "UNAGI：衡量智能体编程中开发者绩效的操作框架",
-      "tags": {
-        "architecture": "Human-agent experiment framework",
-        "application": "智能体编程开发者评测",
-        "innovation": "用可执行里程碑与并发工作区对照开发者自评和实测绩效",
-        "training": [
-          "免训练"
-        ]
-      },
-      "problem": "评估智能体编程需衡量开发者如何指定目标、协调智能体并验证结果，而非仅看智能体生成代码",
-      "challenge": "功能进展、主观努力与并发工作追踪描述不同绩效侧面，缺少统一观测单元和可执行进展标准",
-      "solution": "形式化测量方法定义观测单元、上下文变量、可执行进展标准及自评与实测对比；工具提供任务包、并发智能体工作区、顺序测试验证里程碑、事件日志和自评问卷",
-      "results": "24人实验：多数参与者在多于自认可持续的并行会话数时得分最高；自报可持续上限从1到10+个会话不等",
-      "future": "可持续负荷与短期产出增益应分开评估；提出情境敏感基准与人类监督研究议程",
-      "groups": [
-        "代码Agent"
-      ],
-      "html_url": "https://arxiv.org/abs/2612.16094v1",
-      "code_urls": []
-    },
-    {
-      "id": "http://arxiv.org/abs/2612.11844v2",
-      "arxiv_id": "2612.11844",
-      "title": "Coding2Anything: Code as an Interface for Generation",
-      "title_zh": "Coding2Anything",
-      "tags": {
-        "application": "代码驱动的生成与控制",
-        "architecture": "LLM code agent + domain tools",
-        "innovation": "以“代码即生成/控制接口”统一七个领域的生产范式，区分执行成功与任务完成。",
-        "training": [
-          "评测基准",
+          "偏好优化",
           "其他"
         ]
       },
-      "problem": "生成代码被用于媒体生产、交互世界构建与物理控制，充当生成与控制接口，但缺少统一理解框架。",
-      "challenge": "系统分散在各领域，评估常把代码执行成功等同于任务完成，并忽略需求在多轮修订中是否保持。",
-      "solution": "综述七个领域的代表性系统、方法与基准，分析代码控制什么、如何执行、结果如何评估，并区分执行成功与任务完成、检查需求跨修订的保持。",
-      "results": "定性结论：跨七领域归纳出 Coding2Anything 共同生产范式，并指出“执行成功≠任务完成”的评估缺口。",
-      "future": "支持在使用中持续演化的交互世界，以及能适应新观测的物理工作流。",
-      "groups": [
-        "代码Agent"
-      ],
-      "html_url": "https://arxiv.org/abs/2612.11844v2",
-      "code_urls": []
-    },
-    {
-      "id": "http://arxiv.org/abs/2612.15769v1",
-      "arxiv_id": "2612.15769",
-      "title": "Portable Units of Knowledge for Framework-Free Scientific Agent Systems",
-      "title_zh": "面向无框架科学智能体系统的可移植知识单元",
-      "tags": {
-        "architecture": "Coding agent + PUKs",
-        "application": "科学实验自动化",
-        "innovation": "把科学知识与任务能力封装成框架无关、可直接调用的PUK，替代手工编排层",
-        "training": [
-          "免训练"
-        ]
-      },
-      "problem": "科学多智能体系统需手工设计编排层，领域知识与任务能力难以跨系统复用",
-      "challenge": "编码智能体原生具备规划、工具选择与错误恢复，却不提供科学上下文和任务特定能力",
-      "solution": "从四个现有多智能体科学系统抽取PUK直接交给单个编码智能体；并让编码智能体在逐步减少监督下从零构建PUK以复现分子动力学模拟",
-      "results": "去掉原编排后复现实验与原系统一致；分子动力学案例给出人工投入、PUK保真度与复现质量的权衡",
+      "problem": "grep 检索结果无排序，引入大量无关上下文并抬高 token 开销；传统代码 RAG 需逐仓库建索引并随代码变更维护",
+      "challenge": "grep 返回未排序结果，仅凭查询与代码的相关性无法判断哪些匹配对当前步骤有帮助",
+      "solution": "用 grep 生成候选，按当前轨迹上下文排序匹配、可选扩展证据并剔除前轮已展示代码；重排序器由后续查看、编辑、测试与补丁反馈训练",
+      "results": "LocBench 上成本降至 plain grep 的 40.3%、模型调用减少 42.2%、NDCG 最高；SWE-bench Verified 解决最多 issue 且 token 少 10%",
       "future": "",
       "groups": [
         "代码Agent"
       ],
-      "html_url": "https://arxiv.org/abs/2612.15769v1",
+      "html_url": "https://arxiv.org/abs/2612.13150v1",
       "code_urls": []
     },
     {
-      "id": "http://arxiv.org/abs/2612.16864v1",
-      "arxiv_id": "2612.16864",
-      "title": "Tree-MSA: Eliminating Prefix Recomputation in Production-Scale Agent RL with MiniMax Sparse Attention",
-      "title_zh": "Tree-MSA：在生产规模 Agent RL 中用 MiniMax Sparse Attention 消除前缀重计算",
+      "id": "http://arxiv.org/abs/2612.12987v1",
+      "arxiv_id": "2612.12987",
+      "title": "ForeAct: Training Autoregressive LLM Agents to Look Ahead, Not by Searching",
+      "title_zh": "ForeAct：训练自回归 LLM 智能体前瞻，而非搜索",
       "tags": {
-        "architecture": "Sparse-attention prefix-tree training s…",
-        "application": "Agent RL 训练加速",
-        "innovation": "块对齐前缀树打包成定长输入，单次前反向得到数学等价梯度",
+        "architecture": "Action-boundary LLM + future-action hea…",
+        "application": "智能体决策与规划",
+        "innovation": "在动作边界加轻量头预测未来动作草图，并用计划一致性正则约束分支后的预测一致。",
         "training": [
-          "RL",
+          "SFT",
           "其他"
         ]
       },
-      "problem": "多轮 agent RL 轨迹从共享历史分支，训练反复重算公共前缀；树展平成批次又破坏因果连续结构",
-      "challenge": "展平的树破坏 CP 与块稀疏注意力核所需的连续因果结构，分支掩码难均衡、共享历史通信开销大",
-      "solution": "块对齐前缀树打包为自包含定长输入；预推导分支可见性掩码，均衡索引器扫描、分层跨节点交换共享历史并重叠通信；预编译索引核 tile 掩码，已选 KV 块直传稀疏注意力核",
-      "results": "前缀共享减少训练 token 25–83%；192K 上下文 agent RL 训练加速 1.31×（单步最高 1.77×）且奖励曲线持平；M4 1M 上下文单步提速 1.4–2.5×",
+      "problem": "自回归 LLM 智能体逐动作解码，表示不编码未来动作是否可行，导致动作短视并走入不可逆死路。",
+      "challenge": "下一 token 目标从不要求表示携带前瞻信息；扩散语言模型的联合预测优势又依赖测试时搜索，部署成本高。",
+      "solution": "基于离线教师续写估计未来动作分布，用潜空间未来动作预测与计划一致性正则训练轻量头；部署时移除头，保留单次 ReAct 循环。",
+      "results": "在 τ²-Bench Airline、Retail、AppWorld、SWE-bench Verified 上宏平均成功率比同演示 SFT ReAct 高 8.6 点，是多 token 预测对照增益的 4.3 倍；死路进入率由 9.7% 降至 3.4%。",
       "future": "",
       "groups": [
-        "Agentic RL"
+        "代码Agent"
       ],
-      "html_url": "https://arxiv.org/abs/2612.16864v1",
-      "code_urls": []
-    },
-    {
-      "id": "http://arxiv.org/abs/2612.16236v1",
-      "arxiv_id": "2612.16236",
-      "title": "Zero-Shot Multi-Agent Graph Reinforcement Learning for Distributed Active Voltage Control",
-      "title_zh": "面向分布式主动电压控制的零样本多智能体图强化学习",
-      "tags": {
-        "architecture": "Graph MARL policy",
-        "application": "配电网主动电压控制",
-        "innovation": "按控制区相对参考量观测的归纳图策略，配无模型自校准动作增益",
-        "training": [
-          "RL"
-        ]
-      },
-      "problem": "分布式MARL电压控制策略只在单一网络上训练与评测，换新网络需重建仿真器并重新训练",
-      "challenge": "跨网直接运行会失效，根源是观测、动作范围、负载与逆变器容量之比等尺度量不一致，而非网络结构",
-      "solution": "归纳图策略以各控制区自身参考量归一化观测并在训练动作范围内输出；对过强指令用在线电压反馈的无模型自校准增益按比例缩小命令",
-      "results": "33–322节点、6–38智能体上与SOTA持平或更优；六个方向零样本迁移全部成功，141↔322双向不逊于目标网训练基线",
-      "future": "",
-      "groups": [
-        "Agentic RL"
-      ],
-      "html_url": "https://arxiv.org/abs/2612.16236v1",
-      "code_urls": []
-    },
-    {
-      "id": "http://arxiv.org/abs/2612.16198v1",
-      "arxiv_id": "2612.16198",
-      "title": "Understanding Business Values and Challenges to Design an Innovative Agentic AI Solution in FinTech Data Governance",
-      "title_zh": "理解FinTech数据治理中的业务价值与挑战，以设计创新的Agentic AI解决方案",
-      "tags": {
-        "architecture": "Tri-agent agentic AI + MARL",
-        "application": "金融数据治理",
-        "innovation": "复杂度路由按概率在专用智能体间切换能力，并由多智能体强化学习统一管理",
-        "training": [
-          "RL"
-        ]
-      },
-      "problem": "金融风险合规中，从生成式AI转向自主智能体AI后，多智能体生态的涌现与生成新颖性造成法律责任和认知权威归因缺口。",
-      "challenge": "现有FinTech工作流和孤立单智能体模型难以处理强涌现与生成新颖性，导致归因缺口。",
-      "solution": "设计TRIAG三智能体系统，加入基于复杂度的随机路由在专用智能体间切换内部能力，由多智能体强化学习管理，并以智能体KPI和SOP重构人机配置。",
-      "results": "自动评测与行业研讨会显示，相较单体模型推理计算成本降低96%；并用智能体KPI/SOP形式化人机重设计以缓解技术压力。",
-      "future": "",
-      "groups": [
-        "Agentic RL"
-      ],
-      "html_url": "https://arxiv.org/abs/2612.16198v1",
+      "html_url": "https://arxiv.org/abs/2612.12987v1",
       "code_urls": []
     }
   ]
