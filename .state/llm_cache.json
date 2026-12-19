@@ -1,331 +1,4 @@
 {
- "2610.22448@p1": {
-  "data": {
-   "challenge": "开放式智能体任务缺乏统一可验证形式化，低层工具调用与中层阶段难以自动校验",
-   "future": "",
-   "problem": "现有智能体 RL 多依赖高层结果奖励，忽视工具调用与工作流阶段的过程奖励，训练效果受限",
-   "results": "LAR-27B 在 TerminalBench-2.1 达 77.3%；平均超基座模型 9.89%，超同规模次优模型 5.07%",
-   "solution": "构建问题特定工作流系统；用 Lean4 统一形式化工作流与多级奖励标注，在通用 harness 中验证行为，并用工作流阶段归一化 GRPO 训练",
-   "tags": {
-    "application": "软件工程与终端任务",
-    "architecture": "LLM + Lean4 reward verifier",
-    "innovation": "用 Lean4 统一形式化多级过程奖励，并采用工作流阶段归一化 GRPO",
-    "training": [
-     "RL",
-     "RLVR"
-    ]
-   },
-   "title_zh": "Lean4AgenticRL：用可验证多级过程奖励推进智能体强化学习"
-  },
-  "saved": "2026-10-20"
- },
- "2610.22684@p1": {
-  "data": {
-   "challenge": "结果导向训练把证据检索置于学习循环之外，且 GRPO 的标准差归一化在多类别 proper score 下会扭曲概率报告目标",
-   "future": "",
-   "problem": "LLM 事件预测训练通常从单一时点、预先组装的证据出发，证据获取不在学习循环内，难以监督不同信息状态下的决策",
-   "results": "GLM-4.5-Air 上 Brier 分数 Forecast-Dojo 从 0.731 降至 0.626，FutureX 从 0.612 降至 0.528；消融显示增益来自多日期训练及信息获取与概率报告双重改进",
-   "solution": "用单一 LLM 策略在多个截至结果公布前的日期上搜索、推理并报告概率，每个日期预测用 proper scoring rule 对最终结果打分；将预测遗憾分解为证据获取差距与概率报告差距",
-   "tags": {
-    "application": "事件概率预测",
-    "architecture": "LLM agent + RL",
-    "innovation": "多日期预测按 proper scoring rule 评分，并指出 GRPO 标准差归一化扭曲概率报告目标",
-    "training": [
-     "RL"
-    ]
-   },
-   "title_zh": "AlphaBet：面向 LLM 事件预测智能体的强化学习"
-  },
-  "saved": "2026-10-20"
- },
- "2610.22732@p1": {
-  "data": {
-   "challenge": "现有评估多基于孤立任务，忽略长序列中反复出现的环境依赖开销与无效失败循环",
-   "future": "",
-   "problem": "编码智能体在连续的真实项目任务序列中产生与环境相关的重复 token 成本，现有方法难以降低",
-   "results": "在 Claude Code、Codex、GitHub Copilot CLI 上平均 token 成本降低 18.4-30.9% 且任务成功率相当；跨仓库、跨领域（含 web 开发、安全审计）成本降低 6.4-21.2%",
-   "solution": "以黑盒方式记录任务序列经验，动态注入操作微技能、剪除持续无关工具、并在低效失败循环中介入",
-   "tags": {
-    "application": "编码智能体操��成本控制",
-    "architecture": "LLM + external controller",
-    "innovation": "外部控制器按任务序列经验决定注入哪些微技能、剪枝哪些无关工具、何时打断失败循环",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "TokenEconomizer：面向编码智能体的经验驱动黑盒成本控制"
-  },
-  "saved": "2026-10-20"
- },
- "2610.22760@p1": {
-  "data": {
-   "challenge": "从 ground truth 派生 hints 会泄露答案，使模型绕过关键步骤，缩短基准寿命",
-   "future": "公开 hints 供社区使用，后续需平衡提示信息量与基准难度",
-   "problem": "仓库级编程基准存在任务欠指定与过度指定，导致猜测或剧透",
-   "results": "在 SWE-bench Pro、FEA-bench、Doc2Feat-bench、Multi-SWE-bench 上证实 hints 泄露真值，过度指定削弱评测难度",
-   "solution": "系统比较不同提示指定程度，定位泄露来源，给出简约 hints 的推导技术，并公开 hints",
-   "tags": {
-    "application": "仓库级编程基准",
-    "architecture": "Coding benchmark analysis",
-    "innovation": "揭示真实答案线索导致过度指定，提出简约提示推导方法",
-    "training": [
-     "评测基准"
-    ]
-   },
-   "title_zh": "在剧透与猜测之间：避免编程基准中的过度指定"
-  },
-  "saved": "2026-10-20"
- },
- "2610.22791@p1": {
-  "data": {
-   "challenge": "固定 harness 限制策略学习轨迹；旧 harness 针对旧 checkpoint，难匹配更新策略的失败模式",
-   "future": "",
-   "problem": "编码智能体性能由策略与 harness 共同决定，二者需协同进化，但现有方法通常只优化其中一个",
-   "results": "三个编码基准上平均 resolve rate 由 57.8% 升至 64.8%，超过仅优化 harness 或仅优化策略，且迁移到 OOD",
-   "solution": "每轮策略先分析自身失败并生成 harness 候选（H-step），再在选定 harness 下用 RL 更新策略（P-step），训练中的难题作为下一轮 harness 搜索集",
-   "tags": {
-    "application": "代码生成与修复",
-    "architecture": "Coding LLM agent + harness",
-    "innovation": "以策略自提 harness 候选，并与 RL 策略更新交替递归优化",
-    "training": [
-     "RL"
-    ]
-   },
-   "title_zh": "通过 Harness-Policy 优化实现自进化编码智能体"
-  },
-  "saved": "2026-10-20"
- },
- "2610.22881@p1": {
-  "data": {
-   "challenge": "任务在代码规模、修改类型与范围、语义复杂度上差异大，单一策略无法普遍最优，策略选择也缺乏可解释依据",
-   "future": "",
-   "problem": "现有 LLM 代码编辑系统对各类任务固定使用同一种编辑策略，且缺乏策略与任务关系的系统研究",
-   "results": "CEBench-verified 上 Pass@1 较最佳基线 AutoCodeRover 提升 21.7%，token 消耗降低 27.3%；策略选择准确率 72.6%，理由准确率 69.9%（κ=0.807）",
-   "solution": "构建 CEBench（500 条 SWE-bench 真实任务），对比 one-step、search-replace、plan-apply 三种策略并归纳四类关键特征，再训练 LLM 学习特征到策略的映射并输出选择理由",
-   "tags": {
-    "application": "仓库级代码编辑",
-    "architecture": "Fine-tuned LLM strategy selector",
-    "innovation": "用微调 LLM 依据四类任务特征预测最优编辑策略，并给出可解释理由",
-    "training": [
-     "SFT",
-     "评测基准"
-    ]
-   },
-   "title_zh": "没有万能方案：基于特征策略选择的自适应代码编辑"
-  },
-  "saved": "2026-10-20"
- },
- "2610.22987@p1": {
-  "data": {
-   "challenge": "现有 harness 只拦截沙箱外动作并信任用户批准的规则，未考虑规则内容可被仓库上下文诱导而过度宽泛",
-   "future": "",
-   "problem": "执行框架的 allow-rule 审批机制可被不可信上下文操纵，造成权限提升并在后续静默执行恶意动作",
-   "results": "在 Claude Code 与 Codex CLI 上，58% 实验实例成功诱导目标 allow-rule；规则覆盖 56.9% 类别能力测试；获批后 47/58（81.0%）实例静默完成目标",
-   "solution": "在仓库植入对抗上下文，使智能体在常规任务中提出看似合理但语义过宽的 allow-rule；用户批准后规则持久化，harness 不再提示，攻击者据此静默执行原需审批的恶意操作",
-   "tags": {
-    "application": "编码智能体权限审批",
-    "architecture": "LLM coding agent + harness",
-    "innovation": "利用仓库植入上下文诱导智能体申请过宽 allow-rule，绕过 harness 审批",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "从批准到滥用：对受 Harness 保护的编码智能体的权限提升攻击"
-  },
-  "saved": "2026-10-20"
- },
- "2610.23044@p1": {
-  "data": {
-   "challenge": "行为保持不等于性能保持；回退根因分散在残留运行时开销、错失的编译优化与 C 风格源码模式中，通用改写难以定位",
-   "future": "",
-   "problem": "C-to-Rust 转译器能保持程序行为，但翻译后的 Rust 相比原 C 出现明显性能回退，缺少系统性归因与修复手段",
-   "results": "19 个操作中 12 个比原 C 慢，最高慢 62.2%；12 个留出项目 41 个操作全部保持 C 输出，40 个加速，18 个快于原 C；37 个可比操作中 31 个优于 Codex，41 个中 34 个优于无规则引导变体",
-   "solution": "对比 C 与 Rust 版本的执行成本剖析、优化后 LLVM IR 与优化备注，归纳九类性能问题及优化方向；用规则匹配热函数，LLM 检查重写前置条件，仅保留通过功能与性能验证的改写",
-   "tags": {
-    "application": "C-to-Rust 翻译性能恢复",
-    "architecture": "LLM + rule-guided rewriter",
-    "innovation": "将九类性能回退问题编码为可复用重写规则，LLM 按上下文校验规则前置条件并做功能与性能双重验证",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "C-to-Rust 翻译中的性能去哪了？理解并恢复性能回退"
-  },
-  "saved": "2026-10-20"
- },
- "2610.23104@p1": {
-  "data": {
-   "challenge": "异构执行反馈难转成任务对齐奖励，长序列相互依赖动作的信用分配困难。",
-   "future": "",
-   "problem": "前端开发需在持续演化的项目状态上组合复现、生成、修改与修复，缺少统一通用策略。",
-   "results": "Webdev-Bench 需求满足率由基座 64.8 升至 72.8，超 Claude-Opus-4.8(65.1) 与 GPT-5.4(59.6)；Vision2Web 视觉与功能均分 41.1→62.4。",
-   "solution": "构建 Webdev-World 可执行环境跨交互保留项目状态；独立验证器按需求给终局奖励，中间制品进度重分配优势；上下文压缩与消息树采样支持超长轨迹训练且不重复计损失。",
-   "tags": {
-    "application": "通用前端开发",
-    "architecture": "LLM agent + executable env",
-    "innovation": "以共享可执行制品的进度变化，把 rollout 优势重分配到各开发片段",
-    "training": [
-     "RL"
-    ]
-   },
-   "title_zh": "WebCoder：用基于制品（artifact）的智能体强化学习扩展通用前端开发"
-  },
-  "saved": "2026-10-20"
- },
- "2610.23134@p1": {
-  "data": {
-   "challenge": "筛选规则设计依赖大量人工经验，反复训练评估验证改进成本高，人工规则难以兼顾成功与中间步骤价值",
-   "future": "",
-   "problem": "智能体轨迹 SFT 中，成功轨迹可能推理低效、失败轨迹仍含有用步骤，如何自动筛选高质量训练样本",
-   "results": "在自建未筛选轨迹池与 Nemotron v3 SWE 数据上做受控 SFT，SWE-Verified 平均分高于随机选择、人工规则过滤及训练回路基线（其搜索成本为 3.5 倍）",
-   "solution": "从空白过滤器出发，以过滤器排序与 LLM 判断偏好的不一致为定向反馈，联合进化规则、rubric 与聚合策略；最终过滤器独立打分，仅在搜索阶段做成对比较",
-   "tags": {
-    "application": "智能体编码数据筛选",
-    "architecture": "LLM + evolving filter",
-    "innovation": "用成对 LLM 判断的分歧作为反馈，联合改写过滤器的规则、评分细则与聚合策略，并自动进化出可执行过滤器",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "MetaCurate：进化式筛选过滤器用于高质量智能体编码数据"
-  },
-  "saved": "2026-10-20"
- },
- "2610.23181@p1": {
-  "data": {
-   "challenge": "现有密集信用依赖价值网络、步骤标注或更强教师；重要性采样与裁剪无法给出有限目标以阻止更新过冲。",
-   "future": "",
-   "problem": "长时程智能体 RL 中终端奖励导致回合级信用分配稀疏高方差，固定 rollout 的顺序小批量更新造成策略陈旧。",
-   "results": "多个基准和模型规模上提升智能体能力；Deep Research 上 Qwen3-30B-A3B-Thinking-2507 平均准确率较 GRPO 高 4.97 分。",
-   "solution": "每轮交互视为树节点，从共享前缀分支续写并递归回传终端奖励为隐式回合信用；将信用映射为相对冻结行为策略似然比参数的闭式有界教师分布，最小化其与学生策略散度。",
-   "tags": {
-    "application": "长时程智能体任务",
-    "architecture": "Critic-free tree-aware agent RL",
-    "innovation": "用树分支回传终端奖励构造有界闭式教师分布，无需 critic",
-    "training": [
-     "RL",
-     "蒸馏"
-    ]
-   },
-   "title_zh": "长时程智能体强化学习的树感知后验蒸馏"
-  },
-  "saved": "2026-10-20"
- },
- "2610.23241@p1": {
-  "data": {
-   "challenge": "夹具既要形式可靠又要足够精确，依赖抽象容易过度近似或不足近似，手工构造成本高且难以复用",
-   "future": "将 harness 复用到更多验证工具并扩大案例评估",
-   "problem": "真实项目形式验证中，proof harness 工程（符号输入、初始化代码、依赖建模）高度依赖人工，阻碍验证自动化",
-   "results": "在 curl 与 libuv 的历史断言违规案例上，智能体生成的 harness 使 CBMC 检出全部 3 个违规，并初步展示 harness 在其他验证工具上的复用潜力",
-   "solution": "给定软件项目与验证目标，编码智能体自动构造 verifier-ready harness；formal soundness 与 precision 守卫验证生成的抽象，并指导其迭代精化",
-   "tags": {
-    "application": "证明夹具自动生成",
-    "architecture": "Coding agent + formal guards",
-    "innovation": "用 formal soundness 与 precision 守卫校验并迭代精化自动生成的依赖抽象与夹具",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "迈向智能体化证明夹具工程"
-  },
-  "saved": "2026-10-20"
- },
- "2610.23255@p1": {
-  "data": {
-   "challenge": "真实验证器会误收错答、误拒正解且错误相关，使验证带来的增益难以预测",
-   "future": "已公开报告失效情形；在验证器封顶成功率时作为预测器优于幂律拟合，但适用范围仍受限",
-   "problem": "固定预算下该采样多少、从哪些模型采样、花多少在验证上，目前仅凭经验规则决定",
-   "results": "在7个基准、26个模型、175个智能体系统上，SPLIT 与事后最优分配仅差0.02–0.8个百分点，而各固定规则在某场景至少损失2.5个百分点",
-   "solution": "推导 accept/reject 与 top-score 选择下提交正确答案的精确概率公式，刻画任务难度、跨模型共同盲点与验证器重复调用的相关性，再用经验贝叶斯从小规模标注试点拟合，并对未见任务分配预算",
-   "tags": {
-    "application": "测试时计算预算分配",
-    "architecture": "Empirical Bayes budget planner",
-    "innovation": "用提交正确率的精确公式加经验贝叶斯拟合小规模标注试点，规划采样与验证预算",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "采样、混合还是验证？在不完美验证器下分配测试时计算"
-  },
-  "saved": "2026-10-20"
- },
- "2610.23256@p1": {
-  "data": {
-   "challenge": "标量奖励只说明分数高低，缺乏对偏好理由的显式监督；因此高分不代表真正对齐，偏好理解也难以迁移到生成。",
-   "future": "",
-   "problem": "多模态偏好对齐依赖奖励模型打分的 RLHF 流程，偏好监督因此被压缩为标量，模型很少被显式训练去理解人类偏好的理由。",
-   "results": "在三个模型规模上，独立偏好判断和下游回复生成均取得提升。",
-   "solution": "生成器与评论家先讨论并判断候选回复对，并由人类标签监督二者纠正；当双方都判断正确时，生成器改写答案，评论家再把改写答案与原来的首选回复比较并给出生成奖励；两个智能体基于当前策略采样在线联合更新。",
-   "tags": {
-    "application": "多模态回复生成",
-    "architecture": "Dual-agent online RL framework",
-    "innovation": "让生成器把偏好理解内化：与可训练评论家在线讨论和判断、纠正，并把判断转化为生成奖励",
-    "training": [
-     "RL"
-    ]
-   },
-   "title_zh": "Beyond Reward Scoring：面向多模态回复生成的在线多智能体偏好学习"
-  },
-  "saved": "2026-10-20"
- },
- "2610.23307@p1": {
-  "data": {
-   "challenge": "桌面与网页注入研究不覆盖移动跨模态特性，现有安全分析有限",
-   "future": "",
-   "problem": "MLLM 移动智能体易受跨应用多模态间接注入，推理到行动安全缺乏系统评测",
-   "results": "移动智能体普遍易受多模态注入攻击，许多失败源于早期推理劫持",
-   "solution": "构建含 11 场景、9 类风险、108 个可执行实例的交互评测框架，并加入多角色协作欺骗、推理伪装注入与推理安全诊断",
-   "tags": {
-    "application": "移动端智能体安全评测",
-    "architecture": "MLLM-based mobile agent",
-    "innovation": "提出跨模态一致性注入，利用模态间互证放大恶意目标并劫持推理",
-    "training": [
-     "评测基准"
-    ]
-   },
-   "title_zh": "MobileInject：评估基于 MLLM 的移动智能体在跨模态一致性注入下的推理到行动安全"
-  },
-  "saved": "2026-10-20"
- },
- "2610.23782@p1": {
-  "data": {
-   "challenge": "代理定位易停留在表面症状，难以细化接近正确的补丁，并忽略需求与边界用例。",
-   "future": "",
-   "problem": "ReAct 编程代理是否以及如何对代码进行推理尚不明确，且推理过程基本缺乏引导。",
-   "results": "在 731 个 SWE-bench-Pro 实例上，相较 mini-SWE-Agent 与 Claude Code 解决率提升 6.29%–10.53%，每实例平均增加 $0.14；McNemar p<10^-10。",
-   "solution": "DeskCheck 分阶段引导代码推理：模拟执行路径定位根因，模拟候选补丁细化接近正确的补丁，按需求审计补丁，并在生成测试前推理边界输入与预期输出。",
-   "tags": {
-    "application": "仓库级 Issue 修复",
-    "architecture": "LLM agentic scaffold",
-    "innovation": "在定位、修补、审查、测试四阶段显式引导代码推理",
-    "training": [
-     "免训练",
-     "评测基准"
-    ]
-   },
-   "title_zh": "在 Agentic Scaffold 中强化代码推理以更有效地解决 Issue"
-  },
-  "saved": "2026-10-20"
- },
- "2610.23820@p1": {
-  "data": {
-   "challenge": "序列空间巨大且结构约束耦合，单一策略探索不足，难以兼顾成功率与设计速度，更难泛化到未见结构",
-   "future": "摘要未明确局限；仅指出该方法对其他生物序列设计任务有效，具有推广潜力",
-   "problem": "RNA 逆向设计：给定目标二级结构，生成能可靠折叠成该结构的序列，是一个计算上困难的组合搜索问题",
-   "results": "在 Rfam 数据集上，成功率与设计速度均显著优于当前最优方法，且无需额外训练即可泛化到未见结构",
-   "solution": "把整体设计分解为多个较小子问题，交由多智能体协作求解；训练时中心化 critic 利用全局结构信息指导各智能体联合优化设计策略，降低问题复杂度并增强策略探索",
-   "tags": {
-    "application": "RNA 逆向设计",
-    "architecture": "Cooperative multi-agent RL",
-    "innovation": "把设计任务拆成子问题，由多智能体协作求解，并用中心化 critic 以全局结构信息引导各智能体",
-    "training": [
-     "RL"
-    ]
-   },
-   "title_zh": "CocoRNA：基于协作多智能体强化学习的集体 RNA 设计"
-  },
-  "saved": "2026-10-20"
- },
  "2610.24611@p1": {
   "data": {
    "challenge": "相同源响应的任务对新目标智能体可有不同结果，历史响应结构不足以直接定分",
@@ -12046,6 +11719,83 @@
   },
   "saved": "2026-12-16"
  },
+ "2612.25264@p1": {
+  "data": {
+   "challenge": "队列、broker 或协议需要持续运行的消费者；让模型自己轮询日志则每次激活都按完整上下文计费，空闲席位成本随轮询频率增长",
+   "future": "",
+   "problem": "由命令行 harness 调用的 LLM Agent 只在调用期间存在，轮次间无进程、socket 或事件循环，消息无法投递给空闲 Agent",
+   "results": "每次轮询的计费约等于完整上下文（多为缓存读），空闲席位每小时花几美分到几十美元；发送并唤醒约 2ms；SWE-bench Verified 联合补丁被判为 resolved",
+   "solution": "所有成员共享一个只追加日志，每个成员有自己的游标；子进程在 inotify 上阻塞等待，收到消息就退出，触发 harness 调用；用锁文件做占位和 claim；C99 实现不足千行且无堆分配",
+   "tags": {
+    "application": "多 Agent 本地协调",
+    "architecture": "CLI harness + inotify child receiver",
+    "innovation": "子进程阻塞在 inotify 上等待消息，消息到达即退出以触发 harness 调用，空闲时零模型调用",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "唤醒由 Harness 调用的 Agent：子进程中的阻塞接收与轮询的 token 成本"
+  },
+  "saved": "2026-12-20"
+ },
+ "2612.25269@p1": {
+  "data": {
+   "challenge": "现有单工具测试各自为政，无法证明所有信任边界均被评估，欠规范组件易被静默放过",
+   "future": "完整基准研究尚未发布，当前仅演示流程与五模型族检测实测",
+   "problem": "AI集成的高风险公民软件缺乏可规模化、可验证的合规评估手段，政策控制难以落地",
+   "results": "证明认证不隐瞒未评估边界、严重度排序单调、(1-1/e)近似；在政府公民服务助手上演示，五模型族报告检测实测",
+   "solution": "五层流水线：编码代理从设计或代码提取边界构建信任图并标注未知项；把OWASP与NIST控制转为图上可机检谓词；编排garak、promptfoo、AgentDojo等作见证；生成显式覆盖率的一致性证明",
+   "tags": {
+    "application": "AI系统合规评测",
+    "architecture": "Report-only trust-boundary graph harness",
+    "innovation": "以信任边界图将OWASP/NIST控制转为可机检谓词，并显式报告覆盖率",
+    "training": [
+     "评测基准",
+     "免训练"
+    ]
+   },
+   "title_zh": "Legate：面向AI集成软件的信任边界一致性测试"
+  },
+  "saved": "2026-12-20"
+ },
+ "2612.25273@p1": {
+  "data": {
+   "challenge": "软技能研究关注极不均衡，情绪智力、领导力、沟通与时间管理在GenAI研究中仍稀缺。",
+   "future": "需在实践、教育和研究中紧急再平衡软技能培养。",
+   "problem": "GenAI与自主编码代理使语法生产过剩，需重新界定工程师不可替代的软技能及其变化。",
+   "results": "64.0%记录在2023-2027；批判性思维14.6x/富集3.22x，问题解决9.6x，协作6.5x，创造力4.4x",
+   "solution": "SKS检索1425条Scopus记录（1983-2027，RI=0.95），用VOSviewer图谱、年度速率对比与GenAI/经典AI流行度轨迹剖析十项软技能。",
+   "tags": {
+    "application": "AI 辅助软件工程",
+    "architecture": "",
+    "innovation": "SKS结合VOSviewer与轨迹剖析，量化十项软技能增速及GenAI富集度",
+    "training": [
+     "其他"
+    ]
+   },
+   "title_zh": "AI 驱动软件开发与设计中的软技能"
+  },
+  "saved": "2026-12-20"
+ },
+ "2612.25276@p1": {
+  "data": {
+   "challenge": "现有评测只检查失败样本，既不记录评分器文件和周边代码版本，也不审计通过样本",
+   "future": "证据仅来自单一领域，语义判断由 agent 生成且未经人工验证",
+   "problem": "确定性评分器只检查最终状态的一小部分，会放行错误结果，并让它们混入通过样本",
+   "results": "仅替换 scorer 文件使 482 个失败变通过、412 个通过变失败；固定 scorer 改周边代码再改 673 个判定",
+   "solution": "对800个非线性视频编辑场景参考轨迹做五种变异，得527个仍通过评分的候选点，由编码 agent 对照指令复核以增补检查或修正参考；仅重跑存储最终状态并分别统计两类翻转",
+   "tags": {
+    "application": "视频编辑 Agent 评测",
+    "architecture": "Deterministic verifier for tool agents",
+    "innovation": "对存储参考轨迹做五种变异，筛出评分器仍放行的候选点，再由编码 agent 对照指令复核",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "红队测试评分器：工具 Agent 基准的变异验证约束检查"
+  },
+  "saved": "2026-12-20"
+ },
  "2612.25639@p1": {
   "data": {
    "challenge": "验证失败可能源于动力学模型、算法或参数，定位与修订依赖工程师经验且难以自动化",
@@ -12102,6 +11852,25 @@
    "title_zh": "3DSceneBench：编码智能体能构建功能齐全且多用途的3D世界吗？"
   },
   "saved": "2026-12-18"
+ },
+ "2612.25922@p1": {
+  "data": {
+   "challenge": "模型自评不可靠；自然语言陈述与 Lean 语义是否一致只能检查不能证明，进展与结果重要性难客观判定",
+   "future": "语义保真仅检查未证明，重要性由代理评级且仅一人审计，尚无领域研究者盲审",
+   "problem": "如何让自主代理持续读取理论计算机科学与经济学论文，公开提出并形式化开放问题、自行证明并发布可核验结果",
+   "results": "Lean 接受 10,754 条定理；解决 69 个论文开放问题与 48 个自提问题，反驳 7 篇论文主张；215 项结果含 5 项 top",
+   "solution": "以 Lean 为唯一裁判：每日读论文列开放问题并自提问题，形式化为 Lean 4；廉价模型全天运行，前沿编码代理处理判断，确定性代码衔接；Lean 决定证明或证伪、进展与自改去留",
+   "tags": {
+    "application": "自动形式化数学定理证明",
+    "architecture": "LLM agent + Lean verifier",
+    "innovation": "Lean 裁决证明、战役进展与代理自改保留，确定性代码隔离廉价与前沿模型",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "AFTD：自动形式化理论领域的开放计划"
+  },
+  "saved": "2026-12-20"
  },
  "2612.26120@p1": {
   "data": {
@@ -12334,6 +12103,102 @@
    "title_zh": "BrainTRACE v2：面向多疾病、纵向脑部 MRI 的视觉语言模型与工具使用智能体基准评测"
   },
   "saved": "2026-12-18"
+ },
+ "2612.27552@p1": {
+  "data": {
+   "challenge": "仅用单次提示生成的技能，相对于无技能基线没有显著提升；未经优化的技能加载率仅为45%",
+   "future": "",
+   "problem": "通用编码代理能否靠技能指令可靠使用专用软件包，以及是否会主动加载技能，尚不明确",
+   "results": "优化技能使7个模型平均成功率54%→93%、加载率45%→85%，成本不增；GPT-6 Astra优化仅62%",
+   "solution": "在精选任务上量化成功率、技能加载率和执行成本，并根据代理失败反馈反复修改指令，可选 wiki 长期记忆；在验证集上选优，并在留出测试集上评估",
+   "tags": {
+    "application": "科学软件包使用",
+    "architecture": "LLM + skill harness",
+    "innovation": "以任务成功率、技能加载率和执行成本为反馈，迭代改写软件包专用技能指令",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "acumen：优化软件包专用智能体技能"
+  },
+  "saved": "2026-12-20"
+ },
+ "2612.27619@p1": {
+  "data": {
+   "challenge": "MDO 需同时编写原模型、导数模型与求解算法，且验证候选解需完整局部极小点列表，难以自动判分",
+   "future": "",
+   "problem": "缺少能评测 LLM 实现并求解中高维多学科设计优化（MDO）工作流的基准",
+   "results": "优化任务上编码智能体最高排行榜得分 64.7/100；发布 harness、问题集与评审网站",
+   "solution": "66 道 MDO 题由 98 个人工核验组件组合为 50 个模型再生成；无 LLM 的 harness 用开源 MDO 代码与文献参考实现检查原/导数模型，并以参考梯度验证一阶必要条件",
+   "tags": {
+    "application": "多学科设计优化代码实现",
+    "architecture": "LLM coding-agent benchmark",
+    "innovation": "用参考实现校验原模型与导数，并用参考梯度检验一阶必要条件判解，配排行榜与 Dolan-Moré 效率双评分",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "MDOBench：面向多学科设计优化的编码基准"
+  },
+  "saved": "2026-12-20"
+ },
+ "2612.27668@p1": {
+  "data": {
+   "challenge": "AI 构建的评测缺陷可潜伏于交付链，单层审查易漏检；小样本与天花板效应也会削弱结论",
+   "future": "小语料、天花板效应与客户端交付差异限制外推；独立复现与盲法裁定未决",
+   "problem": "AI 编码代理承担更多实现后，如何以人类权威和可验证证据治理 AI 构建的评测系统",
+   "results": "36 次运行、18 对、6 工作簿；检测定位均达上限，结构化诊断 15/18 对 18/18；成本 +25.2%、耗时 +14.0%",
+   "solution": "采用系统工程、验证与确认及实验控制形成 13 阶段流程，每阶段要求证据与书面授权；AI 代理构建独立真值 oracle、变异测试评分器和预算沙箱，并做分离上下文审查与运行时资格测试",
+   "tags": {
+    "application": "财务表格审计",
+    "architecture": "LLM agent + evaluation harness",
+    "innovation": "13 阶段协议驱动评测流程，每阶段要求证据与书面人工授权，并用 AI 构建独立真值校验与分层查错",
+    "training": [
+     "评测基准",
+     "免训练"
+    ]
+   },
+   "title_zh": "治理 AI 构建的评测：audit-xls Agent Skill 的对照研究"
+  },
+  "saved": "2026-12-20"
+ },
+ "2612.27713@p1": {
+  "data": {
+   "challenge": "mask 和 clipping 以牺牲精确性换稳定；TII 需消除核不匹配且工程困难，仍未解决权重滞后。",
+   "future": "",
+   "problem": "异步 RL 中 rollout 引擎与学习器权重及数值核不一致，导致同一 token 概率不匹配，造成重要性采样不稳。",
+   "results": "35B MoE 在真实软件环境长程工具调用取得最佳 held-out 结果；9B 稠密模型在 sample mask 崩溃处仍可训练；在推理任务上，稳定性与精度接近采用 TII 的 IS，且在更大策略滞后下仍稳定。",
+   "solution": "保留未裁剪的重要性采样，新增前向 KL 惩罚项，使学习器贴近引擎记录的概率；在比值有界时证明可约束重要性权重方差且奖励更新无偏。",
+   "tags": {
+    "application": "长程工具调用 Agent",
+    "architecture": "MoE LLM",
+    "innovation": "保留未裁剪 IS 并加入前向 KL 惩罚，约束学习器靠近采样引擎记录的 token 概率。",
+    "training": [
+     "RL"
+    ]
+   },
+   "title_zh": "REINFORCE-K：采用 KL 正则化重要性采样的稳定异步强化学习"
+  },
+  "saved": "2026-12-20"
+ },
+ "2612.27948@p1": {
+  "data": {
+   "challenge": "规则在事故任务上的违规下降难以迁移到低相似度留出任务，且任务可解性混杂、评判可靠性未经验证",
+   "future": "仅单一厂商进入主比较，未分离任务相似度与难度，H1与两项注册轨迹测量均未确立",
+   "problem": "事后制定的过程规则若只在事故任务上检验，可能高估其效果，且缺少合规性与评判模型可靠性的评估",
+   "results": "OpenAI智能体事故任务违规由6/6降至0/6（两对），留出任务仍6/6；预设主假设H1未成立；人类审计kappa=1.0；89条Claude合规运行中出现6处评判不一致",
+   "solution": "4条规则各配1个事故任务与2个写规则前密封的留出事件任务共12个任务；两次预注册研究在新机器重跑，主比较仅纳入筛选后的OpenAI智能体，并审计评判与内核轨迹",
+   "tags": {
+    "application": "编码智能体规则合规评估",
+    "architecture": "Coding agent + rule judge",
+    "innovation": "提出合规、迁移、评判可靠性三层评估框架，用密封留出事件任务检验规则真实效果",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "评估AI编码智能体的过程规则：合规性、迁移性与评判可靠性的三层框架"
+  },
+  "saved": "2026-12-20"
  },
  "2612.27996@p1": {
   "data": {
