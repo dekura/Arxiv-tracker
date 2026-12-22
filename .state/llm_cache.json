@@ -57,389 +57,6 @@
   },
   "saved": "2026-10-24"
  },
- "2610.28787@p1": {
-  "data": {
-   "challenge": "结果指标无法区分固定规则、匹配降价与真正可执行惩罚，训练也难覆盖罕见价格战",
-   "future": "",
-   "problem": "LLM定价智能体的合谋评估只看结果，未检验卡特尔成员背叛是否会被惩罚",
-   "results": "RL智能体只学会训练对手奖励且常试的行为；匹配型智能体才能薄执行合谋，Q-learner仅在定价中执行；结果指标无法区分",
-   "solution": "在市场反事实副本中强制成员背叛，审计RL智能体的惩罚、威慑与匹配行为，并对比Q-learner与提示LLM",
-   "tags": {
-    "application": "定价与交易合谋",
-    "architecture": "Multi-agent LLM market simulation",
-    "innovation": "反事实强制背叛审计，区分合谋结果与可执行惩罚机制",
-    "training": [
-     "RL"
-    ]
-   },
-   "title_zh": "谁在执行卡特尔？强化学习在市场教会LLM智能体什么"
-  },
-  "saved": "2026-10-23"
- },
- "2610.28834@p1": {
-  "data": {
-   "challenge": "缺少在固定失败状态与修订协议下分离各资源边际贡献的手段，智能体偏好的资源与实际有效资源错位",
-   "future": "",
-   "problem": "推理时扩展常被当作 token 预算问题，但失败的代码智能体实际需要计算、信息或反馈等性质不同的资源",
-   "results": "任务相关规格说明稳定提升修复；公共测试反馈增益小、检索代码几乎无益；四个前沿模型中三个在 95-100% 情形选反馈，收益反而低于均匀随机选资源",
-   "solution": "BRA 固定失败状态与修订协议，做受控析因实验，在 MBPP+/HumanEval+ 函数级 194 例与 SWE-bench Verified 仓库级 126 例失败上测量各资源及交互的贡献",
-   "tags": {
-    "application": "代码智能体失败修复",
-    "architecture": "Coding agent resource attribution frame…",
-    "innovation": "用 Banzhaf 因子设计量化计算、信息、反馈三类资源的边际贡献及其交互",
-    "training": [
-     "评测基准"
-    ]
-   },
-   "title_zh": "卡住的智能体下一个 token 该花在哪？推理时资源的因果归因"
-  },
-  "saved": "2026-10-23"
- },
- "2610.28907@p1": {
-  "data": {
-   "challenge": "参考实现训练需数天至数月，无法扩展到数十万学习主体，宏观经济学界难以采纳",
-   "future": "",
-   "problem": "MARL 宏观经济模型训练时间过长，难以支撑大规模异质性主体的仿真与校准",
-   "results": "训练速度提升 75–724 倍，可扩展至 20 万个独立学习家庭；原需一个多月的异质资本回报校准实验两小时完成",
-   "solution": "以 JAX 实现可编译、向量化的 MARL-BC 仿真器，在已知 DSGE 极限下校验正确性，并用简单成本规律刻画规模扩展",
-   "tags": {
-    "application": "宏观经济仿真建模",
-    "architecture": "JAX-accelerated MARL simulator",
-    "innovation": "用 JAX 重写 MARL-BC 仿真器，向量化训练并支持 20 万异质家庭并行学习",
-    "training": [
-     "RL"
-    ]
-   },
-   "title_zh": "JaxMARL-BC：数秒内完成宏观经济建模的多智能体强化学习"
-  },
-  "saved": "2026-10-23"
- },
- "2610.28934@p1": {
-  "data": {
-   "challenge": "哪些修改会引发后悔难以预测，任务完成能力强并不等于会主动备份",
-   "future": "",
-   "problem": "编码智能体难以预判哪些动作会改动日后需要的状态，缺乏修改前的备份意识",
-   "results": "六个前沿模型在 RegretBench 上平均完成 86.1% 任务但仅 15.2% 提前备份；BackUpper 恢复相似度 92.2%，每题 $0.014、token 少 7x",
-   "solution": "harness 插件 BackUpper 检查每个工具调用并在修改前保存受影响状态：常见操作用规则策略，复杂情况交给轻量子代理，规则表可随之扩充；支持按用户偏好收窄备份范围",
-   "tags": {
-    "application": "编码智能体状态保护",
-    "architecture": "LLM agent + backup harness",
-    "innovation": "拦截每次工具调用，用规则策略加轻量子代理在修改前自动保存受影响状态",
-    "training": [
-     "免训练",
-     "评测基准"
-    ]
-   },
-   "title_zh": "在后悔之前备份：衡量编码智能体的备份意识并自动化备份"
-  },
-  "saved": "2026-10-23"
- },
- "2610.28998@p1": {
-  "data": {
-   "challenge": "Qwen3.8-Flash-Next 的显存开销和专用算子使通用 RL 基础设施无法在单台 8xB200 上做 BF16 全模型长上下文训练",
-   "future": "",
-   "problem": "长程 agentic RL 需要高效 rollout 生成与长序列训练，但现有开源实现难以满足该模型的显存与算子需求",
-   "results": "非 padding 训练吞吐由 32K 配置的约 395 提升至 131K 配置的 4,438 tokens/s/GPU，matmul 吞吐由约 20 升至 213 TFLOPs/GPU；8 层模型累计消融量化各优化贡献",
-   "solution": "基于 prime-rl 并用 vLLM 生成 SWE rollout；冻结前两层、n-gram 表、稀疏注意力 indexer 与 MTP head；优化 host offload、梯度累积和 MoE、稀疏注意力、门控残差流 kernel",
-   "tags": {
-    "application": "软件工程 Agent 长程 RL 训练",
-    "architecture": "LLM + vLLM rollout harness",
-    "innovation": "针对 Qwen3.8-Flash-Next 定制 host offload、梯度累积及 MoE/稀疏注意力 kernel",
-    "training": [
-     "RL"
-    ]
-   },
-   "title_zh": "FlashNext-RL：面向 Qwen3.8-Flash-Next 长程 Agentic RL 的系统优化研究"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29014@p1": {
-  "data": {
-   "challenge": "XR 运行时依赖连续用户运动、空间输入与环境感知，静态代码测试难以覆盖",
-   "future": "",
-   "problem": "编程智能体能否完成交互式 XR 应用的端到端开发，缺少可复现的评测基准",
-   "results": "测试套件与 124 个应用的人工盲评一致率达 96.5%；10 个模型中最强配置总体 Pass@1 仅 50.9%",
-   "solution": "汇集 24 项功能实现、21 项缺陷修复、67 项应用生成任务，用脚本化与自适应交互结合程序化与视觉断言验证功能与运行时行为",
-   "tags": {
-    "application": "交互式 XR 应用开发",
-    "architecture": "Code agent + XR test harness",
-    "innovation": "构建 112 个专家任务，用脚本化与自适应交互及视觉断言做端到端评测",
-    "training": [
-     "免训练",
-     "评测基准"
-    ]
-   },
-   "title_zh": "GenXR-Bench：面向交互式 XR 开发的编程智能体基准测试"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29052@p1": {
-  "data": {
-   "challenge": "前沿 LLM 评审每次约 $1000，存储标签与双评审共识仅 26.9% 一致；生成后解析文本慢、贵且难私有化",
-   "future": "单种子小评测分辨力有限；后续语料重训使 2B 难题准确率变动 11.7 点，需更大评测",
-   "problem": "如何用一次前向传播完成类型化决策，替代昂贵的前沿 LLM 评审与文本生成解析，并验证无参数读出是否具竞争力",
-   "results": "JevBench 111 难题：35B 79.3% 对商业 73.0%（p=0.12），校正后胜五个开放系统；2B 胜四个 kev；内部评审约前沿 1% 成本",
-   "solution": "自托管冻结主干加 rank-16 LoRA 与指针头，一次前向回答三个类型化问题；Part II 对 1B/2B/35B 用约 25K 决策训练 LoRA，读取冻结输出层概率",
-   "tags": {
-    "application": "代理编码会话筛选",
-    "architecture": "LoRA LLM + pointer head",
-    "innovation": "单次前向读取 logits 或指针头，直接输出各选项概率，免除文本生成与解析",
-    "training": [
-     "SFT"
-    ]
-   },
-   "title_zh": "我们自己的 Jev：一次前向传播中的类型化决策，从内部评审器到开放 LoRA 模型"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29121@p1": {
-  "data": {
-   "challenge": "候选编辑尚未评测，无法直接判断质量；全量搜索成本高，需在有限预算下选择",
-   "future": "",
-   "problem": "自改写代码智能体需在编辑运行前选择扩展哪个候选，并在预算内返回一个智能体",
-   "results": "GPT-4o在留出HumanEval+达87.0%，父代率消融84.2%；Claude Sonnet 4.5为86.6%，根脚手架81.2%",
-   "solution": "用96个编辑标注拟合父代steering解率与8维diff的线性评分并冻结；Thompson采样按已评测节点steering计数选父代扩展，返回steering解数最大的最早节点",
-   "tags": {
-    "application": "代码智能体自我改进",
-    "architecture": "Coding agent + linear scorer",
-    "innovation": "在评估前用父代解率与diff坐标的线性读数给候选编辑打分",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "预算约束下的递归自我改进：在运行前给代码编辑打分"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29143@p1": {
-  "data": {
-   "challenge": "现有评测只看 PR 结果不看验证过程；纯语言模型判定易反映 PR 呈现方式而非背后的验证工作",
-   "future": "此类过程度量需含机械化判定成分与经验证的人工参照，方能支持验证实践比较",
-   "problem": "PR 评审需要能对应改动的验证证据，但编码 Agent 基准与 PR 结果研究并不直接评估这种对应关系",
-   "results": "在 741 个仓库 1454 对匹配 PR 上，Agent PR 四组「仅构建」率均更低（混合效应 OR 0.52–0.86）；但校准未达标，与裁定标签一致率 4%–60%，评分者间 kappa=0.154",
-   "solution": "四组构建-验证对中三组由确定性仓库信号约束 LLM 判定，Module Design-Unit Test 由 diff 与仓库树规则判定，并用 25 个双人标注 PR 参照集校准",
-   "tags": {
-    "application": "Pull Request 验证证据度量",
-    "architecture": "LLM judge + deterministic rules",
-    "innovation": "按 V 模型定义四组构建-验证对，用仓库信号约束 LLM 判定、规则判定模块-单元测试对",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "VeeReview：从V模型视角度量 Agent 撰写 Pull Request 中的构建-验证对"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29303@p1": {
-  "data": {
-   "challenge": "现有 AlphaEvolve 类方法只做低层程序变异，无 idea 级抽象，探索易停滞且样本效率低",
-   "future": "",
-   "problem": "进化编码智能体对程序的变异停留在表层启发式，缺乏持久控制单元，经验难以复用",
-   "results": "在 11 个开放式数学任务上最终性能与样本效率显著提升，最高 5.0x；迁移到 4 个 LLM 和 MLS-Bench 6 个 ML 任务",
-   "solution": "ExpEvolve 从程序中发现可解释评分差异的高层 idea 因子，给出样本效率理论条件，并用因子指导经验利用与平台期探索",
-   "tags": {
-    "application": "开放式数学发现",
-    "architecture": "LLM evolutionary coding agent",
-    "innovation": "从程序中提取解释评分差异的高层 idea 因子，并注入进化控制",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "ExpEvolve：面向开放式发现的经验结构化与复用"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29332@p1": {
-  "data": {
-   "challenge": "单看崩溃代码无法区分真实执行推理与启发式的可疑代码匹配，误报被掩盖",
-   "future": "",
-   "problem": "编码智能体能否真正推理系统级代码库的执行行为，而非仅凭可疑代码猜测崩溃",
-   "results": "四个智能体偏向预测不崩溃，最佳者仍漏报超四分之一真实崩溃；定位到决定崩溃的代码也常误判其效果，崩溃点越远越差；仅在崩溃树上测试会掩盖误报",
-   "solution": "构建 SysRB：934 对仅差一个 commit 的 Linux 与 OSS-Fuzz 源码树，同一输入仅一棵树崩溃，比较智能体在两棵树上的崩溃预测率",
-   "tags": {
-    "application": "内核崩溃推理评测",
-    "architecture": "LLM coding agent",
-    "innovation": "配对仅差一个 commit 的源码树，使同一输入只在一棵树上崩溃，检验因果推理",
-    "training": [
-     "评测基准",
-     "免训练"
-    ]
-   },
-   "title_zh": "编码智能体是否理解系统为何崩溃——以及为何不崩溃？"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29426@p1": {
-  "data": {
-   "challenge": "每个 rollout 需独立数据库容器，空间效率极低；朴素复用数据库又不追踪多轮状态演化，导致轨迹污染与交叉干扰，策略更新不稳定",
-   "future": "训练统一 SLM 兼顾 SQL 调试与生成，拓展到异构真实数据中心任务的多目标优化",
-   "problem": "工具中心型 agentic RL 框架难以适配有状态的数据中心任务，如 SQL 调试",
-   "results": "BIRD-CRITIC-SQLite 上 7B/14B 成功率 44.40%/48.00%，接近 Claude-Opus-4.6 Agent 的 48.20%；空间 RL 效率提升 12.8x",
-   "solution": "四阶段课程交替训练基础 agent 推理与轨迹自适应 on-policy 探索；配套轨迹作用域持久执行基础设施，在保留轨迹隔离下安全复用数据库副本，无需 K8s",
-   "tags": {
-    "application": "SQL 调试与生成",
-    "architecture": "Agentic RL + stateful DB infra",
-    "innovation": "轨迹作用域持久化执行基础设施，安全复用数据库副本且保持轨迹隔离",
-    "training": [
-     "RL"
-    ]
-   },
-   "title_zh": "BIRD-RL：在有状态的数据中心环境中扩展智能体强化学习"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29458@p1": {
-  "data": {
-   "challenge": "现有 agentic RL 只在单一 harness 上训练，跨 harness 配置泛化能力差",
-   "future": "",
-   "problem": "单一固定 harness 训练使模型对该配置过拟合，难以迁移到其他 harness 配置",
-   "results": "多基准、多模型规模、多 RL 算法下稳定提升对未见白盒配置的泛化，并优于单一复杂黑盒 harness 训练",
-   "solution": "构建因子化 harness 空间，选取因子覆盖均衡的紧凑训练子集，组织跨 harness 训练，兼顾全局覆盖与同任务受控变化",
-   "tags": {
-    "application": "智能体工具调用",
-    "architecture": "LLM + agent harness",
-    "innovation": "把 harness 配置作为新缩放维度，因子化采样并跨配置做 RL 训练",
-    "training": [
-     "RL"
-    ]
-   },
-   "title_zh": "Harness Scaling：面向可泛化智能体强化学习的 Harness 缩放"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29695@p1": {
-  "data": {
-   "challenge": "可复现的系统级性能修复样本稀疏且难以归因，难以构建可靠基准",
-   "future": "",
-   "problem": "现有编码智能体基准多限于函数或仓库级，缺乏对分布式微服务系统级端到端性能优化的评测",
-   "results": "最佳配置仅恢复42.0%注入的性能退化；主要失败是功能正确且合规的改动未提升端到端性能",
-   "solution": "向真实开源系统注入有实证依据的性能反模式，保持功能并造成可测性能退化；含65个实例、7个系统、9类反模式，配可执行环境、功能测试与混合负载评估",
-   "tags": {
-    "application": "微服务系统性能优化",
-    "architecture": "LLM coding agent",
-    "innovation": "向真实开源微服务注入性能反模式，构建可复现端到端优化基准",
-    "training": [
-     "评测基准"
-    ]
-   },
-   "title_zh": "面向系统级性能优化的编码智能体基准测试"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29758@p1": {
-  "data": {
-   "challenge": "自然语言提示与形式规格、意图假设、分析证据彼此割裂，难以形成可验证的代码正确性依据",
-   "future": "",
-   "problem": "AI 生成代码需与开发者意图对齐并获得适当验证，但缺少可检查的正确性论证",
-   "results": "实证分析显示可支持 AI 生成代码正确性的可论证保障；摘要未给出基准或数字",
-   "solution": "定义 justification rationales 语言，将非正式提示、形式规格、开发者意图假设和程序分析证据结构化关联，并以工具支持在 agentic 代码生成中创建与检查这些论证",
-   "tags": {
-    "application": "可信 AI 代码生成",
-    "architecture": "LLM agent + argumentation",
-    "innovation": "用结构化论证语言关联提示、形式规格、意图假设与程序分析证据",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "AssureCode：面向可信智能体编程的结构化论证"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29822@p1": {
-  "data": {
-   "challenge": "单轮评测既可能接受错误补丁，也可能拒绝正确补丁，产生假正例与假负例",
-   "future": "结果表明单轮表现不足以刻画交互式编码能力",
-   "problem": "现有编码代理基准多为单轮完整报错、无交互，无法评测多轮修复能力",
-   "results": "在 42 个仓库的 72 个任务上评测 11 个代理，排名随交互预算变化：Claude Fable 5.1 单轮最优，GPT-6-Astra 第八轮最优，Claude Opus 5 在多数中间预算领先",
-   "solution": "将仓库历史与单轮基准转为多轮任务；每轮跑测试，以测试结果为主要证据，由不同模型族的两个代理分别撰写与把关裁决",
-   "tags": {
-    "application": "多轮仓库级 Bug 修复",
-    "architecture": "LLM + simulated user harness",
-    "innovation": "每轮用信息池约束用户可见信息，以校准的 persona 链控制发言，测试后双模型族代理裁决",
-    "training": [
-     "评测基准"
-    ]
-   },
-   "title_zh": "UserSWE：在动态用户多轮对话中评测编码代理"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29823@p1": {
-  "data": {
-   "challenge": "记忆构建本身成本高昂，且记忆质量受写入模型能力上限约束，强读取模型无法补回弱写入模型漏掉的信息",
-   "future": "仅一个对话、每格一次运行，结论需更多对话与重复实验验证",
-   "problem": "当模型自身足够强、能用工具检索原始历史时，预先设计的记忆系统是否还值得其开销",
-   "results": "Pi+Claude Opus 5.5达99%准确率且成本不足full context一半；Mem0仅在GPT-4o-mini上胜过全上下文；在88个无照片证据问题上Pi与全上下文仅差1答",
-   "solution": "在LoCoMo单个419轮、152问的对话上，对比full context、BM25、Mem0、Zep四种记忆方法与Pi、Codex、Claude Code三种coding agent，各配三个模型，记录每次rollout成本",
-   "tags": {
-    "application": "长对话记忆问答",
-    "architecture": "Coding agent + memory baselines",
-    "innovation": "用统一计费的成本-准确率前沿，对预置记忆与agent自检索逐rollout对比",
-    "training": [
-     "评测基准"
-    ]
-   },
-   "title_zh": "MemoryTax：Agent 记忆的苦涩教训"
-  },
-  "saved": "2026-10-23"
- },
- "2610.29870@p1": {
-  "data": {
-   "challenge": "周期性审查成本高，且未检测到异常行为并不代表 Agent 方向正确",
-   "future": "",
-   "problem": "编码 Agent 大量探索测试后仍产出失败补丁，缺少低成本且可靠的在线纠偏时机",
-   "results": "SWE-bench Verified 用 OpenHands 提升 16.8%，Multilingual 用 SWE-agent 提升 14.7%；优于 LivePlan 3.2%/3.7%，与 SICA 相当但 Planner 成本约 11-15%；离线挽回 35.4% 失败…",
-   "solution": "以首次源码编辑为固定干预点，无需学习型监控器、检查点搜索或额外模型调用；Planner 输出单份修复计划，Executor 保留上下文与工作区继续执行，支持在线与离线轨迹前缀",
-   "tags": {
-    "application": "仓库级 Bug 修复",
-    "architecture": "Planner + Executor coding harness",
-    "innovation": "在首次源码编辑请求执行前拦截，由独立 Planner 读编辑前轨迹写一份修复计划",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "PAUSE：在编码 Agent 首次修改源码前的无搜索引导"
-  },
-  "saved": "2026-10-23"
- },
- "2610.30047@p1": {
-  "data": {
-   "challenge": "真实用户提示表述不清且会话中不断追加新需求，静态单轮基准无法衡量智能体在多轮澄清与增量任务下的表现",
-   "future": "",
-   "problem": "现有编码智能体评测使用一次性、表述良好的 GitHub issue 提示，无法覆盖真实多轮追加需求的交互",
-   "results": "构建了多轮交互编码智能体评测框架，代码与结果已在 GitHub 开源；摘要未给出具体基准数字",
-   "solution": "用户模拟器模拟多种行为模式与智能体多轮对话，对话验证器检查模拟器输出是否满足初始需求并引导任务完成，Harbor 环境编排三者并执行测试判定是否解决",
-   "tags": {
-    "application": "多轮编码智能体评测",
-    "architecture": "Multi-agent system",
-    "innovation": "用可变行为模式的用户模拟器与对话验证器构造多轮交互评测",
-    "training": [
-     "评测基准"
-    ]
-   },
-   "title_zh": "SWE-DIVE：带动态用户模拟的多轮编码智能体评测"
-  },
-  "saved": "2026-10-23"
- },
- "2610.30114@p1": {
-  "data": {
-   "challenge": "共识协议设计依赖专家经验，需同时兼顾正确性证明、实现与性能评测，自动化搜索难以保证安全",
-   "future": "人类共识专家在搜索前后仍不可或缺；需探索领域专用 harness 的通用化",
-   "problem": "地理复制状态机共识协议的低延迟实用设计仍需人工结合协议知识、正确性推理、实现与实验",
-   "results": "六种部署上写密集/读密集平均延迟较最快基线降12.2%/33.3%，只读持平；Lean形式化发现已有协议未报告漏洞",
-   "solution": "AI-greement 将概念化协议知识库、模块化实现骨架和含可复用安全定义与证明的 Lean 验证框架整合，让编码 agent 自主提出、实现、实验并验证候选协议",
-   "tags": {
-    "application": "共识协议自动发现",
-    "architecture": "LLM agent harness",
-    "innovation": "概念知识库+模块化骨架+Lean验证的协议发现agent harness",
-    "training": [
-     "免训练"
-    ]
-   },
-   "title_zh": "共识研究的终结？"
-  },
-  "saved": "2026-10-23"
- },
  "2610.30188@p1": {
   "data": {
    "challenge": "测试无法保证语义等价；形式化验证需要人工写规格，成本高；真实程序极少用 Lean 编写",
@@ -12085,5 +11702,485 @@
    "title_zh": "去中心化 Agent Swarms：Agent 如何通信与协调？"
   },
   "saved": "2026-12-22"
+ },
+ "2612.31645@p1": {
+  "data": {
+   "challenge": "现有执行环境在长时间 I/O 等待中难以保持状态与隔离，且 agent 与训练框架紧耦合，prompt、工具和控制流无法复用",
+   "future": "",
+   "problem": "长时程 LLM 智能体需要强隔离、在 I/O 等待时保持状态且可扩展的执行环境，同时缺少可移植的智能体 RL 训练工具",
+   "results": "在代码迁移、汽车助手、生物医学证据检索等六个行业与研究应用中，RL 训练带来 11.6%–78.8% 的相对性能提升",
+   "solution": "基于隔离的无服务器 microVM 会话，I/O 等待时 CPU 缩放到零、回收空闲内存；ART 服务端与 rollout SDK 协调长时程执行，共享 rollout 网关采集 token 级轨迹并连接不同训练框架",
+   "tags": {
+    "application": "长时程智能体 RL 训练",
+    "architecture": "MicroVM agent runtime + RL gateway",
+    "innovation": "共享 rollout 网关捕获 token 级训练轨迹，同一 agent 可对接不同训练框架与 API",
+    "training": [
+     "RL"
+    ]
+   },
+   "title_zh": "AgentCore RL Toolkit：面向长时程 LLM 智能体的可扩展可移植强化学习"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.31847@p1": {
+  "data": {
+   "challenge": "现有MARL方法难以在大规模环境中协调，且局部观测下无法获知全局需求与决策信号",
+   "future": "",
+   "problem": "大规模多智能体动态资源分配中的可扩展性与部分可观测性",
+   "results": "在合成与真实交通、人群流数据集上优于强基线，提升需求覆盖率与运输效率，随智能体数量与环境规模扩大保持稳定",
+   "solution": "将DRAP分解为多尺度子问题实现分层协调，GDI-Net从局部观测推断全局需求模式与梯度引导决策信号，可搭配不同MARL骨干",
+   "tags": {
+    "application": "交通与能源资源调度",
+    "architecture": "Hierarchical MARL + GDI-Net",
+    "innovation": "分层分解DRAP并用GDI-Net从局部观测推断全局需求模式与梯度引导决策信号",
+    "training": [
+     "RL"
+    ]
+   },
+   "title_zh": "分层梯度引导强化学习用于可扩展且部分可观测的动态资源分配"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.31885@p1": {
+  "data": {
+   "challenge": "仅以最终答案奖励进行冷启动强化学习，易产生无效工具调用与低效探索",
+   "future": "",
+   "problem": "视觉丰富长文档问答需组合页面检索、区域裁剪、OCR 等多步动作且有前置依赖，专家工具轨迹昂贵且不唯一",
+   "results": "ViDoSeek、SlideVQA、MMLongBench 三基准均最优，较 Qwen3-VL-8B 平均提升 16.72%，超最强基线 2.17%",
+   "solution": "把任务形式化为证据约束多步决策过程，局部感知动作只能作用于先前交互暴露的页面，以保证可执行性与证据来源一致；课程奖励从动作可执行性逐步推进到证据相关性与答案正确性",
+   "tags": {
+    "application": "长文档视觉问答",
+    "architecture": "Agentic VLM + RL",
+    "innovation": "证据约束决策空间使局部感知仅能作用于已暴露页面，并配可执行性到答案正确性的课程奖励",
+    "training": [
+     "RL"
+    ]
+   },
+   "title_zh": "DFAR：面向视觉丰富文档问答的无示范智能体强化学习与课程奖励"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.32670@p1": {
+  "data": {
+   "challenge": "MLIR 降低流水线涉及多类操作与顺序优化层级，独立或单空间策略无法联合探索跨层配置空间",
+   "future": "",
+   "problem": "现有 RL 编译器优化将决策独立处理或局限于单一优化空间，难以覆盖 MLIR 多层级、硬件相关的优化配置",
+   "results": "在 IREE 的 contraction 和卷积 tile 配置预测上，AlexNet、VGG16、ResNet18 端到端运行时间在 CPU 上最高提升 2.05x，在 GPU 上最高提升 1.82x",
+   "solution": "将 MLIR 表示为控制流与数据流图，用 GNN 提取特征；不同操作类由独立策略预测优化配置，共享 critic 汇总全程序信息训练，经编译器变换后执行并以实测运行时间作奖励",
+   "tags": {
+    "application": "编译器自动调优",
+    "architecture": "GNN-based cooperative MARL",
+    "innovation": "GNN 编码 MLIR 控制流与数据流图，按操作类分设策略并用共享 critic 预测 tile 配置",
+    "training": [
+     "RL"
+    ]
+   },
+   "title_zh": "用于 MLIR 编译器优化的多智能体强化学习"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.32677@p1": {
+  "data": {
+   "challenge": "MARL 环境很少同时系统刻画系统级交互、大规模决策域与全局预算约束，而且计算开销大，难以规模化评测",
+   "future": "大规模下 MARL 策略波动且次优，需在全局约束与网络级相互依赖下推进方法研究",
+   "problem": "现有 MARL 环境难以在真实规模上同时刻画组件级交互、大规模决策域，以及带有全局预算约束的全局信号",
+   "results": "在有限预算协调下，MARL 可超越专家启发式基线；当规模增至 178 个智能体时，性能波动加大、易陷次优；预算感知策略回报通常更高",
+   "solution": "构建基于 JAX 的多组件交通网络环境，使维护动作与交通流耦合，并施加全局预算约束；引入预算感知动作选择策略：当联合动作超出预算时，优先执行本地维护动作",
+   "tags": {
+    "application": "基础设施维护规划",
+    "architecture": "JAX MARL environment suite",
+    "innovation": "用 JAX 实现维护动作与交通流耦合的多智能体环境，最多支持 178 个智能体，训练提速 90 倍",
+    "training": [
+     "评测基准",
+     "RL"
+    ]
+   },
+   "title_zh": "IMP-act：面向可扩展基础设施管理规划的 JAX 加速多智能体强化学习基准"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.32883@p1": {
+  "data": {
+   "challenge": "基于VLM的奖励昂贵、噪声大、难复现，难以支撑大规模在线优化；手工规则对视觉质量反馈有限",
+   "future": "",
+   "problem": "多模态网页生成需同时协调页面结构、视觉设计与多类媒体元素，而RL的效果取决于奖励信号质量",
+   "results": "MM-WebGen-Bench 六个评测维度均优于 Qwen3.5-9B 基座；WebGen-Bench 补充评测未见通用网页生成能力退化",
+   "solution": "奖励由浏览器渲染几何信息与截图级视觉结构共同计算，在固定页面与评分配置下具有确定性；再通过GRPO，以共享的最终页面奖励联合优化规划与HTML生成",
+   "tags": {
+    "application": "多模态网页生成",
+    "architecture": "Agentic LLM + browser verifier",
+    "innovation": "用浏览器渲染几何与截图级视觉结构构造确定性可验证奖励，去除VLM评判器",
+    "training": [
+     "RL",
+     "RLVR"
+    ]
+   },
+   "title_zh": "VeriWeb-RL：面向多模态网页生成、使用可验证奖励的智能体强化学习"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.33575@p1": {
+  "data": {
+   "challenge": "有限跳观测过程一般非马尔可夫；已有的有限时间分析依赖表格、聚合或谱critic，深度critic仅按全局输入分析。",
+   "future": "",
+   "problem": "去中心化多智能体强化学习的全局状态-动作空间随智能体数指数增长，局部动作价值仍依赖全局信息。",
+   "results": "在环形与无线随机接入网络上实验验证理论：critic输入维度与消息数仅随κ-hop邻域扩展，收敛行为符合所证界。",
+   "solution": "用折扣占用分布下条件Bellman算子的不动点逼近策略梯度所需价值；给出投影神经critic有限样本界，导出O(1/√T)速率与策略间隙界，输入与消息仅随κ-hop邻域增长",
+   "tags": {
+    "application": "去中心化多智能体控制",
+    "architecture": "Localized neural actor-critic",
+    "innovation": "各智能体训练私有的有限跳深度critic，在邻域交换标量价值，并用条件Bellman算子处理非马尔可夫观测",
+    "training": [
+     "RL"
+    ]
+   },
+   "title_zh": "面向去中心化多智能体强化学习的局部化深度神经 Actor-Critic：有限时间全局收敛保证"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34164@p1": {
+  "data": {
+   "challenge": "现有评测多测孤立机制，无法验证共享运行时状态与事件序列下的跨系统交互。",
+   "future": "",
+   "problem": "编码智能体实现游戏功能与修复缺陷时，需跨输入、物理、规则、生命周期与视觉反馈协同满足完整需求。",
+   "results": "12 个模型中最佳完成 42/60 任务（70.0%）；325 个通过门控与行为检查的提交中 103 个（31.7%）仍集成失败。",
+   "solution": "在现有 Godot 2D 项目中设 60 个扩展/修复任务，用 1,268 个可执行检查分门控、行为、集成三层评分并定位失败。",
+   "tags": {
+    "application": "游戏系统开发与修复",
+    "architecture": "Coding agent benchmark",
+    "innovation": "用门控、行为、集成三层可执行检查判定完整游戏需求并定位失败层",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "GRACE-Bench：编码智能体能否让游戏系统协同工作？"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34198@p1": {
+  "data": {
+   "challenge": "指南中上下文依赖的语义判断无法转为机器检查结构，强行规则化会损失可靠性",
+   "future": "",
+   "problem": "临床指南仅部分可形式化，需在不将语义判断强行规则化的前提下执行可执行部分",
+   "results": "八个冻结基准面板上，GEVHarness 优于匹配文本与模型引导结构化基线，并提升随证据变化的决策准确率。",
+   "solution": "GEVHarness 将指南分为可机检结构与模型介导的上下文判断：模型解释证据，运行时对显式状态作确定性决定、证据不足时暂缓承诺，并支持轨迹回放验证。",
+   "tags": {
+    "application": "临床推理",
+    "architecture": "LLM + guideline runtime harness",
+    "innovation": "将指南拆为可机检结构与语义判断，运行时对显式状态拥有确定性裁决权",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "当规范仅被部分形式化时：迈向可靠的临床推理"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34255@p1": {
+  "data": {
+   "challenge": "现有评测偏视觉理解，未覆盖视觉生产与像素级预测；生成模型误差难定位到具体操作",
+   "future": "精度与真实感仍有差距，需弥合。",
+   "problem": "扩散等视觉生成模型潜空间不透明，生成失败难溯源修正；缺少对编码智能体视觉产出能力的评测",
+   "results": "编码智能体擅长结构化任务与风格迁移；GPT-6.3 Astra+Codex在7项像素任务中5项胜专家，生成器在外观/运动指标仍领先",
+   "solution": "构建VS-Code Bench含523图像、500视频生成编辑与350像素任务，用源生标准比较编码智能体、开源生成模型和专用视觉模型",
+   "tags": {
+    "application": "视觉生成与像素预测",
+    "architecture": "Multimodal LLM coding agent",
+    "innovation": "以可执行代码为统一接口，构建1,373实例视觉生成/编辑/预测基准",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "VS-Code Bench：评估编码智能体作为通用视觉问题求解器"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34289@p1": {
+  "data": {
+   "challenge": "专家评审依赖个人判断、难以复现，也不测制品对独立使用者构建合规系统的实际支撑",
+   "future": "仅以单一 MLOps 蓝图演示，需在其他架构与 Agent 上验证普适性",
+   "problem": "现有参考架构评估依赖专家判断与清单，不可复现，且无法衡量据此构建合规系统的难易",
+   "results": "注册表训练任务各配置需求得分 +0.14~+0.36，安慰剂无效；强模型可独立完成时蓝图使 token 用量增至 3.4 倍而得分不升",
+   "solution": "同一 Agent 在三条件（无材料/制品/等长通用文档安慰剂）下解同一任务，由制品需求导出隐藏检查并聚合需求得分；B-A 分离制品贡献与模型知识，B-C 排除上下文量效应",
+   "tags": {
+    "application": "参考架构与蓝图评估",
+    "architecture": "Coding agent evaluation harness",
+    "innovation": "同一 Agent 在三条件下解同一任务，用制品需求导出的隐藏检查量化其贡献",
+    "training": [
+     "评测基准",
+     "免训练"
+    ]
+   },
+   "title_zh": "AERA：基于 Agent 的参考架构与蓝图评估"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34404@p1": {
+  "data": {
+   "challenge": "默认 write-through 让主机层包含 GPU 层，更早进入重算区，同 SLO 需最多 2 倍主机内存",
+   "future": "",
+   "problem": "Agentic 任务反复重发增长历史，主机 KV 内存稀缺昂贵，需在满足 SLO 下降低占用",
+   "results": "满足 SLO 所需主机内存比 write-through 少 2–2.9x；复用区吞吐匹配或超过 write-back；主机可存 1.4x token。",
+   "solution": "ZipBack 将无损压缩集成进写回式主机 KV 层：GPU 上用定长码在驱逐空闲时压缩，解压限定 GPU 资源，定长槽位使主机存 1.4x token",
+   "tags": {
+    "application": "智能体 LLM 服务",
+    "architecture": "LLM serving KV tier",
+    "innovation": "把 GPU 无损定长压缩融入主机 KV 写回，利用驱逐空闲时间压缩",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "ZipBack：带无损 KV 压缩与写回的 Agentic LLM 服务"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34431@p1": {
+  "data": {
+   "challenge": "仿真、渲染、学习与部署彼此割裂；可视化与物理观测混淆；动作裁剪前后的记录不一致。",
+   "future": "",
+   "problem": "机器人流水线可能在环境未接收动作，或在修复时冻结可移动物体的情况下仍跑完，错误不可观测。",
+   "results": "Franka 末端 0.17mm；Newton RMSE -24.4%；LIBERO 全匹配；π0.5 9/9与8/9。",
+   "solution": "用共享 Python API、JSON 命令行与五项领域技能统一流程；按物理约束校验场景修复，分离可视化与物理观测，并在隔离策略工作流中记录裁剪后的动作。",
+   "tags": {
+    "application": "机器人仿真与部署",
+    "architecture": "Agent + robotics skill platform",
+    "innovation": "共享 API/CLI 与五项领域技能，显式检测仿真、物理与动作间的不一致",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "Unisis：支持仿真、渲染、合成、学习、验证与部署的具身智能 AI Agent"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34458@p1": {
+  "data": {
+   "challenge": "分布式控制器间通信开销与控制信道泛洪大，局部优化易产生路由环路和策略分歧",
+   "future": "",
+   "problem": "集中式 WAN-SDN 存在可扩展性差、控制面传播时延高和单点故障，静态或启发式方案难适应动态不对称流量",
+   "results": "Mininet 与 Internet2 拓扑仿真中，平均流建立时延降低最多 28%，吞吐量提升 19%，故障恢复时间加快 41%",
+   "solution": "每个分布式控制器运行独立 Double Deep Q-Network，监测本地拓扑并动态优化流规则分配，以空间折扣全局奖励协调邻域决策",
+   "tags": {
+    "application": "SDN 控制面流量调度",
+    "architecture": "Multi-agent RL SDN control plane",
+    "innovation": "各控制器作为独立 Double DQN 智能体，用空间折扣全局奖励抑制路由环路与策略分歧",
+    "training": [
+     "RL"
+    ]
+   },
+   "title_zh": "基于多智能体强化学习的 SDN 控制面扩展"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34470@p1": {
+  "data": {
+   "challenge": "现有静态分析要求代码能编译，但智能体草稿常不可编译；同时，对每个候选都进行基准评测代价过高。",
+   "future": "",
+   "problem": "编码智能体生成的代码常无法编译，逐候选跑基准测试过慢，而 llvm-mca 等静态分析依赖可编译的汇编。",
+   "results": "在 AnghaBench 344,364 个 C 函数上，log-IPC 的 R² 从 0.593 升至 0.759；缺少声明且仅 2.8% 可编译的函数达 0.660；速度约 5 倍、内存 1/10。",
+   "solution": "训练时用对比损失对齐函数源码与自身编译汇编的表示，用回归损失预测 IPC；指令感知分词器让每个 opcode 保持为单个 token，并训练移除声明的函数副本，以应对不可编译代码。",
+   "tags": {
+    "application": "编码智能体性能筛选",
+    "architecture": "Compact encoder + assembly supervision",
+    "innovation": "仅在训练阶段引入汇编，用对比损失对齐源码与自身汇编表示，并用回归损失预测 IPC。",
+    "training": [
+     "其他"
+    ]
+   },
+   "title_zh": "通过汇编监督学习进行源码级静态性能估计"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34508@p1": {
+  "data": {
+   "challenge": "监督工作可能潜伏难观测，且 CodAGE 存在时间相关缺失字段，会偏倚纵向分析。",
+   "future": "仅报告关联而非因果；需处理时间依赖缺失字段。",
+   "problem": "AI 编码代理大规模提交 PR，但人类拥有合并权；尚不清楚这种正式权力是否伴随可观测的人类实际参与。",
+   "results": "从 CodAGE 筛出 369 个候选仓库；分层样本中代理识别规则精度 88–100%；发现时间依赖缺失字段会偏倚纵向分析。",
+   "solution": "提出纵向挖掘研究，围绕四个 RQ 分析监督分工、原核心守门人留存、AI PR 合并冲突的解决、委托、放弃及下游结果；以冲突为强制事件暴露监督。",
+   "tags": {
+    "application": "开源项目PR审查",
+    "architecture": "",
+    "innovation": "把合并冲突当作强制事件，使潜在的人类监督行为变得可观测",
+    "training": [
+     "其他"
+    ]
+   },
+   "title_zh": "谁来看守守门人？开源开发中 AI Coding Agents 的人类监督"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34530@p1": {
+  "data": {
+   "challenge": "EPANET 领域训练语料稀缺，通用模型与代码模型缺乏领域建模知识，自建微调的计算与维护成本高",
+   "future": "",
+   "problem": "依赖专有 LLM 带来持续成本、厂商锁定和数据保密风险；自建微调又受训练数据稀缺与算力维护成本制约",
+   "results": "EPANET-Coder-32B 超过所有评测前沿模型，较最优的 GPT-6 Astra 高 3.1 个百分点且推理成本更低；相对各基座模型提升最高 73.96 个百分点",
+   "solution": "两阶段框架：先构建生成自然语言问题描述与对应代码解、并迭代校验质量的合成数据流水线，再在其语料上微调六个开源 Qwen2.5-Coder 模型",
+   "tags": {
+    "application": "供水管网 EPANET 建模",
+    "architecture": "Code LLM + synthetic data pipeline",
+    "innovation": "迭代校验的合成数据生成流水线 + 对 Qwen2.5-Coder 定向微调，构建 EPANET-Coder 系列",
+    "training": [
+     "SFT"
+    ]
+   },
+   "title_zh": "通过合成数据生成与微调为 EPANET 编码专门化语言模型"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34655@p1": {
+  "data": {
+   "challenge": "规则只在长执行历史中交互，无目标执行难以到达深层规则特定状态，无法细粒度验证",
+   "future": "",
+   "problem": "现有编码基准只测短程序合成或仓库修复，难以评估智能体依据密集书面规格构建完整有状态系统的能力",
+   "results": "BG-DIVER 规则要求覆盖率为 88.2%，无目标探索为 49.6%；在 9,624 个隐藏测试上，GPT-6.1 Sol 的 Rule Fidelity 最高，为 31.45/100，全套通过率为 16.0%",
+   "solution": "BG-100 要求将 100 款桌游规则实现为非视觉 Python 引擎；BG-DIVER 用 LLM 引导对局触达规则前置条件，生成可回放测试向量，与参考引擎差分回放，按 Rule Fidelity 量化",
+   "tags": {
+    "application": "桌游规则引擎实现",
+    "architecture": "LLM coding agent + verifier",
+    "innovation": "以非视觉界面隔离可执行规则逻辑，并用规则导向的差分回放量化多轮规则交互保真度",
+    "training": [
+     "评测基准",
+     "免训练"
+    ]
+   },
+   "title_zh": "超越代码生成：通过桌游数字化评估 LLM 智能体的软件工程能力"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34761@p1": {
+  "data": {
+   "challenge": "增量式局部证据探索易遗漏跨文件证据，历史评审中的仓库特定实践与评审模式未被充分利用",
+   "future": "",
+   "problem": "现有 agent 代码评审依赖局部工具探索与模型参数知识或预定义规则，跨文件证据和历史评审知识利用不足",
+   "results": "在三个当代 LLM 上，问题识别与定位的平均 F1 分别提升 44.2% 和 39.3%，人工评估确认评论有用性更高",
+   "solution": "构建任务导向的仓库导航引导 agent 探索；将历史评审转化为可复用知识；通过 review harness 整合导航与知识生成评论",
+   "tags": {
+    "application": "仓库级代码评审",
+    "architecture": "LLM + review harness",
+    "innovation": "将历史评审提炼为可复用知识，并结合任务导向的仓库导航生成有证据支撑的评审评论",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "RAVEN：通过上下文导航与可复用评审知识实现仓库感知的代码评审"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.34896@p1": {
+  "data": {
+   "challenge": "多数 harness 默认不披露使用痕迹，且时间戳、trailer、churn 等常规度量在超高频场景下失效",
+   "future": "",
+   "problem": "极端高频 AI 增强开发者的工作节律、代理使用情况与产出代码质量缺乏 commit 级实证刻画",
+   "results": "中位开发者日均触 2.42 个仓库（原 1.44），中位 commit 改 63 行，日均改 12,283 行，项目 33 天代码翻倍，未见质量下降",
+   "solution": "对 2025 年 9 月至 2026 年 4 月的 146,587 条 commit、443 个仓库做纵向分析，与前代理基线对比时间空间模式、harness 信号、改动规模与质量指标",
+   "tags": {
+    "application": "开发者提交行为分析",
+    "architecture": "AI coding agent harness",
+    "innovation": "以 commit 级纵向数据量化 9 名超活跃 AI 开发者的时间模式、harness 使用与代码质量",
+    "training": [
+     "其他"
+    ]
+   },
+   "title_zh": "他们在做什么？！GitHub 上超活跃 AI 增强开发者的 commit 级研究"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.35016@p1": {
+  "data": {
+   "challenge": "各类方法形式差异大，核心设计选择相互纠缠，难以判断序贯更新何时更优及团队规模如何影响协调。",
+   "future": "",
+   "problem": "合作多智能体强化学习的目标、值分解与更新调度多样，缺乏统一刻画，设计难以互相迁移。",
+   "results": "统一25+种代表性方法；闭式解澄清序贯更新优于同步更新的条件，并刻画协调难度随团队规模的变化。",
+   "solution": "将算法视为最小化集中式目标策略与受限团队策略间的期望α散度，得到闭式投影，覆盖策略梯度、值分解、序贯更新、自回归与乐观学习。",
+   "tags": {
+    "application": "合作多智能体强化学习",
+    "architecture": "Multi-agent RL framework",
+    "innovation": "用单一α散度策略投影方程统一25+种合作MARL方法",
+    "training": [
+     "其他"
+    ]
+   },
+   "title_zh": "合作多智能体强化学习的统一视角"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.35119@p1": {
+  "data": {
+   "challenge": "预写验证器需要完整接口规范，LLM 评委又牺牲执行可靠性，二者都难以稳定评判多个质量不同的有效解。",
+   "future": "",
+   "problem": "主流编码基准按“初级工程师”方式出题和评分，指令高度明确且只看行为正确性，无法评估高级工程工作。",
+   "results": "评估 46 种前沿 agent 配置：最佳行为正确性 avg@3 为 60.7%，最佳总体 avg@3 仅 34.6%，且正确性与代码品味排名常背离。",
+   "solution": "构建 100 个真实高级工程任务（design-and-build、investigate-and-fix，指令欠规范），由验证代理为每个解编写适配测试，并由 taste judge 基于执行证据评估代码质量。",
+   "tags": {
+    "application": "高级软件工程评测",
+    "architecture": "Coding agent evaluation benchmark",
+    "innovation": "验证代理按每个解自适应编写测试，taste judge grounded 评估代码质量",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "Senior SWE-bench：将编码代理作为高级软件工程师进行评估"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.35149@p1": {
+  "data": {
+   "challenge": "标准文本推理配方忽略工具成本与时延，多智能体难点在于如何规模化训练、避免成本惩罚截断研究过程",
+   "future": "",
+   "problem": "开放式研究任务中智能体需在歧义与冲突证据下深度调查，同时受成本与时延约束",
+   "results": "在 WANDR、DSQA-300、BrowseComp-300 上显著推进质量-成本 Pareto 前沿；Legal Research Bench v2 上开源权重第一，Vals AI 独立评测显示finance、law 等未见领域可泛化",
+   "solution": "以 321B GLM-5.3-Flash 为基座，团队智能体在代码执行沙盒检索解析网页并通过点对点消息协作；用 web 课程做大规模异步 RL，把工具和 token 成本放在同一尺度计价并过滤平局 rollout 组",
+   "tags": {
+    "application": "开放式网页深度研究",
+    "architecture": "异步多智能体 RL 系统",
+    "innovation": "基于检索源直接验证任务，并采用异步多智能体 RL 联合优化时延与工具成本",
+    "training": [
+     "RL",
+     "继续预训练"
+    ]
+   },
+   "title_zh": "Hydra：面向研究任务的多智能体强化学习规模化系统"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.35155@p1": {
+  "data": {
+   "challenge": "同一批验证任务既用于选优又用于评估，最大增益受选择偏差污染；单次留出估计方差大、易误收有害提交。",
+   "future": "条件于接受会重新引入偏差；要求一致会以更多弃权换取更少有害提交。",
+   "problem": "代码代理在K个候选编辑中按最大观测增益选优，会因赢家诅咒高估编辑价值，导致错误提交与确认偏差。",
+   "results": "HumanEval+/Polyglot：偏差降至[-0.54,+0.23]pp，解率+6.58~8.80pp，MSE降28–51%。",
+   "solution": "Double-Checked Acceptance将验证批次分为两半，各半独立选优并在另一半交叉评估；仅当两半结果一致才接受，并用高斯分数模型刻画偏差-MSE-弃权权衡。",
+   "tags": {
+    "application": "代码代理自改进",
+    "architecture": "LLM code agent + validation",
+    "innovation": "用验证批次两半交叉选优并互评，抑制按最大观测增益选编辑的确认偏差",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "递归自我改进中的赢家诅咒"
+  },
+  "saved": "2026-12-23"
+ },
+ "2612.35191@p1": {
+  "data": {
+   "challenge": "树注意力核前反向已高效，但激活仍按树唯一token总量增长，全树训练显存超限",
+   "future": "",
+   "problem": "全前缀树训练激活随树中唯一token总数增长，超出GPU显存，需要小且可控开销的显存优化",
+   "results": "较dense packing/SplitTree/AReaL-DTA加速7.76–9.19x/1.06–1.24x/1.12–1.35x，开销0.7%–1.9%",
+   "solution": "将分块反向传播推广到前缀树，按DFS逆序调度变长span，共享祖先KV cache只建一次，分支梯度完成即释放激活，并用显存感知DP规划器选择分块",
+   "tags": {
+    "application": "Agentic RL 训练",
+    "architecture": "Prefix-tree training system",
+    "innovation": "将分块反向传播推广到前缀树，并用显存感知DP规划器逆序调度变长DFS片段",
+    "training": [
+     "其他"
+    ]
+   },
+   "title_zh": "TreeChunk：基于分块反向传播的内存高效前缀树训练"
+  },
+  "saved": "2026-12-23"
  }
 }
