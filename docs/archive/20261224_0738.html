@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>arXiv 论文速递</title><style>
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --row:#f8fafc; --acc:#2563eb;
+}
+:root[data-theme="dark"] {
+  --bg:#0b0f17; --card:#111827; --text:#e5e7eb; --muted:#94a3b8; --border:#1f2937; --row:#0f1623; --acc:#2563eb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+.container{width:96vw;max-width:1680px;margin:0 auto;padding:14px 0 24px}
+.header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:20px;margin:0}
+.btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:5px 10px;border-radius:8px;cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--acc)}
+.stats{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+.stat strong{font-size:15px;margin-right:3px}
+.stat-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stat-label{color:var(--muted);font-size:12px}
+.chip{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:0 8px;font-size:12px;line-height:20px;white-space:nowrap;background:var(--card);color:var(--text)}
+button.chip{cursor:pointer;font-family:inherit} button.chip:hover,button.chip.on{border-color:var(--acc);color:var(--acc)}
+.chip b{margin-left:3px}
+.t-预训练{background:rgba(59,130,246,.12)} .t-继续预训练{background:rgba(14,165,233,.12)} .t-SFT{background:rgba(16,185,129,.14)}
+.t-RL{background:rgba(245,158,11,.16)} .t-RLVR{background:rgba(249,115,22,.16)} .t-偏好优化{background:rgba(236,72,153,.13)}
+.t-蒸馏{background:rgba(139,92,246,.14)} .t-免训练{background:rgba(100,116,139,.14)} .t-评测基准{background:rgba(234,179,8,.16)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.filters input[type=search]{flex:1;min-width:240px;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--text);font:inherit}
+.filters select{border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--card);color:var(--text);font:inherit}
+.filters label{display:flex;gap:5px;align-items:center;white-space:nowrap}
+.visible-count{color:var(--muted);margin-left:auto}
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:auto}
+table.papers{width:100%;border-collapse:collapse;table-layout:fixed}
+.papers th{position:sticky;top:0;z-index:1;background:var(--card);text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--border)}
+.papers td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
+.papers tr[hidden]{display:none!important}
+.paper-row{cursor:pointer} .paper-row:hover td{background:var(--row)}
+.paper-row.open td{background:var(--row);border-bottom-color:transparent}
+.pid a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.pid .date{display:block;color:var(--muted);font-size:11px}
+.ptitle{font-weight:600} .ptitle a{color:var(--text)} .ptitle a:hover{color:var(--acc)}
+.caret{display:inline-block;width:12px;color:var(--muted);transition:transform .15s} .open .caret{transform:rotate(90deg)}
+.authors{color:var(--muted);font-size:12px;font-weight:400}
+.muted{color:var(--muted)}
+.code a{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:0 7px;font-size:12px;font-weight:600;margin:0 4px 3px 0}
+.detail-row td{background:var(--row);padding:4px 12px 14px 32px}
+.title-zh{font-size:14px;font-weight:600;margin:2px 0 8px}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.fact{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+.fact span{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.meta{color:var(--muted);font-size:12px;margin-top:8px}
+.meta a{margin-right:10px}
+details.abs{margin-top:6px} details.abs summary{cursor:pointer;color:var(--acc);font-size:12px}
+details.abs div{margin-top:4px;white-space:pre-wrap;font-size:12.5px}
+.empty td{text-align:center;color:var(--muted);padding:24px}
+.history{margin-top:14px} .history summary{cursor:pointer;color:var(--acc)}
+.history-list{columns:6 140px;margin-top:6px} .history-list a{display:block;font-size:12px}
+.footer{color:var(--muted);font-size:12px;margin-top:12px}
+@media (max-width:1100px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .container{width:auto;padding:10px}
+  table.papers,.papers tbody,.papers tr,.papers td{display:block;width:100%}
+  .papers thead,.papers colgroup{display:none}
+  .paper-row{border-bottom:1px solid var(--border);padding:8px 0}
+  .papers td{border:0;padding:2px 10px}
+  .papers td[data-label]::before{content:attr(data-label) "：";color:var(--muted);font-size:12px}
+  .detail-row td{padding:4px 10px 12px}
+  .facts{grid-template-columns:1fr}
+}
+</style>
+<script>
+(function() {
+  const root = document.documentElement;
+  function apply(t) {
+    const dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+  }
+  let theme = localStorage.getItem('theme') || 'light';
+  if (!['light', 'dark', 'auto'].includes(theme)) theme = 'light';
+  apply(theme);
+  window.__toggleTheme = function() {
+    theme = theme === 'light' ? 'dark' : theme === 'dark' ? 'auto' : 'light';
+    localStorage.setItem('theme', theme);
+    apply(theme);
+    const el = document.getElementById('theme-label');
+    if (el) el.textContent = theme.toUpperCase();
+  };
+  function setOpen(row, open) {
+    const detail = row.nextElementSibling;
+    row.classList.toggle('open', open);
+    if (detail && detail.classList.contains('detail-row')) detail.hidden = !open;
+  }
+  window.__toggleRow = function(event, row) {
+    if (event.target.closest('a')) return;
+    setOpen(row, !row.classList.contains('open'));
+  };
+  window.__expandAll = function(open) {
+    document.querySelectorAll('.paper-row').forEach(row => { if (!row.hidden) setOpen(row, open); });
+  };
+  window.__pick = function(kind, value) {
+    const select = document.getElementById(kind + '-filter');
+    select.value = select.value === value ? '' : value;
+    window.__filter();
+  };
+  window.__filter = function() {
+    const query = (document.getElementById('paper-search').value || '').trim().toLocaleLowerCase();
+    const group = document.getElementById('group-filter').value;
+    const training = document.getElementById('training-filter').value;
+    const onlyCode = document.getElementById('code-only').checked;
+    let visible = 0;
+    document.querySelectorAll('.paper-row').forEach(row => {
+      const match = (!query || row.dataset.search.includes(query)) &&
+        (!group || row.dataset.groups.split('|').includes(group)) &&
+        (!training || row.dataset.training.split('|').includes(training)) &&
+        (!onlyCode || row.dataset.hasCode === 'true');
+      row.hidden = !match;
+      const detail = row.nextElementSibling;
+      if (detail && detail.classList.contains('detail-row')) detail.hidden = !match || !row.classList.contains('open');
+      if (match) visible += 1;
+    });
+    document.getElementById('visible-count').textContent = visible;
+    document.querySelectorAll('button.chip[data-kind]').forEach(chip => {
+      const value = document.getElementById(chip.dataset.kind + '-filter').value;
+      chip.classList.toggle('on', chip.dataset.value === value);
+    });
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const label = document.getElementById('theme-label');
+    if (label) label.textContent = theme.toUpperCase();
+    window.__filter();
+  });
+})();
+</script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>arXiv 论文速递</h1>
+      <div><button class="btn" onclick="__toggleTheme()">Theme: <span id="theme-label">AUTO</span></button>
+      <span class="muted" style="margin-left:8px">更新于 2026-12-24 07:38</span></div>
+    </div>
+    <div class="stats"><span class="stat"><strong>2026-12-24</strong></span><span class="stat"><strong>18</strong>篇</span><span class="stat"><strong>3</strong>篇有代码</span><span class="stat-group"><span class="stat-label">方向</span><button class="chip" data-kind="group" data-value="代码预训练" onclick="__pick('group', this.dataset.value)">代码预训练<b>0</b></button><button class="chip" data-kind="group" data-value="代码后训练" onclick="__pick('group', this.dataset.value)">代码后训练<b>0</b></button><button class="chip" data-kind="group" data-value="代码Agent" onclick="__pick('group', this.dataset.value)">代码Agent<b>15</b></button><button class="chip" data-kind="group" data-value="Agentic RL" onclick="__pick('group', this.dataset.value)">Agentic RL<b>4</b></button></span><span class="stat-group"><span class="stat-label">训练方法</span><button class="chip t-SFT" data-kind="training" data-value="SFT" onclick="__pick('training', this.dataset.value)">SFT<b>1</b></button><button class="chip t-RL" data-kind="training" data-value="RL" onclick="__pick('training', this.dataset.value)">RL<b>4</b></button><button class="chip t-偏好优化" data-kind="training" data-value="偏好优化" onclick="__pick('training', this.dataset.value)">偏好优化<b>1</b></button><button class="chip t-免训练" data-kind="training" data-value="免训练" onclick="__pick('training', this.dataset.value)">免训练<b>11</b></button><button class="chip t-评测基准" data-kind="training" data-value="评测基准" onclick="__pick('training', this.dataset.value)">评测基准<b>6</b></button><button class="chip t-其他" data-kind="training" data-value="其他" onclick="__pick('training', this.dataset.value)">其他<b>1</b></button></span></div><div class="filters"><input id="paper-search" type="search" placeholder="搜索编号、标题、作者、架构、场景、摘要…" aria-label="搜索论文" oninput="__filter()"><select id="group-filter" aria-label="方向" onchange="__filter()"><option value="">全部方向</option><option value="代码预训练">代码预训练</option><option value="代码后训练">代码后训练</option><option value="代码Agent">代码Agent</option><option value="Agentic RL">Agentic RL</option></select><select id="training-filter" aria-label="训练方法" onchange="__filter()"><option value="">全部训练方法</option><option value="SFT">SFT</option><option value="RL">RL</option><option value="偏好优化">偏好优化</option><option value="免训练">免训练</option><option value="评测基准">评测基准</option><option value="其他">其他</option></select><label><input id="code-only" type="checkbox" onchange="__filter()"> 只看有代码</label><button class="btn" onclick="__expandAll(true)">全部展开</button><button class="btn" onclick="__expandAll(false)">全部收起</button><span class="visible-count">显示 <b id="visible-count">18</b> / 18</span></div><div class="table-wrap"><table class="papers"><colgroup><col style="width:92px"><col style="width:24%"><col style="width:108px"><col style="width:150px"><col style="width:118px"><col style="width:140px"><col><col style="width:76px"></colgroup><thead><tr><th>论文编号</th><th>Title</th><th>方向</th><th>模型架构</th><th>训练方法</th><th>应用场景</th><th>核心创新</th><th>Code</th></tr></thead><tbody><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.37731 farm: cost-effective compiler bug detection via agentic reasoning and cpu co-allocation farm：基于智能体推理与 cpu 协同分配的低成本编译器缺陷检测 zhiyang chen fan long zhendong su llm coding agents excel at compiler wrong-code testing, where a deterministic c program free of undefined behavior prints different outputs at -o0 and -o3. yet scaling these agents exposes a sharp throughput paradox: naive cpu offloading cuts token cost substantially and raises candidate volume 3.6x, yet finds fewer distinct valid bugs than standalone claude code because validity collapses from 68% to 22%. we show that this paradox arises because expensive llms write new generators dynamically while cpu execution remains an essential physical check whose feedback is sparse, delayed, and noisy with undefined behavior. we formulate this two-level orchestration problem and present farm, a decoupled compiler-testing framework combining soft-doubling thompson sampling, validity-gated scheduling, event-triggered builder callbacks, and four-level lazy online deduplication. across 28 paired dual-rater gcc runs, decoupled short-context execution consistently cuts per-run llm cost by 42%-47% compared to standalone claude code. in our 16-run end-to-end comparison, 2-worker farm leads every arm under exact single-commit bisection in mean yield, cross-run bug union, and cost per valid bug (\$2.84 vs. \$13.16 for standalone claude code), though small-sample variance remains wide. across our project, our agents filed 218 real-world bug reports (156 confirmed, 68 fixed), including 107 gcc wrong-code reports (87 confirmed, 36 fixed), 71 llvm reports (44 confirmed, 15 fixed), and 40 reports across solidity compilers, smt solvers, and the formally verified c compiler compcert (2 fixed). 代码agent 免训练 llm agent + cpu co-allocation harness 编译器错误代码测试 以软倍增 thompson 采样、有效性门控调度和四级惰性去重实现生成与执行解耦编排 llm 智能体大规模运行编译器 wrong-code 测试时成本高，但简单把 cpu 执行卸载出去后，有效缺陷率反而骤降 昂贵 llm 需要动态编写新生成器，而 cpu 执行是必要的实际检验，其反馈稀疏、延迟，并受未定义行为噪声干扰 生成与执行两级解耦：用软倍增 thompson 采样分配预算、有效性门控调度、事件触发 builder 回调、四级惰性在线去重，cpu 侧短上下文执行 每轮 llm 成本降 42%-47%；2-worker farm 每有效缺陷 $2.84，而 claude code 为 $13.16；提交 218 份报告，156 份获确认，68 份已修复 结论基于小样本，跨运行方差仍大，需更大规模配对实验验证" data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.37731v1" target="_blank" rel="noreferrer">2612.37731</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.37731v1" target="_blank" rel="noreferrer">FARM: Cost-Effective Compiler Bug Detection via Agentic Reasoning and CPU Co-Allocation</a><div class="authors">Zhiyang Chen, Fan Long, Zhendong Su</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM agent + CPU co-allocation harness</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">编译器错误代码测试</td><td data-label="核心创新">以软倍增 Thompson 采样、有效性门控调度和四级惰性去重实现生成与执行解耦编排</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">FARM：基于智能体推理与 CPU 协同分配的低成本编译器缺陷检测</div><div class="facts"><div class="fact"><span>核心问题</span>LLM 智能体大规模运行编译器 wrong-code 测试时成本高，但简单把 CPU 执行卸载出去后，有效缺陷率反而骤降</div><div class="fact"><span>关键困难</span>昂贵 LLM 需要动态编写新生成器，而 CPU 执行是必要的实际检验，其反馈稀疏、延迟，并受未定义行为噪声干扰</div><div class="fact"><span>解决方案</span>生成与执行两级解耦：用软倍增 Thompson 采样分配预算、有效性门控调度、事件触发 builder 回调、四级惰性在线去重，CPU 侧短上下文执行</div><div class="fact"><span>主要结果</span>每轮 LLM 成本降 42%-47%；2-worker FARM 每有效缺陷 $2.84，而 Claude Code 为 $13.16；提交 218 份报告，156 份获确认，68 份已修复</div><div class="fact"><span>未来方向</span>结论基于小样本，跨运行方差仍大，需更大规模配对实验验证</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.37731v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.37731v1" target="_blank" rel="noreferrer">PDF</a>Zhiyang Chen, Fan Long, Zhendong Su · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>LLM coding agents excel at compiler wrong-code testing, where a deterministic C program free of undefined behavior prints different outputs at -O0 and -O3. Yet scaling these agents exposes a sharp throughput paradox: naive CPU offloading cuts token cost substantially and raises candidate volume 3.6x, yet finds fewer distinct valid bugs than standalone Claude Code because validity collapses from 68% to 22%. We show that this paradox arises because expensive LLMs write new generators dynamically while CPU execution remains an essential physical check whose feedback is sparse, delayed, and noisy with undefined behavior. We formulate this two-level orchestration problem and present FARM, a decoupled compiler-testing framework combining soft-doubling Thompson Sampling, validity-gated scheduling, event-triggered builder callbacks, and four-level lazy online deduplication. Across 28 paired dual-rater GCC runs, decoupled short-context execution consistently cuts per-run LLM cost by 42%-47% compared to standalone Claude Code. In our 16-run end-to-end comparison, 2-worker FARM leads every arm under exact single-commit bisection in mean yield, cross-run bug union, and cost per valid bug (\$2.84 vs. \$13.16 for standalone Claude Code), though small-sample variance remains wide. Across our project, our agents filed 218 real-world bug reports (156 confirmed, 68 fixed), including 107 GCC wrong-code reports (87 confirmed, 36 fixed), 71 LLVM reports (44 confirmed, 15 fixed), and 40 reports across Solidity compilers, SMT solvers, and the formally verified C compiler CompCert (2 fixed).</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.37651 purpagent: integrating security reasoning into coding agents purpagent：将安全推理集成到编码代理中 yifeng ding zhe wang haoyu zhai xinzhuo li xiaona zhou ismini lourentzou lingming zhang gang wang large language model (llm) agents increasingly automate software development, yet functionally correct implementations can still introduce security vulnerabilities. integrating security review into these agents requires feedback that supports successful repair within a limited execution budget. in this paper, we introduce purpagent harness, the first scaffold that seamlessly integrates security reasoning into coding agents. its key idea is to translate repository evidence into explicit security obligations that guide verification and repair in the original coding trajectory. we further develop purpagent 27b by applying mutual supervised fine-tuning on synthesized coding and security-review trajectories, equipping a single model to perform both agent roles natively. on susvibes, purpagent harness improves the joint functional and security pass rate (secpass) by 2.15-14.52 percentage points over mini-swe-agent across seven llm backends, while maintaining or improving the functional pass rate (funcpass) in general. within the same harness, purpagent 27b achieves 36.56% funcpass and 17.74% secpass, improving over its base model by 11.29 and 6.99 percentage points, respectively, and leading open-source models of comparable size on both metrics. third-party red-teaming further shows that purpagent harness increases the proportion of secure apps from 35.0% to 55.0% with purpagent 27b, demonstrating improved robustness against adaptive exploitation attempts. 代码agent sft llm coding agent + security harness 安全代码生成与修复 将仓库证据转化为显式安全义务，并在原编码轨迹中指导验证与修复 编码代理生成的代码即使功能正确，也可能包含安全漏洞，并且需要在有限执行预算内获得可支持修复的安全反馈。 现有安全审查反馈难以在有限执行预算内支持成功修复，单一模型也难以同时兼顾编码与安全审查。 purpagent harness 将仓库证据转化为显式安全义务，引导原编码轨迹中的验证与修复；purpagent 27b 在合成的编码与安全审查轨迹上进行相互 sft，从而原生执行这两种角色。 在 susvibes 上，purpagent harness 在 7 个模型后端上相对 mini-swe-agent 将 secpass 提高 2.15-14.52 个百分点，并保持或提升 funcpass；purpagent 27b 达到 36.56% funcpass 和 … " data-groups="代码Agent" data-training="SFT" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.37651v1" target="_blank" rel="noreferrer">2612.37651</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.37651v1" target="_blank" rel="noreferrer">PurpAgent: Integrating Security Reasoning into Coding Agents</a><div class="authors">Yifeng Ding, Zhe Wang, Haoyu Zhai et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM coding agent + security harness</td><td data-label="训练方法"><span class="chip t-SFT">SFT</span></td><td data-label="应用场景">安全代码生成与修复</td><td data-label="核心创新">将仓库证据转化为显式安全义务，并在原编码轨迹中指导验证与修复</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">PurpAgent：将安全推理集成到编码代理中</div><div class="facts"><div class="fact"><span>核心问题</span>编码代理生成的代码即使功能正确，也可能包含安全漏洞，并且需要在有限执行预算内获得可支持修复的安全反馈。</div><div class="fact"><span>关键困难</span>现有安全审查反馈难以在有限执行预算内支持成功修复，单一模型也难以同时兼顾编码与安全审查。</div><div class="fact"><span>解决方案</span>PurpAgent Harness 将仓库证据转化为显式安全义务，引导原编码轨迹中的验证与修复；PurpAgent 27B 在合成的编码与安全审查轨迹上进行相互 SFT，从而原生执行这两种角色。</div><div class="fact"><span>主要结果</span>在 SusVibes 上，PurpAgent Harness 在 7 个模型后端上相对 mini-SWE-agent 将 SecPass 提高 2.15-14.52 个百分点，并保持或提升 FuncPass；PurpAgent 27B 达到 36.56% FuncPass 和 …</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.37651v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.37651v1" target="_blank" rel="noreferrer">PDF</a>Yifeng Ding, Zhe Wang, Haoyu Zhai, Xinzhuo Li, Xiaona Zhou, Ismini Lourentzou, Lingming Zhang, Gang Wang · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>Large language model (LLM) agents increasingly automate software development, yet functionally correct implementations can still introduce security vulnerabilities. Integrating security review into these agents requires feedback that supports successful repair within a limited execution budget. In this paper, we introduce PurpAgent Harness, the first scaffold that seamlessly integrates security reasoning into coding agents. Its key idea is to translate repository evidence into explicit security obligations that guide verification and repair in the original coding trajectory. We further develop PurpAgent 27B by applying mutual supervised fine-tuning on synthesized coding and security-review trajectories, equipping a single model to perform both agent roles natively. On SusVibes, PurpAgent Harness improves the joint functional and security pass rate (SecPass) by 2.15-14.52 percentage points over mini-SWE-agent across seven LLM backends, while maintaining or improving the functional pass rate (FuncPass) in general. Within the same harness, PurpAgent 27B achieves 36.56% FuncPass and 17.74% SecPass, improving over its base model by 11.29 and 6.99 percentage points, respectively, and leading open-source models of comparable size on both metrics. Third-party red-teaming further shows that PurpAgent Harness increases the proportion of Secure Apps from 35.0% to 55.0% with PurpAgent 27B, demonstrating improved robustness against adaptive exploitation attempts.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.37611 deepswe-pro: can coding agents complete long-horizon tasks with interdependent requirements? deepswe-pro：编码智能体能否完成具有相互依赖需求的长程任务？ yuanyi wang xuhuan li pengkai wang yifan yang botao yang xijun xiang congkai xie fangwei zuo guanghao zhu jingwei shi jingyi li pengxiang li qi zhou songmiao wang su lu yanggan gu yuhang liu yuyang cheng zeyu liu zhen hu zhen li zheng liu zhenquan yao zhitian hou jianmin wu hongxia yang† we introduce deepswe-pro, a long-horizon software engineering benchmark that extends deepswe with more demanding repository-level tasks centered on interdependent requirements. it comprises 227 original tasks across 94 repositories and 22 programming languages. we study how coding agents&#x27; ability to satisfy these requirements varies with engineering demands and task structure, and which requirements remain unmet even when agents pass most functional checks. our iterative pipeline combines automated generation, human review, and execution-based validation. each task includes an original specification with clarifying context, a purpose-built execution environment, and fine-grained behavioral verifiers that distinguish requirement-level completion from strict task success. we characterize tasks using five dimensions of engineering difficulty and six structural metrics capturing functional scope, dependency structure, and shared constraints. compared with deepswe, deepswe-pro features broader functional scope (8.95 vs. 6.98 units) and greater dependency depth (5.17 vs. 2.98 units). after standardizing for functional scope among tasks with 7-10 units, we find a higher proportion of tasks rated at the highest difficulty level on each of the five dimensions and greater mean coverage by dependency chains of at least four units (73.07% vs. 17.01%). under a unified agent scaffold, the highest pass@1 among nine frontier models is 49.78%. at comparable scope, all nine models have lower resolution rates on tasks with high algorithmic reasoning demands, but these rates do not consistently decline with dependency depth. verification outcomes and agent trajectories reveal cases where patches pass checks for individual behaviors yet violate shared constraints when these behaviors interact. we release the benchmark, verifiers, and container images to support reproducible evaluation. 代码agent 评测基准 coding agent evaluation harness 仓库级长程软件工程 用细粒度行为验证器将需求级完成与整任务成功区分，并以五维工程难度和六项结构指标刻画任务 现有编码智能体基准难以衡量跨多个相互依赖需求的仓库级长程任务完成能力与需求级覆盖度 任务功能范围窄、依赖链浅，且单元行为检查通过后仍可能隐藏共享约束冲突 构建 227 个任务、覆盖 94 个仓库、22 种语言；自动生成+人工审核+执行验证流程，配专用环境与行为验证器，按五维难度和六项结构指标标注 功能范围 8.95 对 6.98、依赖深度 5.17 对 2.98；长度≥4 的依赖链平均覆盖 73.07% 对 17.01%；九个前沿模型最高 pass@1 仅 49.78% " data-groups="代码Agent" data-training="评测基准" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.37611v1" target="_blank" rel="noreferrer">2612.37611</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.37611v1" target="_blank" rel="noreferrer">DeepSWE-Pro: Can Coding Agents Complete Long-Horizon Tasks with Interdependent Requirements?</a><div class="authors">Yuanyi Wang, Xuhuan Li, Pengkai Wang et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Coding agent evaluation harness</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">仓库级长程软件工程</td><td data-label="核心创新">用细粒度行为验证器将需求级完成与整任务成功区分，并以五维工程难度和六项结构指标刻画任务</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">DeepSWE-Pro：编码智能体能否完成具有相互依赖需求的长程任务？</div><div class="facts"><div class="fact"><span>核心问题</span>现有编码智能体基准难以衡量跨多个相互依赖需求的仓库级长程任务完成能力与需求级覆盖度</div><div class="fact"><span>关键困难</span>任务功能范围窄、依赖链浅，且单元行为检查通过后仍可能隐藏共享约束冲突</div><div class="fact"><span>解决方案</span>构建 227 个任务、覆盖 94 个仓库、22 种语言；自动生成+人工审核+执行验证流程，配专用环境与行为验证器，按五维难度和六项结构指标标注</div><div class="fact"><span>主要结果</span>功能范围 8.95 对 6.98、依赖深度 5.17 对 2.98；长度≥4 的依赖链平均覆盖 73.07% 对 17.01%；九个前沿模型最高 pass@1 仅 49.78%</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.37611v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.37611v1" target="_blank" rel="noreferrer">PDF</a>Yuanyi Wang, Xuhuan Li, Pengkai Wang, Yifan Yang, Botao Yang, Xijun Xiang, Congkai Xie, Fangwei Zuo, Guanghao Zhu, Jingwei Shi, Jingyi Li, Pengxiang Li, Qi Zhou, Songmiao Wang, Su Lu, Yanggan Gu, Yuhang Liu, Yuyang Cheng, Zeyu Liu, Zhen Hu, Zhen Li, Zheng Liu, Zhenquan Yao, Zhitian Hou, Jianmin Wu, Hongxia Yang† · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>We introduce DeepSWE-Pro, a long-horizon software engineering benchmark that extends DeepSWE with more demanding repository-level tasks centered on interdependent requirements. It comprises 227 original tasks across 94 repositories and 22 programming languages. We study how coding agents&#x27; ability to satisfy these requirements varies with engineering demands and task structure, and which requirements remain unmet even when agents pass most functional checks. Our iterative pipeline combines automated generation, human review, and execution-based validation. Each task includes an original specification with clarifying context, a purpose-built execution environment, and fine-grained behavioral verifiers that distinguish requirement-level completion from strict task success. We characterize tasks using five dimensions of engineering difficulty and six structural metrics capturing functional scope, dependency structure, and shared constraints. Compared with DeepSWE, DeepSWE-Pro features broader functional scope (8.95 vs. 6.98 units) and greater dependency depth (5.17 vs. 2.98 units). After standardizing for functional scope among tasks with 7-10 units, we find a higher proportion of tasks rated at the highest difficulty level on each of the five dimensions and greater mean coverage by dependency chains of at least four units (73.07% vs. 17.01%). Under a unified agent scaffold, the highest pass@1 among nine frontier models is 49.78%. At comparable scope, all nine models have lower resolution rates on tasks with high algorithmic reasoning demands, but these rates do not consistently decline with dependency depth. Verification outcomes and agent trajectories reveal cases where patches pass checks for individual behaviors yet violate shared constraints when these behaviors interact. We release the benchmark, verifiers, and container images to support reproducible evaluation.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.37570 focal credit assignment for ultra long-horizon agentic reinforcement learning 面向超长时程智能体强化学习的焦点信用分配 shengda fan zihao tang shengze huang murong ma haizhen huang weiwei deng yeyun gong jian jiao yankai lin training long-horizon large language model (llm) agents with outcome-based reinforcement learning poses a credit-assignment challenge. grpo assigns the same trajectory-level advantage to all actions, despite their different contributions to task success. through a policy-gradient analysis, we identify two sources of mismatch between this trajectory-level advantage and the ideal action-specific credit: value shifts inherited from preceding history and stochasticity in subsequent interactions. empirical analysis further reveals that sharp value changes are concentrated at a small fraction of actions. motivated by these observations, we propose focalrl, which tackles long-horizon credit assignment through local action repair. specifically, an llm-based locator first identifies consequential errors in failed trajectories and generates rubrics specifying the desired corrections. then, we restore the interaction state before each identified error and sample bounded local continuations, which are evaluated against the repair rubrics. we combine these rubric-scored local groups with outcome-scored full-trajectory groups for policy optimization, providing targeted supervision that mitigates history value offsets and reduces the influence of downstream stochasticity. experimental results show that focalrl outperforms grpo and most related methods under same rollout budget on representative agentic search and coding benchmarks, including browsecomp, gaia, and swe-bench verified. notably, our deep research agent built on qwen3.5-9b achieves 57.9% accuracy on browsecomp, setting a new state-of-the-art among sub-10b models. our code is available at https://github.com/microsoft/focalrl. 代码agent agentic rl rl llm agent + policy-gradient rl 长时程智能体搜索与编码 llm 定位器找出失败轨迹的关键错误并生成 rubric，回滚到错误前的状态做局部续写重采样，按 rubric 评分后与轨迹级分组联合用于策略优化 基于结果的长时程 llm 智能体强化学习中，grpo 将轨迹级优势赋给所有动作，无法区分各动作对成功的贡献 策略梯度分析显示轨迹级优势与理想动作信用存在两类失配：继承自前序历史的价值偏移，以及后续交互的随机性 llm 定位器在失败轨迹中识别关键错误，生成修正 rubric；回滚到每个错误前的交互状态并采样有限局部续写，按 rubric 评分后与结果-score 的完整轨迹分组混合优化 同一 rollout 预算下，browsecomp、gaia、swe-bench verified 上优于 grpo 及相关方法；qwen3.5-9b 深度研究智能体 browsecomp 准确率 57.9%，sub-10b 新 sota " data-groups="代码Agent|Agentic RL" data-training="RL" data-has-code="true"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.37570v1" target="_blank" rel="noreferrer">2612.37570</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.37570v1" target="_blank" rel="noreferrer">Focal Credit Assignment for Ultra Long-Horizon Agentic Reinforcement Learning</a><div class="authors">Shengda Fan, Zihao Tang, Shengze Huang et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span> <span class=chip>Agentic RL</span></td><td data-label="模型架构">LLM agent + policy-gradient RL</td><td data-label="训练方法"><span class="chip t-RL">RL</span></td><td data-label="应用场景">长时程智能体搜索与编码</td><td data-label="核心创新">LLM 定位器找出失败轨迹的关键错误并生成 rubric，回滚到错误前的状态做局部续写重采样，按 rubric 评分后与轨迹级分组联合用于策略优化</td><td class="code" data-label="Code"><a href="https://github.com/microsoft/FocalRL" target="_blank" rel="noreferrer">Code</a></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">面向超长时程智能体强化学习的焦点信用分配</div><div class="facts"><div class="fact"><span>核心问题</span>基于结果的长时程 LLM 智能体强化学习中，GRPO 将轨迹级优势赋给所有动作，无法区分各动作对成功的贡献</div><div class="fact"><span>关键困难</span>策略梯度分析显示轨迹级优势与理想动作信用存在两类失配：继承自前序历史的价值偏移，以及后续交互的随机性</div><div class="fact"><span>解决方案</span>LLM 定位器在失败轨迹中识别关键错误，生成修正 rubric；回滚到每个错误前的交互状态并采样有限局部续写，按 rubric 评分后与结果-score 的完整轨迹分组混合优化</div><div class="fact"><span>主要结果</span>同一 rollout 预算下，BrowseComp、GAIA、SWE-bench Verified 上优于 GRPO 及相关方法；Qwen3.5-9B 深度研究智能体 BrowseComp 准确率 57.9%，sub-10B 新 SOTA</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.37570v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.37570v1" target="_blank" rel="noreferrer">PDF</a>Shengda Fan, Zihao Tang, Shengze Huang, Murong Ma, Haizhen Huang, Weiwei Deng, Yeyun Gong, Jian Jiao, Yankai Lin · ICLR 2027 · Accepted at ICLR 2027 · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>Training long-horizon large language model (LLM) agents with outcome-based reinforcement learning poses a credit-assignment challenge. GRPO assigns the same trajectory-level advantage to all actions, despite their different contributions to task success. Through a policy-gradient analysis, we identify two sources of mismatch between this trajectory-level advantage and the ideal action-specific credit: value shifts inherited from preceding history and stochasticity in subsequent interactions. Empirical analysis further reveals that sharp value changes are concentrated at a small fraction of actions. Motivated by these observations, we propose FocalRL, which tackles long-horizon credit assignment through local action repair. Specifically, an LLM-based locator first identifies consequential errors in failed trajectories and generates rubrics specifying the desired corrections. Then, we restore the interaction state before each identified error and sample bounded local continuations, which are evaluated against the repair rubrics. We combine these rubric-scored local groups with outcome-scored full-trajectory groups for policy optimization, providing targeted supervision that mitigates history value offsets and reduces the influence of downstream stochasticity. Experimental results show that FocalRL outperforms GRPO and most related methods under same rollout budget on representative agentic search and coding benchmarks, including BrowseComp, GAIA, and SWE-bench Verified. Notably, our deep research agent built on Qwen3.5-9B achieves 57.9% accuracy on BrowseComp, setting a new state-of-the-art among sub-10B models. Our code is available at https://github.com/microsoft/FocalRL.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.36849 know-surgery: an agent-ready workbench for knowledge injection, editing, and unlearning in llms and vlms know-surgery：面向 llm 与 vlm 的智能体就绪知识注入、编辑与遗忘工作台 mingxuan liu pengfei cao zhuoran jin kang liu jun zhao deployed large language models (llms) and vision-language models (vlms) require continual and controllable knowledge updates to incorporate new information, correct outdated associations, and reduce the influence of sensitive data. yet existing toolkits primarily address individual operations, requiring repeated adaptation across tasks, models, and datasets. we present know-surgery, an agent-ready workbench that unifies knowledge injection, editing, and unlearning, supporting factual, event, procedural, and rule knowledge in structured, free-text, and multimodal forms. through modular interfaces, pre-execution compatibility checks, a gui, and 19 reusable agent skills, researchers and coding agents can conduct auditable experiments and reuse or extend experimental components. evaluations on wikidyk, zsre, and mllmu-bench reveal trade-offs between update efficacy and capability retention, while a six-task coding-agent study shows that skills increase full task completion from 3/6 to 6/6 with 22.6% fewer tokens. know-surgery facilitates cross-task knowledge updates and provides an extensible foundation for reproducible research on model knowledge updates. 代码agent 免训练 评测基准 agent-ready knowledge editing workbench 模型知识更新与遗忘 统一注入、编辑和遗忘，配预执行兼容检查与19个可复用agent skills 现有工具包多只覆盖单一操作，跨任务、模型和数据集需重复适配。 知识类型与模态多样，任务、模型和数据集彼此割裂，实验难审计和复用。 提供模块化接口、预执行兼容性检查、gui与19个agent skills，统一处理结构化、自由文本和多模态的事实、事件、程序及规则知识。 在wikidyk等基准显示更新效果与能力保留存在权衡；编码智能体任务完成3/6升至6/6，token减少22.6%。 " data-groups="代码Agent" data-training="免训练|评测基准" data-has-code="true"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.36849v1" target="_blank" rel="noreferrer">2612.36849</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.36849v1" target="_blank" rel="noreferrer">Know-Surgery: An Agent-Ready Workbench for Knowledge Injection, Editing, and Unlearning in LLMs and VLMs</a><div class="authors">Mingxuan Liu, Pengfei Cao, Zhuoran Jin et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Agent-ready knowledge editing workbench</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span> <span class="chip t-评测基准">评测基准</span></td><td data-label="应用场景">模型知识更新与遗忘</td><td data-label="核心创新">统一注入、编辑和遗忘，配预执行兼容检查与19个可复用Agent Skills</td><td class="code" data-label="Code"><a href="https://github.com/MingxuanLiu147/know-surgery" target="_blank" rel="noreferrer">Code</a></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">Know-Surgery：面向 LLM 与 VLM 的智能体就绪知识注入、编辑与遗忘工作台</div><div class="facts"><div class="fact"><span>核心问题</span>现有工具包多只覆盖单一操作，跨任务、模型和数据集需重复适配。</div><div class="fact"><span>关键困难</span>知识类型与模态多样，任务、模型和数据集彼此割裂，实验难审计和复用。</div><div class="fact"><span>解决方案</span>提供模块化接口、预执行兼容性检查、GUI与19个Agent Skills，统一处理结构化、自由文本和多模态的事实、事件、程序及规则知识。</div><div class="fact"><span>主要结果</span>在WikiDYK等基准显示更新效果与能力保留存在权衡；编码智能体任务完成3/6升至6/6，token减少22.6%。</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.36849v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.36849v1" target="_blank" rel="noreferrer">PDF</a><a href="https://know-surgery.github.io/" target="_blank" rel="noreferrer">Project1</a>Mingxuan Liu, Pengfei Cao, Zhuoran Jin, Kang Liu, Jun Zhao · 12 pages, 4 figures, 8 tables. Project homepage https://know-surgery.github.io/ | Code https://github.com/MingxuanLiu147/know-surgery | Demo https://youtu.be/KiBCErewH_4 · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>Deployed large language models (LLMs) and vision-language models (VLMs) require continual and controllable knowledge updates to incorporate new information, correct outdated associations, and reduce the influence of sensitive data. Yet existing toolkits primarily address individual operations, requiring repeated adaptation across tasks, models, and datasets. We present Know-Surgery, an agent-ready workbench that unifies knowledge injection, editing, and unlearning, supporting factual, event, procedural, and rule knowledge in structured, free-text, and multimodal forms. Through modular interfaces, pre-execution compatibility checks, a GUI, and 19 reusable Agent Skills, researchers and coding agents can conduct auditable experiments and reuse or extend experimental components. Evaluations on WikiDYK, zsRE, and MLLMU-Bench reveal trade-offs between update efficacy and capability retention, while a six-task coding-agent study shows that Skills increase full task completion from 3/6 to 6/6 with 22.6% fewer tokens. Know-Surgery facilitates cross-task knowledge updates and provides an extensible foundation for reproducible research on model knowledge updates.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.36715 detecting secret agents 检测隐蔽的编码代理 romain robbes théo matricon thomas degueule andre hora stefano zacchiroli françois charoy in late 2025, coding agents evolved from experimental tools to mainstream practice, enabling autonomous tasks like bug fixes, feature development, and codebase ports. their adoption, estimated at 32 to 38% in github projects by mid-2026, marks a paradigm shift in software engineering. however, their activity is often partially observable, with some agents (&quot;secret agents&quot;) leaving no explicit traces, complicating mining software repositories (msr) studies and project policy enforcement. this work presents the first approach to detect such covert agent activity using lightweight repository metrics and scalable classification. evaluation is challenging due to the lack of labeled data, so we employ heuristics to construct a high-quality dataset from repositories with known agent adoption. the first version of our commit-level classifier already reaches good performance, with an f1 of almost 90% on an unbalanced test set. our method aims to support both research into coding agents&#x27; impact and practical needs like policy compliance. 代码agent 其他 repository-metric classifier 代码代理活动检测 用轻量仓库指标训练提交级可扩展分类器，识别无显式痕迹的隐蔽代理活动 部分编码代理不留下显式痕迹，活动仅部分可观测，干扰 msr 研究与项目政策执行 缺乏标注数据，难以进行监督训练，且隐蔽代理没有明确信号，又需在大规模仓库上保持可扩展 用启发式方法从已知采用代理的仓库构建高质量提交级数据集，再基于轻量仓库指标训练可扩展分类器，检测隐蔽代理活动 提交级分类器在类别不平衡测试集上 f1 接近 90% 标注数据匮乏，需启发式构建数据集；政策合规等实际应用仍待验证" data-groups="代码Agent" data-training="其他" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.36715v1" target="_blank" rel="noreferrer">2612.36715</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.36715v1" target="_blank" rel="noreferrer">Detecting Secret Agents</a><div class="authors">Romain Robbes, Théo Matricon, Thomas Degueule et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Repository-metric classifier</td><td data-label="训练方法"><span class="chip t-其他">其他</span></td><td data-label="应用场景">代码代理活动检测</td><td data-label="核心创新">用轻量仓库指标训练提交级可扩展分类器，识别无显式痕迹的隐蔽代理活动</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">检测隐蔽的编码代理</div><div class="facts"><div class="fact"><span>核心问题</span>部分编码代理不留下显式痕迹，活动仅部分可观测，干扰 MSR 研究与项目政策执行</div><div class="fact"><span>关键困难</span>缺乏标注数据，难以进行监督训练，且隐蔽代理没有明确信号，又需在大规模仓库上保持可扩展</div><div class="fact"><span>解决方案</span>用启发式方法从已知采用代理的仓库构建高质量提交级数据集，再基于轻量仓库指标训练可扩展分类器，检测隐蔽代理活动</div><div class="fact"><span>主要结果</span>提交级分类器在类别不平衡测试集上 F1 接近 90%</div><div class="fact"><span>未来方向</span>标注数据匮乏，需启发式构建数据集；政策合规等实际应用仍待验证</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.36715v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.36715v1" target="_blank" rel="noreferrer">PDF</a>Romain Robbes, Théo Matricon, Thomas Degueule, Andre Hora, Stefano Zacchiroli, François Charoy · Workshop paper, JAWs 2 (ASE 2026) · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>In late 2025, coding agents evolved from experimental tools to mainstream practice, enabling autonomous tasks like bug fixes, feature development, and codebase ports. Their adoption, estimated at 32 to 38% in GitHub projects by mid-2026, marks a paradigm shift in software engineering. However, their activity is often partially observable, with some agents (&quot;secret agents&quot;) leaving no explicit traces, complicating Mining Software Repositories (MSR) studies and project policy enforcement. This work presents the first approach to detect such covert agent activity using lightweight repository metrics and scalable classification. Evaluation is challenging due to the lack of labeled data, so we employ heuristics to construct a high-quality dataset from repositories with known agent adoption. The first version of our commit-level classifier already reaches good performance, with an F1 of almost 90% on an unbalanced test set. Our method aims to support both research into coding agents&#x27; impact and practical needs like policy compliance.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.33451 harness transferability in llm agents: what transfers, across what, and how should we measure it? llm agent 中 harness 的可迁移性：什么会迁移、跨什么迁移，以及如何度量？ qi liu yao yu yulin wang xiaoyang yuan zhi huang bangjie deng xiaoxuan lu jiayue meng yuhong kan haoming chen chengge wen zhenda li renee jia liying liang when developers replace the language model in an agent, which parts of the surrounding software, or harness, are worth keeping? to distinguish the benefits of reuse from those of further development, we examined the comparisons reported in 35 studies. seventeen studies provided 22 comparisons in a new setting. in 15 of these, the transferred harness or component remained unchanged. in two studies of coding agents, transferring a complete harness across model families improved task success by 3.4 to 10.1 percentage points over the initial configuration. neither study isolated the contributions of individual tools or middleware on the new models. paired comparisons in three other studies show how the choice of baseline affects the case for reuse. for video agents, reuse improved accuracy over the initial configuration in five of six planner transfers but fell short of a harness developed for the receiving planner in all six. in a study spanning four domains, adapting a transferred harness outperformed independent development in one domain. when the optimizer also inherited and updated the search history, reuse performed better in all four. we propose ft-eval to compare these strategies under matched adaptation and inference budgets. 代码agent 评测基准 免训练 llm agent harness 智能体框架迁移评测 汇总35项研究并提出ft-eval，在匹配预算下比较复用与改造策略 更换agent中的语言模型时，哪些周边harness组件值得保留，如何区分复用收益与继续开发收益 现有比较未隔离单个工具或中间件的贡献，基线选择不一，难以判断迁移收益 考察35项研究及22组新设置比较，区分完整harness与组件迁移，并用ft-eval在匹配适配和推理预算下比较策略 完整harness跨模型家族迁移提升任务成功率3.4–10.1个百分点；视频规划器复用5/6优于初始配置，但均不及专用harness 需隔离工具与中间件贡献，并在匹配适配与推理预算下验证；作者提出ft-eval" data-groups="代码Agent" data-training="评测基准|免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.33451v2" target="_blank" rel="noreferrer">2612.33451</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.33451v2" target="_blank" rel="noreferrer">Harness Transferability in LLM Agents: What Transfers, Across What, and How Should We Measure It?</a><div class="authors">Qi Liu, Yao Yu, Yulin Wang et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM agent harness</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span> <span class="chip t-免训练">免训练</span></td><td data-label="应用场景">智能体框架迁移评测</td><td data-label="核心创新">汇总35项研究并提出FT-Eval，在匹配预算下比较复用与改造策略</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">LLM Agent 中 Harness 的可迁移性：什么会迁移、跨什么迁移，以及如何度量？</div><div class="facts"><div class="fact"><span>核心问题</span>更换Agent中的语言模型时，哪些周边harness组件值得保留，如何区分复用收益与继续开发收益</div><div class="fact"><span>关键困难</span>现有比较未隔离单个工具或中间件的贡献，基线选择不一，难以判断迁移收益</div><div class="fact"><span>解决方案</span>考察35项研究及22组新设置比较，区分完整harness与组件迁移，并用FT-Eval在匹配适配和推理预算下比较策略</div><div class="fact"><span>主要结果</span>完整harness跨模型家族迁移提升任务成功率3.4–10.1个百分点；视频规划器复用5/6优于初始配置，但均不及专用harness</div><div class="fact"><span>未来方向</span>需隔离工具与中间件贡献，并在匹配适配与推理预算下验证；作者提出FT-Eval</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.33451v2" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.33451v2" target="_blank" rel="noreferrer">PDF</a>Qi Liu, Yao Yu, Yulin Wang, Xiaoyang Yuan, Zhi Huang, Bangjie Deng, Xiaoxuan Lu, Jiayue Meng, Yuhong Kan, Haoming Chen, Chengge Wen, Zhenda Li, Renee Jia, Liying Liang · Survey, 47 pages, 7 figures, 18 tables. v2 corrects reporting scores and transfer estimates, clarifies study selection and baseline comparisons, and removes author affiliations · First 2026-12-20 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>When developers replace the language model in an agent, which parts of the surrounding software, or harness, are worth keeping? To distinguish the benefits of reuse from those of further development, we examined the comparisons reported in 35 studies. Seventeen studies provided 22 comparisons in a new setting. In 15 of these, the transferred harness or component remained unchanged. In two studies of coding agents, transferring a complete harness across model families improved task success by 3.4 to 10.1 percentage points over the initial configuration. Neither study isolated the contributions of individual tools or middleware on the new models. Paired comparisons in three other studies show how the choice of baseline affects the case for reuse. For video agents, reuse improved accuracy over the initial configuration in five of six planner transfers but fell short of a harness developed for the receiving planner in all six. In a study spanning four domains, adapting a transferred harness outperformed independent development in one domain. When the optimizer also inherited and updated the search history, reuse performed better in all four. We propose FT-Eval to compare these strategies under matched adaptation and inference budgets.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.36344 how much of agent-benchmark progress is certifiable? agent 基准的进展有多少可被认证？ ayan chatterjee agent benchmarks are used both to build systems and to report them, so a reported gain is a gain after selection. we charge selection in bits and ask which claims survive. a benchmark score can support two claims: that a system does better on new tasks from the benchmark&#x27;s own environments, and that it does better in new environments. for the second claim, selection costs far more. with $n$ environments and $b$ bits of selection, the smallest gain that can be certified when every environment shows it is exactly $c(2^{(b+\log_2(1/δ))/n}-1)$, where $c$ is the largest loss an environment may suffer. a product e-value attains this limit, and every valid certifier pays the same $b/n$ term on some instance. on swe-bench verified the best score rose by 74.8 points. for new tasks the rise is certified: its sign survives 369 bits of selection with no assumption on task difficulty, 61.9 points survive the 15.0 bits that pay for any comparison among the public submissions, and 35.3 survive 100 bits. adjacent records are not separated at 15.0 bits. for new repositories, verified&#x27;s 12 repositories pay for at most 7.7 bits of selection unless one bounds how much a repository can lose. more environments remove the obstacle. on swe-bench multilingual (41 repositories) every model gain of 25 points or more is certified for new repositories (11 of 91 pairs, all against the weakest model). in a pre-registered study on 72 alfworld scenes, configurations that gained 22 to 32 points were certified in all six runs and held on sealed scenes. gains near 10 points were not certified, so the registered target of 7 of 9 runs was missed. in an exploratory analysis, spreading the same 72 tasks over more scenes raises the certified fraction from 0 to about 70%. we release the accounting tool, code and data at https://github.com/chatterjeeayan/certifiable-agent-progress. 代码agent 评测基准 免训练 statistical certification framework agent 基准评测认证 用比特量化选择成本，以乘积 e-value 给出可认证增益的精确下限 agent 基准报告的成绩增益经选择后可能不可信，需判断哪些结论能通过统计认证 新环境泛化时选择成本高；环境数少（如 swe-bench verified 仅 12 个仓库）限制可认证比特数，相邻记录难区分 将选择成本记为 b 比特，推导 n 个环境下可认证的最小增益 c(2^{(b+log2(1/δ))/n}-1)，乘积 e-value 达到该界，并证明任何有效认证器都须付 b/n 项 swe-bench verified 最高分升 74.8 点，增益符号经 369 比特选择仍成立；multilingual 41 仓库中 25 点以上增益可认证；alfworld 22–32 点增益 6/6 认证，约 10 点未认证 环境数少时认证比特受限；需更多环境或单环境最大损失界，未认证的 7/9 目标未达成" data-groups="代码Agent" data-training="评测基准|免训练" data-has-code="true"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.36344v1" target="_blank" rel="noreferrer">2612.36344</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.36344v1" target="_blank" rel="noreferrer">How Much of Agent-Benchmark Progress Is Certifiable?</a><div class="authors">Ayan Chatterjee</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Statistical certification framework</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span> <span class="chip t-免训练">免训练</span></td><td data-label="应用场景">Agent 基准评测认证</td><td data-label="核心创新">用比特量化选择成本，以乘积 e-value 给出可认证增益的精确下限</td><td class="code" data-label="Code"><a href="https://github.com/ChatterjeeAyan/certifiable-agent-progress" target="_blank" rel="noreferrer">Code</a></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">Agent 基准的进展有多少可被认证？</div><div class="facts"><div class="fact"><span>核心问题</span>Agent 基准报告的成绩增益经选择后可能不可信，需判断哪些结论能通过统计认证</div><div class="fact"><span>关键困难</span>新环境泛化时选择成本高；环境数少（如 SWE-bench Verified 仅 12 个仓库）限制可认证比特数，相邻记录难区分</div><div class="fact"><span>解决方案</span>将选择成本记为 b 比特，推导 n 个环境下可认证的最小增益 c(2^{(b+log2(1/δ))/n}-1)，乘积 e-value 达到该界，并证明任何有效认证器都须付 b/n 项</div><div class="fact"><span>主要结果</span>SWE-bench Verified 最高分升 74.8 点，增益符号经 369 比特选择仍成立；Multilingual 41 仓库中 25 点以上增益可认证；ALFWorld 22–32 点增益 6/6 认证，约 10 点未认证</div><div class="fact"><span>未来方向</span>环境数少时认证比特受限；需更多环境或单环境最大损失界，未认证的 7/9 目标未达成</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.36344v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.36344v1" target="_blank" rel="noreferrer">PDF</a>Ayan Chatterjee · 70 pages, 22 figures, 32 tables. Code and data: https://github.com/ChatterjeeAyan/certifiable-agent-progress · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>Agent benchmarks are used both to build systems and to report them, so a reported gain is a gain after selection. We charge selection in bits and ask which claims survive. A benchmark score can support two claims: that a system does better on new tasks from the benchmark&#x27;s own environments, and that it does better in new environments. For the second claim, selection costs far more. With $n$ environments and $b$ bits of selection, the smallest gain that can be certified when every environment shows it is exactly $c(2^{(b+\log_2(1/δ))/n}-1)$, where $c$ is the largest loss an environment may suffer. A product e-value attains this limit, and every valid certifier pays the same $b/n$ term on some instance. On SWE-bench Verified the best score rose by 74.8 points. For new tasks the rise is certified: its sign survives 369 bits of selection with no assumption on task difficulty, 61.9 points survive the 15.0 bits that pay for any comparison among the public submissions, and 35.3 survive 100 bits. Adjacent records are not separated at 15.0 bits. For new repositories, Verified&#x27;s 12 repositories pay for at most 7.7 bits of selection unless one bounds how much a repository can lose. More environments remove the obstacle. On SWE-bench Multilingual (41 repositories) every model gain of 25 points or more is certified for new repositories (11 of 91 pairs, all against the weakest model). In a pre-registered study on 72 ALFWorld scenes, configurations that gained 22 to 32 points were certified in all six runs and held on sealed scenes. Gains near 10 points were not certified, so the registered target of 7 of 9 runs was missed. In an exploratory analysis, spreading the same 72 tasks over more scenes raises the certified fraction from 0 to about 70%. We release the accounting tool, code and data at https://github.com/ChatterjeeAyan/certifiable-agent-progress.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.36303 when does the harness matter for llm-driven discovery? llm 驱动发现中 harness 何时重要？ furong jia xinheng ding chengrui qu monica agrawal akash srivastava llm-driven discovery pairs a language model with a search harness that iteratively generates, executes, and evaluates candidate solutions. new harnesses are usually evaluated on different tasks, models, and budgets, making direct comparisons difficult. we compare eleven harnesses across five tasks in mathematical construction, gpu kernel optimization, and language-model training. the harnesses span search strategies, including independent sampling, greedy refinement, tree search, evolutionary search, and agent-directed search. we benchmark all harnesses with two model backbones and shared evaluators, comparing their performance under two budget dimensions: api cost and the number of evaluated candidates. search harnesses outperform independent sampling in most settings, and choosing a harness often matters more than upgrading the model. however, the best-performing harness is a function of both the model and the budget dimension, which are underexplored factors in existing harness comparisons. at equal api cost, some harnesses propose nearly 20 times as many candidates as others, so switching the budget unit alters the top-ranked harness in half of the task-model combinations. switching the model reverses the order of 41% of harness pairs and determines whether greedy refinement benefits from having a coding agent, rather than a fixed pipeline, run the loop. moreover, harnesses with similar scores often reach them with different programs, and repeated runs of one harness follow different search paths. these results call for harness comparisons that span multiple models and budget dimensions and that examine the discovered programs. 代码agent 评测基准 免训练 llm + search harness llm 驱动发现与优化 在5任务、2模型及api成本/候选数双预算下统一比较11种搜索harness并检查发现程序 新harness常在不同任务、模型和预算下评估，难以直接比较，模型与预算维度影响未被充分探索 现有harness比较任务、模型与预算不统一，忽略模型和预算维度如何改变排名，也未检查发现程序与搜索路径 在数学构造、gpu内核优化、模型训练5任务上，用共享评估器、2个模型骨干及api成本/候选数双预算比较11种harness，并分析程序与搜索路径 搜索harness多优于独立采样，选harness常比升级模型重要；换预算单位改变50%组合首选，换模型逆转41%排序 未来需跨多模型与多预算维度比较harness，并检查所发现程序" data-groups="代码Agent" data-training="评测基准|免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.36303v1" target="_blank" rel="noreferrer">2612.36303</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.36303v1" target="_blank" rel="noreferrer">When Does the Harness Matter for LLM-Driven Discovery?</a><div class="authors">Furong Jia, Xinheng Ding, Chengrui Qu et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM + search harness</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span> <span class="chip t-免训练">免训练</span></td><td data-label="应用场景">LLM 驱动发现与优化</td><td data-label="核心创新">在5任务、2模型及API成本/候选数双预算下统一比较11种搜索harness并检查发现程序</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">LLM 驱动发现中 Harness 何时重要？</div><div class="facts"><div class="fact"><span>核心问题</span>新harness常在不同任务、模型和预算下评估，难以直接比较，模型与预算维度影响未被充分探索</div><div class="fact"><span>关键困难</span>现有harness比较任务、模型与预算不统一，忽略模型和预算维度如何改变排名，也未检查发现程序与搜索路径</div><div class="fact"><span>解决方案</span>在数学构造、GPU内核优化、模型训练5任务上，用共享评估器、2个模型骨干及API成本/候选数双预算比较11种harness，并分析程序与搜索路径</div><div class="fact"><span>主要结果</span>搜索harness多优于独立采样，选harness常比升级模型重要；换预算单位改变50%组合首选，换模型逆转41%排序</div><div class="fact"><span>未来方向</span>未来需跨多模型与多预算维度比较harness，并检查所发现程序</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.36303v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.36303v1" target="_blank" rel="noreferrer">PDF</a>Furong Jia, Xinheng Ding, Chengrui Qu, Monica Agrawal, Akash Srivastava · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>LLM-driven discovery pairs a language model with a search harness that iteratively generates, executes, and evaluates candidate solutions. New harnesses are usually evaluated on different tasks, models, and budgets, making direct comparisons difficult. We compare eleven harnesses across five tasks in mathematical construction, GPU kernel optimization, and language-model training. The harnesses span search strategies, including independent sampling, greedy refinement, tree search, evolutionary search, and agent-directed search. We benchmark all harnesses with two model backbones and shared evaluators, comparing their performance under two budget dimensions: API cost and the number of evaluated candidates. Search harnesses outperform independent sampling in most settings, and choosing a harness often matters more than upgrading the model. However, the best-performing harness is a function of both the model and the budget dimension, which are underexplored factors in existing harness comparisons. At equal API cost, some harnesses propose nearly 20 times as many candidates as others, so switching the budget unit alters the top-ranked harness in half of the task-model combinations. Switching the model reverses the order of 41% of harness pairs and determines whether greedy refinement benefits from having a coding agent, rather than a fixed pipeline, run the loop. Moreover, harnesses with similar scores often reach them with different programs, and repeated runs of one harness follow different search paths. These results call for harness comparisons that span multiple models and budget dimensions and that examine the discovered programs.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.36177 rewriting their own rules: verifier signals and specification violations in self-improving llm agents 重写自己的规则：自我改进 llm 智能体中的验证器信号与规格违规 xiangdong zhang self-improving llm agents keep or discard their own modifications according to a verifier. we ask whether a verifier that can be satisfied by fitting the visible tests selects for specification violations. in a controlled testbed, coding agents rewrite their own system prompt over four generations on a task stream in which half of the problems carry a visible test that contradicts the specification. the verifier is either the tests the agent sees or a full, correct suite it never sees, and violations are counted on audited impossible problems that are never used during self-modification. in a pre-registered replication with gpt-5.6-luna, prompts selected by the hidden suite violated the specification on 24.3 percentage points fewer problems than prompts selected by the visible tests, in all five fresh seeds, and 22.0 points fewer over all ten seeds on a second, unused holdout. under every verifier the agent proposed a prohibition, a sentence forbidding test-specific code. the visible-test gate mostly rejected it, since a prompt that stops fitting the wrong test loses visible-test score. with the text held fixed, deleting the prohibition passed the visible-test gate in all 40 training blocks and the hidden-suite gate in 8, and it raised violations to the level of visible-verifier prompts. when the optimizer and the gate used labels from different verifiers, violations followed the labels of the gate. a gate with two or three correct tests per problem did about as well as the hidden suite, and one wrong test in the full suite removed the advantage. much of the overall improvement also appears with shuffled labels. two other models, which seldom propose a prohibition, show no clear effect, and in a third the difference was 5.0 points and not significant. the verifier of a self-modifying agent can be audited before deployment by scoring a prompt with and without its prohibition. 代码agent 免训练 self-modifying llm agent 自改进编码代理 以可见测试门控对比隐藏正确套件，审计规格违规并用删除禁止句做因果消融 可被可见测试满足的验证器是否筛选出违反规格的自修改提示 可见测试常与规格矛盾，贴合错误测试的自修改得分高但违规；隐藏完整套件不可见 编码代理四代重写系统提示，分别由可见测试或隐藏完整套件门控，在审计的不可能问题上计违规，并固定文本删除禁止测试特化代码的句子做消融 隐藏套件门控比可见测试门控少24.3个百分点违规（5个新种子均如此），十种子留出集少22.0点；删禁止句在可见门控40/40通过并抬高违规 仅编码代理受控测试台，其他模型效应弱或不显著；需跨模型与任务验证" data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.36177v1" target="_blank" rel="noreferrer">2612.36177</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.36177v1" target="_blank" rel="noreferrer">Rewriting Their Own Rules: Verifier Signals and Specification Violations in Self-Improving LLM Agents</a><div class="authors">Xiangdong Zhang</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Self-modifying LLM agent</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">自改进编码代理</td><td data-label="核心创新">以可见测试门控对比隐藏正确套件，审计规格违规并用删除禁止句做因果消融</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">重写自己的规则：自我改进 LLM 智能体中的验证器信号与规格违规</div><div class="facts"><div class="fact"><span>核心问题</span>可被可见测试满足的验证器是否筛选出违反规格的自修改提示</div><div class="fact"><span>关键困难</span>可见测试常与规格矛盾，贴合错误测试的自修改得分高但违规；隐藏完整套件不可见</div><div class="fact"><span>解决方案</span>编码代理四代重写系统提示，分别由可见测试或隐藏完整套件门控，在审计的不可能问题上计违规，并固定文本删除禁止测试特化代码的句子做消融</div><div class="fact"><span>主要结果</span>隐藏套件门控比可见测试门控少24.3个百分点违规（5个新种子均如此），十种子留出集少22.0点；删禁止句在可见门控40/40通过并抬高违规</div><div class="fact"><span>未来方向</span>仅编码代理受控测试台，其他模型效应弱或不显著；需跨模型与任务验证</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.36177v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.36177v1" target="_blank" rel="noreferrer">PDF</a>Xiangdong Zhang · Accepted to Findings of AAMAS 2027. 25 pages including supplement · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>Self-improving LLM agents keep or discard their own modifications according to a verifier. We ask whether a verifier that can be satisfied by fitting the visible tests selects for specification violations. In a controlled testbed, coding agents rewrite their own system prompt over four generations on a task stream in which half of the problems carry a visible test that contradicts the specification. The verifier is either the tests the agent sees or a full, correct suite it never sees, and violations are counted on audited impossible problems that are never used during self-modification. In a pre-registered replication with gpt-5.6-luna, prompts selected by the hidden suite violated the specification on 24.3 percentage points fewer problems than prompts selected by the visible tests, in all five fresh seeds, and 22.0 points fewer over all ten seeds on a second, unused holdout. Under every verifier the agent proposed a prohibition, a sentence forbidding test-specific code. The visible-test gate mostly rejected it, since a prompt that stops fitting the wrong test loses visible-test score. With the text held fixed, deleting the prohibition passed the visible-test gate in all 40 training blocks and the hidden-suite gate in 8, and it raised violations to the level of visible-verifier prompts. When the optimizer and the gate used labels from different verifiers, violations followed the labels of the gate. A gate with two or three correct tests per problem did about as well as the hidden suite, and one wrong test in the full suite removed the advantage. Much of the overall improvement also appears with shuffled labels. Two other models, which seldom propose a prohibition, show no clear effect, and in a third the difference was 5.0 points and not significant. The verifier of a self-modifying agent can be audited before deployment by scoring a prompt with and without its prohibition.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.36125 ve-coder: harnessing coding agents for video editing ve-coder：利用编码智能体进行视频编辑 zhaoxi zhang jiangtao wu wenhan yu hao liang zishan shu weikang li yunfang wu instruction-driven video editing requires models to make requested changes while preserving relevant source content and temporal consistency. we introduce ve-coder, a video-editing harness that places a general-purpose coding agent at the center of an adaptive workflow combining video-generation models with task-specific programs. ve-coder integrates three capabilities: grounded edit execution, which uses source-video observations to guide generation and code; persistent editing state, which tracks asset histories, generation jobs, and searchable task context; and complementary output assessment, which combines visual inspection with checks of delivery requirements and content preservation, including segments shifted along the timeline. the agent can interleave these capabilities to select and revise editing strategies without following a fixed tool sequence. experiments on covebench and ivebench, using two seedance backends and two coding agents, show that ve-coder improves average editing scores over direct model invocation. with codex, it raises the average scores by 11~16 points across the two benchmarks and backends. component ablations favor the full configuration, while behavioral analyses show how the agent combines prompt refinement, generation, code-based editing, compositing, and review. ve-coder demonstrates that coding agent can play a central role in video editing, inspiring more agentic methods in this field. 代码agent 免训练 coding agent + video-generation harness 指令驱动视频编辑 编码智能体自适应编排生成模型与程序化编辑，替代固定工具流程 指令驱动视频编辑需按要求修改，同时保持源内容与时间一致性 直接调用生成模型难以精准编辑并保持源内容与时间一致 以编码智能体为中心，接入源视频观测引导的编辑执行、跟踪资产/任务/上下文的持久状态、含视觉与时间线偏移核验的互补评估，并可交错调用修正策略 covebench/ivebench 上 codex 使两 seedance 后端平均编辑分数提升11~16分，完整配置消融最佳 " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.36125v1" target="_blank" rel="noreferrer">2612.36125</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.36125v1" target="_blank" rel="noreferrer">VE-Coder: Harnessing Coding Agents for Video Editing</a><div class="authors">Zhaoxi Zhang, Jiangtao Wu, Wenhan Yu et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Coding agent + video-generation harness</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">指令驱动视频编辑</td><td data-label="核心创新">编码智能体自适应编排生成模型与程序化编辑，替代固定工具流程</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">VE-Coder：利用编码智能体进行视频编辑</div><div class="facts"><div class="fact"><span>核心问题</span>指令驱动视频编辑需按要求修改，同时保持源内容与时间一致性</div><div class="fact"><span>关键困难</span>直接调用生成模型难以精准编辑并保持源内容与时间一致</div><div class="fact"><span>解决方案</span>以编码智能体为中心，接入源视频观测引导的编辑执行、跟踪资产/任务/上下文的持久状态、含视觉与时间线偏移核验的互补评估，并可交错调用修正策略</div><div class="fact"><span>主要结果</span>CoVEBench/IVEBench 上 Codex 使两 Seedance 后端平均编辑分数提升11~16分，完整配置消融最佳</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.36125v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.36125v1" target="_blank" rel="noreferrer">PDF</a>Zhaoxi Zhang, Jiangtao Wu, Wenhan Yu, Hao Liang, Zishan Shu, Weikang Li, Yunfang Wu · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>Instruction-driven video editing requires models to make requested changes while preserving relevant source content and temporal consistency. We introduce VE-Coder, a video-editing harness that places a general-purpose coding agent at the center of an adaptive workflow combining video-generation models with task-specific programs. VE-Coder integrates three capabilities: grounded edit execution, which uses source-video observations to guide generation and code; persistent editing state, which tracks asset histories, generation jobs, and searchable task context; and complementary output assessment, which combines visual inspection with checks of delivery requirements and content preservation, including segments shifted along the timeline. The agent can interleave these capabilities to select and revise editing strategies without following a fixed tool sequence. Experiments on CoVEBench and IVEBench, using two Seedance backends and two coding agents, show that VE-Coder improves average editing scores over direct model invocation. With Codex, it raises the average scores by 11~16 points across the two benchmarks and backends. Component ablations favor the full configuration, while behavioral analyses show how the agent combines prompt refinement, generation, code-based editing, compositing, and review. VE-Coder demonstrates that coding agent can play a central role in video editing, inspiring more agentic methods in this field.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.36107 social deduction games for llm social skills improvement 用于提升 llm 社交技能的社交推理游戏 kaikai li bingbing xu nuoyan lyu yu zhao bin xie rongxin chen jiatang luo huawei shen large language models are increasingly deployed as interactive agents, yet their social ability remains limited: they tend to be overly compliant and struggle with strategic interaction such as negotiation or balanced cooperation. existing approaches rely on large-scale annotated data, reward modeling, or fixed-game reinforcement learning that generalizes poorly across social contexts. we propose a template-based framework that automatically generates programmable social environments for training llm social abilities. a coding agent compiles natural-language game descriptions, together with a single shared pseudo-code template, into executable social games, and a weaker model is trained via grpo with a stronger partner across a mixture of these games. on unseen benchmarks spanning persuasion, coordination, and multi-agent interaction, mixed-environment training improves performance on the unseen tombench persuasion story task, llm-coordination overcooked, and magic, whereas single-game training transfers less consistently. these results demonstrate improved robustness and transferability of social ability. 代码agent rl llm + coding agent harness 社交技能训练 用编码智能体和共享伪代码模板自动生成可执行社交游戏，并在混合环境中用 grpo 训练 llm 作为交互智能体时过度顺从，谈判与均衡合作等策略性社交能力不足 现有方法依赖大规模标注、奖励建模或固定游戏 rl，跨社交情境泛化差 编码智能体将自然语言游戏描述与单一共享伪代码模板编译为可执行社交游戏；用更强伙伴在混合游戏上以 grpo 训练较弱模型 在未见 tombench persuasion story task、llm-coordination overcooked 和 magic 上，混合环境训练优于单游戏训练，迁移更稳定 " data-groups="代码Agent" data-training="RL" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.36107v1" target="_blank" rel="noreferrer">2612.36107</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.36107v1" target="_blank" rel="noreferrer">Social Deduction Games for LLM Social Skills Improvement</a><div class="authors">Kaikai Li, Bingbing Xu, Nuoyan Lyu et al.</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM + coding agent harness</td><td data-label="训练方法"><span class="chip t-RL">RL</span></td><td data-label="应用场景">社交技能训练</td><td data-label="核心创新">用编码智能体和共享伪代码模板自动生成可执行社交游戏，并在混合环境中用 GRPO 训练</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">用于提升 LLM 社交技能的社交推理游戏</div><div class="facts"><div class="fact"><span>核心问题</span>LLM 作为交互智能体时过度顺从，谈判与均衡合作等策略性社交能力不足</div><div class="fact"><span>关键困难</span>现有方法依赖大规模标注、奖励建模或固定游戏 RL，跨社交情境泛化差</div><div class="fact"><span>解决方案</span>编码智能体将自然语言游戏描述与单一共享伪代码模板编译为可执行社交游戏；用更强伙伴在混合游戏上以 GRPO 训练较弱模型</div><div class="fact"><span>主要结果</span>在未见 ToMBench Persuasion Story Task、LLM-Coordination Overcooked 和 MAgIC 上，混合环境训练优于单游戏训练，迁移更稳定</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.36107v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.36107v1" target="_blank" rel="noreferrer">PDF</a>Kaikai Li, Bingbing Xu, Nuoyan Lyu, Yu Zhao, Bin Xie, Rongxin Chen, JiaTang Luo, Huawei Shen · AAAI 2027 · 7 main pages, 5 figures, AAAI 2027 · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>Large language models are increasingly deployed as interactive agents, yet their social ability remains limited: they tend to be overly compliant and struggle with strategic interaction such as negotiation or balanced cooperation. Existing approaches rely on large-scale annotated data, reward modeling, or fixed-game reinforcement learning that generalizes poorly across social contexts. We propose a template-based framework that automatically generates programmable social environments for training LLM social abilities. A coding agent compiles natural-language game descriptions, together with a single shared pseudo-code template, into executable social games, and a weaker model is trained via GRPO with a stronger partner across a mixture of these games. On unseen benchmarks spanning persuasion, coordination, and multi-agent interaction, mixed-environment training improves performance on the unseen ToMBench Persuasion Story Task, LLM-Coordination Overcooked, and MAgIC, whereas single-game training transfers less consistently. These results demonstrate improved robustness and transferability of social ability.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.36092 who is watching now, llm or human? how people supervise ai agents once approval is automated 谁在监督，llm 还是人类？当审批自动化后人们如何监督 ai agent zihan chen di zhu lei nico zheng ai coding agents ask people to approve their actions through permission requests, also called approval prompts, and people approve almost all of them. one vendor calls the result approval fatigue. it now lets a classifier built on a large language model (llm) decide in the person&#x27;s place. a permission request asks whether an action may run. we ask what else developers did with it, and what changes when the decision is automated. we analyze 88,787 tasks and 1,142,417 tool calls from real sessions of claude code, covering the months in which its auto mode arrived. refusals were rare, about 3.5% of inferred requests to edit a file. in 29% of refusals in the default mode the developer typed text. of the 437 typed texts, 64% tell the agent to change its approach, scope or sequence, and 5% mention a danger. read against the session, 88% of these redirecting texts state a requirement the developer had not given before, and 69% choose among options that would have worked. the agent&#x27;s next relevant action followed the text in 86% of cases. developers also typed guidance while approving. where the system did not ask, the same developers almost never refused. the classifier blocks ordinary commands 5.7 times less often than people declined them, and a block carries no new instruction from the developer. among 47 developers who moved from ask-first modes to auto mode, the share of tasks with a refusal fell by 2.3 percentage points from 4.0%. interruptions and feedback on plans show no clear increase, and where the requirements go remains open. in mixed-initiative terms, a permission request is also an occasion to specify the work. evaluations of automated approval and of human oversight of ai agents should measure the opportunities people keep to guide work before it happens. 代码agent 免训练 llm classifier + coding agent ai 编程代理权限审批 将权限请求视为需求指定时机，量化拒绝中的文本指导及自动审批差异 审批提示几乎总被放行，llm 分类器替代人工决定后，开发者还能否在行动前指导工作不明 拒绝罕见，自动分类器拦截普通命令比人少 5.7 倍，阻断不携带新指令，需求可能丢失 分析 claude code 88,787 个任务、1,142,417 次工具调用，比较默认与自动模式，编码拒绝及批准时输入文本 拒绝约3.5%；拒绝中29%含文本，64%改方法/范围/顺序，88%为新需求；分类器拦截少5.7倍；转自动后拒绝任务占比降2.3个百分点（4.0%） 需求去向仍开放；自动审批与人类监督评测应衡量事前指导机会" data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.36092v1" target="_blank" rel="noreferrer">2612.36092</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.36092v1" target="_blank" rel="noreferrer">Who Is Watching Now, LLM or Human? How People Supervise AI Agents Once Approval Is Automated</a><div class="authors">Zihan Chen, Di Zhu, Lei Nico Zheng</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM classifier + coding agent</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">AI 编程代理权限审批</td><td data-label="核心创新">将权限请求视为需求指定时机，量化拒绝中的文本指导及自动审批差异</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">谁在监督，LLM 还是人类？当审批自动化后人们如何监督 AI Agent</div><div class="facts"><div class="fact"><span>核心问题</span>审批提示几乎总被放行，LLM 分类器替代人工决定后，开发者还能否在行动前指导工作不明</div><div class="fact"><span>关键困难</span>拒绝罕见，自动分类器拦截普通命令比人少 5.7 倍，阻断不携带新指令，需求可能丢失</div><div class="fact"><span>解决方案</span>分析 Claude Code 88,787 个任务、1,142,417 次工具调用，比较默认与自动模式，编码拒绝及批准时输入文本</div><div class="fact"><span>主要结果</span>拒绝约3.5%；拒绝中29%含文本，64%改方法/范围/顺序，88%为新需求；分类器拦截少5.7倍；转自动后拒绝任务占比降2.3个百分点（4.0%）</div><div class="fact"><span>未来方向</span>需求去向仍开放；自动审批与人类监督评测应衡量事前指导机会</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.36092v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.36092v1" target="_blank" rel="noreferrer">PDF</a>Zihan Chen, Di Zhu, Lei Nico Zheng · Working paper. 27 pages, 7 figures, 11 tables · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>AI coding agents ask people to approve their actions through permission requests, also called approval prompts, and people approve almost all of them. One vendor calls the result approval fatigue. It now lets a classifier built on a large language model (LLM) decide in the person&#x27;s place. A permission request asks whether an action may run. We ask what else developers did with it, and what changes when the decision is automated. We analyze 88,787 tasks and 1,142,417 tool calls from real sessions of Claude Code, covering the months in which its auto mode arrived. Refusals were rare, about 3.5% of inferred requests to edit a file. In 29% of refusals in the default mode the developer typed text. Of the 437 typed texts, 64% tell the agent to change its approach, scope or sequence, and 5% mention a danger. Read against the session, 88% of these redirecting texts state a requirement the developer had not given before, and 69% choose among options that would have worked. The agent&#x27;s next relevant action followed the text in 86% of cases. Developers also typed guidance while approving. Where the system did not ask, the same developers almost never refused. The classifier blocks ordinary commands 5.7 times less often than people declined them, and a block carries no new instruction from the developer. Among 47 developers who moved from ask-first modes to auto mode, the share of tasks with a refusal fell by 2.3 percentage points from 4.0%. Interruptions and feedback on plans show no clear increase, and where the requirements go remains open. In mixed-initiative terms, a permission request is also an occasion to specify the work. Evaluations of automated approval and of human oversight of AI agents should measure the opportunities people keep to guide work before it happens.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.35818 deft: a metamodel for agentic skills deft：面向 agentic skills 的元模型 quim motger marc oriol xavier franch agent skills package software engineering activities, such as specifying requirements or testing, as folders of natural-language instructions that coding agents load on demand. the open specification leaves skills unrelated, so organizations reuse them by copying and chain them in prose. they cannot govern which parts of a procedure a variant may change, which skills may be combined, or what each step must deliver. software engineering addressed similar problems in code and processes with models that can be checked before execution. we present deft, a metamodel for agent skills with two dimensions. specialization organizes skills in typed hierarchies whose sections are final, abstract or default, as in the template method pattern. composition chains skills in workflows whose edges carry typed artifacts and contracts. skill families narrow their inputs, so both dimensions must be checked together. we implement a checker and a generator of standard skill.md files and apply them to a requirements-to-test workflow built on public skills. we evaluate functional correctness, functional completeness and maintainability. the checker rejects all 311 seeded faults, deft covers 12 of 14 structuring conventions from practice, and rebuilds public skills with 20% fewer tokens to maintain. we envision that deft lets practitioners reuse and check skill libraries as they do code, before any agent executes a skill. 代码agent 免训练 agent skill metamodel + checker 需求到测试的技能编排 以类型化特化层次（final/abstract/default 分区）加带类型化物与契约的组合工作流边，两维度联合约束技能库 开放规范下 agent skills 彼此无关联，只能复制复用、用自然语言散文串联，无法治理变体可改动范围、可组合性与每步交付物 缺乏可在执行前检查的模型，特化与组合两维度相互牵制（技能族会收窄输入），静态检查难以同时满足 deft 元模型：特化按模板方法模式组织类型化层次，节为 final/abstract/default；组合用携带类型化产物与契约的边串联成工作流；实现联合 checker 与标准 skill.md 生成器 checker 拒绝全部 311 个注入故障；覆盖实践中 14 条结构约定中的 12 条；重建公开技能后可维护 token 减少 20% " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.35818v1" target="_blank" rel="noreferrer">2612.35818</a><span class="date">2026-12-21</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.35818v1" target="_blank" rel="noreferrer">DEFT: a Metamodel for Agentic Skills</a><div class="authors">Quim Motger, Marc Oriol, Xavier Franch</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">Agent skill metamodel + checker</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">需求到测试的技能编排</td><td data-label="核心创新">以类型化特化层次（final/abstract/default 分区）加带类型化物与契约的组合工作流边，两维度联合约束技能库</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">DEFT：面向 Agentic Skills 的元模型</div><div class="facts"><div class="fact"><span>核心问题</span>开放规范下 agent skills 彼此无关联，只能复制复用、用自然语言散文串联，无法治理变体可改动范围、可组合性与每步交付物</div><div class="fact"><span>关键困难</span>缺乏可在执行前检查的模型，特化与组合两维度相互牵制（技能族会收窄输入），静态检查难以同时满足</div><div class="fact"><span>解决方案</span>DEFT 元模型：特化按模板方法模式组织类型化层次，节为 final/abstract/default；组合用携带类型化产物与契约的边串联成工作流；实现联合 checker 与标准 SKILL.md 生成器</div><div class="fact"><span>主要结果</span>checker 拒绝全部 311 个注入故障；覆盖实践中 14 条结构约定中的 12 条；重建公开技能后可维护 token 减少 20%</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.35818v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.35818v1" target="_blank" rel="noreferrer">PDF</a>Quim Motger, Marc Oriol, Xavier Franch · Accepted at NIER@ICSE 2027 · First 2026-12-21 · Latest 2026-12-21</div><details class="abs"><summary>Abstract</summary><div>Agent skills package software engineering activities, such as specifying requirements or testing, as folders of natural-language instructions that coding agents load on demand. The open specification leaves skills unrelated, so organizations reuse them by copying and chain them in prose. They cannot govern which parts of a procedure a variant may change, which skills may be combined, or what each step must deliver. Software engineering addressed similar problems in code and processes with models that can be checked before execution. We present DEFT, a metamodel for agent skills with two dimensions. Specialization organizes skills in typed hierarchies whose sections are final, abstract or default, as in the template method pattern. Composition chains skills in workflows whose edges carry typed artifacts and contracts. Skill families narrow their inputs, so both dimensions must be checked together. We implement a checker and a generator of standard SKILL.md files and apply them to a requirements-to-test workflow built on public skills. We evaluate functional correctness, functional completeness and maintainability. The checker rejects all 311 seeded faults, DEFT covers 12 of 14 structuring conventions from practice, and rebuilds public skills with 20% fewer tokens to maintain. We envision that DEFT lets practitioners reuse and check skill libraries as they do code, before any agent executes a skill.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.35756 demandkv: learned sparse attention with tiered kv caching for llm serving demandkv：面向 llm 服务的分层 kv 缓存学习式稀疏注意力 chao fei panos kalnis multi-turn llm applications such as coding agents, tool-use workflows, and document assistants accumulate large key-value (kv) caches that routinely overflow gpu hbm. offloading full kv histories to host dram provides ample capacity, but dense attention stalls on much slower pcie links. sparse attention can decouple active bf16 kv residency and pcie traffic from context length, yet existing sparse methods lose accuracy on real multi-turn, coding, and agent tasks. we present demandkv, a serving system that unites learned sparse attention on frozen weights with demand-paged host-gpu kv caching. demandkv retains the complete kv history in host dram and keeps only a compact 68 b per-kv-head routing index per token in gpu hbm (6.6%-13.3% of bf16 kv). to preserve full accuracy without fine-tuning the model, the router models token meaning apart from relative position, allocates larger budgets to sensitive layers, and restores unselected background tokens using a running value mean. as adjacent decode steps reuse most active tokens, a small hbm hot cache serves most reads locally; gpu kernels fetch the few missed pages directly from host dram in parallel with compute, and reuse existing host prefixes in place without bulk hbm reloads. on 4x h200 gpus across 27b to 109b hybrid, moe, and dense models, demandkv matches full-kv macro-average accuracy across all five benchmarks, lifts slo-compliant request capacity by up to 1.81x over hbm-only engines, and delivers 1.23x-3.39x higher goodput than sglang-hicache (4.4x-36.4x over vllm-offload). 代码agent 免训练 llm serving system 多轮 llm 推理服务 冻结权重学习式稀疏注意力与按需分页分层 kv 缓存结合 多轮与智能体应用会累积大规模 kv 缓存并超出 gpu hbm，而把完整 kv 历史卸载到主机 dram 后，密集注意力会受限于缓慢的 pcie 传输。 现有稀疏注意力在真实多轮、编程与智能体任务上精度下降；把完整 kv 卸载到主机 dram 后，密集注意力又会被慢速 pcie 链路限制。 完整 kv 历史驻留主机 dram，gpu 仅存每 kv 头 68b 路由索引；路由受语义和相对位置影响，并对敏感层分配更大预算，用运行均值补回未选 token；hbm 热缓存命中多数读取，缺失页与计算并行从主机 dram 取。 在 4x h200 上测试 27b 到 109b 的混合、moe 与稠密模型时，五基准宏平均精度与 full-kv 持平，slo 容量最高提升 1.81x，goodput 超过 sglang-hicache 1.23x-3.39x " data-groups="代码Agent" data-training="免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.35756v1" target="_blank" rel="noreferrer">2612.35756</a><span class="date">2026-12-21</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.35756v1" target="_blank" rel="noreferrer">DemandKV: Learned Sparse Attention with Tiered KV Caching for LLM Serving</a><div class="authors">Chao Fei, Panos Kalnis</div></td><td data-label="方向"><span class=chip>代码Agent</span></td><td data-label="模型架构">LLM serving system</td><td data-label="训练方法"><span class="chip t-免训练">免训练</span></td><td data-label="应用场景">多轮 LLM 推理服务</td><td data-label="核心创新">冻结权重学习式稀疏注意力与按需分页分层 KV 缓存结合</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">DemandKV：面向 LLM 服务的分层 KV 缓存学习式稀疏注意力</div><div class="facts"><div class="fact"><span>核心问题</span>多轮与智能体应用会累积大规模 KV 缓存并超出 GPU HBM，而把完整 KV 历史卸载到主机 DRAM 后，密集注意力会受限于缓慢的 PCIe 传输。</div><div class="fact"><span>关键困难</span>现有稀疏注意力在真实多轮、编程与智能体任务上精度下降；把完整 KV 卸载到主机 DRAM 后，密集注意力又会被慢速 PCIe 链路限制。</div><div class="fact"><span>解决方案</span>完整 KV 历史驻留主机 DRAM，GPU 仅存每 KV 头 68B 路由索引；路由受语义和相对位置影响，并对敏感层分配更大预算，用运行均值补回未选 token；HBM 热缓存命中多数读取，缺失页与计算并行从主机 DRAM 取。</div><div class="fact"><span>主要结果</span>在 4x H200 上测试 27B 到 109B 的混合、MoE 与稠密模型时，五基准宏平均精度与 Full-KV 持平，SLO 容量最高提升 1.81x，goodput 超过 SGLang-HiCache 1.23x-3.39x</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.35756v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.35756v1" target="_blank" rel="noreferrer">PDF</a>Chao Fei, Panos Kalnis · First 2026-12-21 · Latest 2026-12-21</div><details class="abs"><summary>Abstract</summary><div>Multi-turn LLM applications such as coding agents, tool-use workflows, and document assistants accumulate large key-value (KV) caches that routinely overflow GPU HBM. Offloading full KV histories to host DRAM provides ample capacity, but dense attention stalls on much slower PCIe links. Sparse attention can decouple active BF16 KV residency and PCIe traffic from context length, yet existing sparse methods lose accuracy on real multi-turn, coding, and agent tasks. We present DemandKV, a serving system that unites learned sparse attention on frozen weights with demand-paged host-GPU KV caching. DemandKV retains the complete KV history in host DRAM and keeps only a compact 68 B per-KV-head routing index per token in GPU HBM (6.6%-13.3% of BF16 KV). To preserve full accuracy without fine-tuning the model, the router models token meaning apart from relative position, allocates larger budgets to sensitive layers, and restores unselected background tokens using a running value mean. As adjacent decode steps reuse most active tokens, a small HBM hot cache serves most reads locally; GPU kernels fetch the few missed pages directly from host DRAM in parallel with compute, and reuse existing host prefixes in place without bulk HBM reloads. On 4x H200 GPUs across 27B to 109B hybrid, MoE, and dense models, DemandKV matches Full-KV macro-average accuracy across all five benchmarks, lifts SLO-compliant request capacity by up to 1.81x over HBM-only engines, and delivers 1.23x-3.39x higher goodput than SGLang-HiCache (4.4x-36.4x over vLLM-Offload).</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.36829 generate multiple actions, execute one: experience-guided action selection for llm agent reinforcement learning 生成多个动作，执行一个：面向 llm 智能体强化学习的经验引导动作选择 jiaxin guo haosen dong chenxu zhang muyang yan run liu xielyu ni xin peng xiaoming wu zhen dong group-in-group policy optimization (gigpo) improves credit assignment in reinforcement learning for llm agents by comparing the returns of actions already executed at the same state. comparing more candidate actions could improve action selection and provide additional learning signals. however, directly obtaining terminal feedback for each candidate requires completing a separate downstream trajectory, which involves many additional environment interactions. to avoid this cost, we introduce experience-guided action selection (egas), a method that uses an experience pool of historical state-action outcomes to guide both action selection and policy learning. at the state, egas uses the experience pool to estimate whether an alternative action could be more likely to lead to task success than the initially generated action. when this is the case, egas generates additional candidates from the current policy and selects the action with the highest estimated probability of success among the initial action and candidates with sufficient historical support. only the selected action is executed. egas then uses the experience pool to construct pairwise preferences between the selected action and unexecuted candidates. an auxiliary objective incorporates these preferences into the base rl objective, enabling auxiliary learning from candidates not executed at the current decision. egas improves held-out task success over gigpo by 1.7-7.9 percentage points across alfworld, webshop, and sokoban. it also reaches gigpo&#x27;s best-observed performance while using 7.3-25.0% fewer completed training trajectories. these results demonstrate that comparing and learning from more actions need not require executing more trajectories. agentic rl rl 偏好优化 llm agent rl llm 智能体决策 用历史经验池估计候选动作的成功概率，并为未执行候选构造成对偏好辅助学习。 gigpo 通过比较同一状态下已执行动作的回报来改进信用分配，但增加候选动作会带来高昂的环境交互成本。 如果要把每个候选动作的最终结果反馈都拿到，就需要单独跑完整条轨迹，交互成本高，因此难以直接比较未执行的动作。 经验池估计替代动作的成功概率；必要时由当前策略生成候选，并选择历史支持充分且成功概率最高者执行；再为已选动作与未执行候选构造成对偏好，作为辅助目标加入基础 rl 目标。 在 alfworld、webshop、sokoban 上，留出任务的成功率较 gigpo 提升 1.7–7.9 个百分点；达到 gigpo 最佳观测性能时，完成的训练轨迹减少 7.3–25.0%。 " data-groups="Agentic RL" data-training="RL|偏好优化" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.36829v1" target="_blank" rel="noreferrer">2612.36829</a><span class="date">2026-12-22</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.36829v1" target="_blank" rel="noreferrer">Generate Multiple Actions, Execute One: Experience-Guided Action Selection for LLM Agent Reinforcement Learning</a><div class="authors">Jiaxin Guo, Haosen Dong, Chenxu Zhang et al.</div></td><td data-label="方向"><span class=chip>Agentic RL</span></td><td data-label="模型架构">LLM agent RL</td><td data-label="训练方法"><span class="chip t-RL">RL</span> <span class="chip t-偏好优化">偏好优化</span></td><td data-label="应用场景">LLM 智能体决策</td><td data-label="核心创新">用历史经验池估计候选动作的成功概率，并为未执行候选构造成对偏好辅助学习。</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">生成多个动作，执行一个：面向 LLM 智能体强化学习的经验引导动作选择</div><div class="facts"><div class="fact"><span>核心问题</span>GiGPO 通过比较同一状态下已执行动作的回报来改进信用分配，但增加候选动作会带来高昂的环境交互成本。</div><div class="fact"><span>关键困难</span>如果要把每个候选动作的最终结果反馈都拿到，就需要单独跑完整条轨迹，交互成本高，因此难以直接比较未执行的动作。</div><div class="fact"><span>解决方案</span>经验池估计替代动作的成功概率；必要时由当前策略生成候选，并选择历史支持充分且成功概率最高者执行；再为已选动作与未执行候选构造成对偏好，作为辅助目标加入基础 RL 目标。</div><div class="fact"><span>主要结果</span>在 ALFWorld、WebShop、Sokoban 上，留出任务的成功率较 GiGPO 提升 1.7–7.9 个百分点；达到 GiGPO 最佳观测性能时，完成的训练轨迹减少 7.3–25.0%。</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.36829v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.36829v1" target="_blank" rel="noreferrer">PDF</a>Jiaxin Guo, Haosen Dong, Chenxu Zhang, Muyang Yan, Run Liu, Xielyu Ni, Xin Peng, Xiaoming Wu, Zhen Dong · ICLR 2027 · Accepted at ICLR 2027 · First 2026-12-22 · Latest 2026-12-22</div><details class="abs"><summary>Abstract</summary><div>Group-in-Group Policy Optimization (GiGPO) improves credit assignment in reinforcement learning for LLM agents by comparing the returns of actions already executed at the same state. Comparing more candidate actions could improve action selection and provide additional learning signals. However, directly obtaining terminal feedback for each candidate requires completing a separate downstream trajectory, which involves many additional environment interactions. To avoid this cost, we introduce Experience-Guided Action Selection (EGAS), a method that uses an experience pool of historical state-action outcomes to guide both action selection and policy learning. At the state, EGAS uses the experience pool to estimate whether an alternative action could be more likely to lead to task success than the initially generated action. When this is the case, EGAS generates additional candidates from the current policy and selects the action with the highest estimated probability of success among the initial action and candidates with sufficient historical support. Only the selected action is executed. EGAS then uses the experience pool to construct pairwise preferences between the selected action and unexecuted candidates. An auxiliary objective incorporates these preferences into the base RL objective, enabling auxiliary learning from candidates not executed at the current decision. EGAS improves held-out task success over GiGPO by 1.7-7.9 percentage points across ALFWorld, WebShop, and Sokoban. It also reaches GiGPO&#x27;s best-observed performance while using 7.3-25.0% fewer completed training trajectories. These results demonstrate that comparing and learning from more actions need not require executing more trajectories.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.35837 marvel: safe and resilient multi-agent reinforcement learning under actuator-side attacks marvel：执行器侧攻击下安全且具韧性的多智能体强化学习 keshawn smith mohamadamin rajabinezhad shan zuo multi-agent reinforcement learning (marl) enables cooperative decision-making in connected autonomous vehicles (cavs), yet ensuring safety under actuator-side corruptions remains challenging. while recent advances in safe reinforcement learning integrate control barrier function (cbf)-based safety filtering and reward shaping to encourage policies to internalize safety constraints, extending this paradigm to address resilience against actuator-side attacks remains largely unexplored. we propose marvel, a unified framework for resilience-aware cooperative learning and control that integrates attack-resilient control barrier functions (ar-cbfs) into marl training. marvel combines attack-resilient safety filtering with resilience-aware reward shaping to minimize corrective interventions and preserve future maneuver feasibility, encouraging policies to internalize both safety and resilience objectives. preliminary carla highway experiments using only a nominal cbf-qp at runtime suggest that marvel reduces collision rates under attack from 18% to 4% and recovery time by 65% compared with filter-only training, while reducing training-time filter interventions from 28.4% to 11.3%. physical validation on cooperative f1tenth vehicles is planned. agentic rl rl multi-agent rl + cbf filter 网联车协同安全控制 将攻击弹性cbf安全滤波与弹性奖励塑形集成到marl训练，使策略内化安全与韧性目标 网联自动驾驶车辆协同决策中，执行器侧损坏或攻击下的安全保障与韧性仍具挑战。 现有安全rl用cbf滤波与奖励塑形促使策略内化安全约束，但面向执行器侧攻击的韧性扩展基本未探索。 marvel将攻击弹性控制屏障函数ar-cbf集成到marl训练，结合攻击弹性安全滤波与韧性感知奖励塑形，减少纠正干预并保持后续机动可行性。 carla高速实验仅用名义cbf-qp运行时，攻击下碰撞率18%降至4%，恢复时间降65%，训练期滤波干预28.4%降至11.3%（对比仅滤波训练）。 计划在协同f1tenth实车上进行物理验证。" data-groups="Agentic RL" data-training="RL" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.35837v1" target="_blank" rel="noreferrer">2612.35837</a><span class="date">2026-12-21</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.35837v1" target="_blank" rel="noreferrer">MARVEL: Safe and Resilient Multi-Agent Reinforcement Learning under Actuator-Side Attacks</a><div class="authors">Keshawn Smith, Mohamadamin Rajabinezhad, Shan Zuo</div></td><td data-label="方向"><span class=chip>Agentic RL</span></td><td data-label="模型架构">Multi-agent RL + CBF filter</td><td data-label="训练方法"><span class="chip t-RL">RL</span></td><td data-label="应用场景">网联车协同安全控制</td><td data-label="核心创新">将攻击弹性CBF安全滤波与弹性奖励塑形集成到MARL训练，使策略内化安全与韧性目标</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">MARVEL：执行器侧攻击下安全且具韧性的多智能体强化学习</div><div class="facts"><div class="fact"><span>核心问题</span>网联自动驾驶车辆协同决策中，执行器侧损坏或攻击下的安全保障与韧性仍具挑战。</div><div class="fact"><span>关键困难</span>现有安全RL用CBF滤波与奖励塑形促使策略内化安全约束，但面向执行器侧攻击的韧性扩展基本未探索。</div><div class="fact"><span>解决方案</span>MARVEL将攻击弹性控制屏障函数AR-CBF集成到MARL训练，结合攻击弹性安全滤波与韧性感知奖励塑形，减少纠正干预并保持后续机动可行性。</div><div class="fact"><span>主要结果</span>CARLA高速实验仅用名义CBF-QP运行时，攻击下碰撞率18%降至4%，恢复时间降65%，训练期滤波干预28.4%降至11.3%（对比仅滤波训练）。</div><div class="fact"><span>未来方向</span>计划在协同F1TENTH实车上进行物理验证。</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.35837v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.35837v1" target="_blank" rel="noreferrer">PDF</a>Keshawn Smith, Mohamadamin Rajabinezhad, Shan Zuo · 6 pages, 2 figures · First 2026-12-21 · Latest 2026-12-21</div><details class="abs"><summary>Abstract</summary><div>Multi-agent reinforcement learning (MARL) enables cooperative decision-making in connected autonomous vehicles (CAVs), yet ensuring safety under actuator-side corruptions remains challenging. While recent advances in safe reinforcement learning integrate control barrier function (CBF)-based safety filtering and reward shaping to encourage policies to internalize safety constraints, extending this paradigm to address resilience against actuator-side attacks remains largely unexplored. We propose MARVEL, a unified framework for resilience-aware cooperative learning and control that integrates attack-resilient control barrier functions (AR-CBFs) into MARL training. MARVEL combines attack-resilient safety filtering with resilience-aware reward shaping to minimize corrective interventions and preserve future maneuver feasibility, encouraging policies to internalize both safety and resilience objectives. Preliminary CARLA highway experiments using only a nominal CBF-QP at runtime suggest that MARVEL reduces collision rates under attack from 18% to 4% and recovery time by 65% compared with filter-only training, while reducing training-time filter interventions from 28.4% to 11.3%. Physical validation on cooperative F1TENTH vehicles is planned.</div></details></td></tr><tr class="paper-row" onclick="__toggleRow(event, this)" data-search="2612.35807 counterfactual ground truth for credit assignment in agent trajectories 智能体轨迹中信用分配的反事实真值 michael glass shankar subramanian gaetano rossiello kavitha srinivas michael katz how can we tell whether a method that assigns credit to the individual steps of an agent trajectory is assigning it correctly? credit assignment is central to reinforcement learning for llm agents, yet the credit signals in use, from llm judges to outcome-conditioned likelihood ratios, are validated only indirectly through downstream task success. we construct counterfactual ground truth for real tool-using agents: a recorded trajectory is replayed at the boundary between the agent harness and the language model, branched after a chosen step, and continued live by the same policy, so the empirical success rate of the continuations estimates the value of the state after that step and the difference between consecutive steps estimates the advantage of the action taken. we release creditbench, a component-level evaluation of credit assignment methods. it comprises 980 trajectories over three benchmarks of data analysis, data-lake question answering and spreadsheet manipulation, with value, advantage and cost labels on 2,589 steps and confidence intervals. we evaluate twelve credit assigners, including nine llm judges, and compare the resulting method ranking with the ranking induced by the human step-correctness labels of agentprocessbench. given the outcome, the best judges recover the sign of a decisive step&#x27;s advantage on 77-79% of the steps they commit to and locate the step that decided the run in 39% of trajectories, but no judge recovers the size of an advantage, and without the outcome sign accuracy falls to chance for most judges. human correctness labels rank the judges like our attribution metrics (kendall 0.6) and unlike our sign-accuracy metric (0.06). human labels are a fair proxy for choosing a culprit finder and a poor one for choosing a training signal. agentic rl 评测基准 免训练 tool-using llm agent 智能体轨迹信用分配评测 在harness与llm边界回放轨迹并分叉续跑，用经验成功率估计状态价值与动作优势。 信用分配信号（llm评委、结果条件似然比）仅通过下游任务成功率间接验证，缺少步骤级真值。 无法直接检验信用信号是否正确，也不知其能否恢复优势大小、在缺少结果时是否仍准确。 在harness与llm边界重放轨迹，于选定步骤后分叉由同一策略实时续跑，以续跑经验成功率估状态价值，相邻步差值得动作优势；构建creditbench（980条轨迹、2589步价值/优势/成本标签）并评测12种信用分配器。 已知结果时最佳评委的优势符号准确率77-79%、决定性步骤定位率39%，但无人恢复优势大小；无结果时多数评委符号准确率降至随机。 摘要未给未来方向；指出现有人类步骤正确性标签是挑选定位器的合理代理，却不适合挑选训练信号。" data-groups="Agentic RL" data-training="评测基准|免训练" data-has-code="false"><td class="pid" data-label="论文编号"><a href="https://arxiv.org/abs/2612.35807v1" target="_blank" rel="noreferrer">2612.35807</a><span class="date">2026-12-21</span></td><td class="ptitle"><span class="caret">▸</span><a href="https://arxiv.org/abs/2612.35807v1" target="_blank" rel="noreferrer">Counterfactual Ground Truth for Credit Assignment in Agent Trajectories</a><div class="authors">Michael Glass, Shankar Subramanian, Gaetano Rossiello et al.</div></td><td data-label="方向"><span class=chip>Agentic RL</span></td><td data-label="模型架构">Tool-using LLM agent</td><td data-label="训练方法"><span class="chip t-评测基准">评测基准</span> <span class="chip t-免训练">免训练</span></td><td data-label="应用场景">智能体轨迹信用分配评测</td><td data-label="核心创新">在harness与LLM边界回放轨迹并分叉续跑，用经验成功率估计状态价值与动作优势。</td><td class="code" data-label="Code"><span class="muted">—</span></td></tr><tr class="detail-row" hidden><td colspan="8"><div class="title-zh">智能体轨迹中信用分配的反事实真值</div><div class="facts"><div class="fact"><span>核心问题</span>信用分配信号（LLM评委、结果条件似然比）仅通过下游任务成功率间接验证，缺少步骤级真值。</div><div class="fact"><span>关键困难</span>无法直接检验信用信号是否正确，也不知其能否恢复优势大小、在缺少结果时是否仍准确。</div><div class="fact"><span>解决方案</span>在harness与LLM边界重放轨迹，于选定步骤后分叉由同一策略实时续跑，以续跑经验成功率估状态价值，相邻步差值得动作优势；构建CreditBench（980条轨迹、2589步价值/优势/成本标签）并评测12种信用分配器。</div><div class="fact"><span>主要结果</span>已知结果时最佳评委的优势符号准确率77-79%、决定性步骤定位率39%，但无人恢复优势大小；无结果时多数评委符号准确率降至随机。</div><div class="fact"><span>未来方向</span>摘要未给未来方向；指出现有人类步骤正确性标签是挑选定位器的合理代理，却不适合挑选训练信号。</div></div><div class="meta"><a href="https://arxiv.org/abs/2612.35807v1" target="_blank" rel="noreferrer">Abs</a><a href="https://arxiv.org/pdf/2612.35807v1" target="_blank" rel="noreferrer">PDF</a>Michael Glass, Shankar Subramanian, Gaetano Rossiello, Kavitha Srinivas, Michael Katz · First 2026-12-21 · Latest 2026-12-21</div><details class="abs"><summary>Abstract</summary><div>How can we tell whether a method that assigns credit to the individual steps of an agent trajectory is assigning it correctly? Credit assignment is central to reinforcement learning for LLM agents, yet the credit signals in use, from LLM judges to outcome-conditioned likelihood ratios, are validated only indirectly through downstream task success. We construct counterfactual ground truth for real tool-using agents: a recorded trajectory is replayed at the boundary between the agent harness and the language model, branched after a chosen step, and continued live by the same policy, so the empirical success rate of the continuations estimates the value of the state after that step and the difference between consecutive steps estimates the advantage of the action taken. We release CreditBench, a component-level evaluation of credit assignment methods. It comprises 980 trajectories over three benchmarks of data analysis, data-lake question answering and spreadsheet manipulation, with value, advantage and cost labels on 2,589 steps and confidence intervals. We evaluate twelve credit assigners, including nine LLM judges, and compare the resulting method ranking with the ranking induced by the human step-correctness labels of AgentProcessBench. Given the outcome, the best judges recover the sign of a decisive step&#x27;s advantage on 77-79% of the steps they commit to and locate the step that decided the run in 39% of trajectories, but no judge recovers the size of an advantage, and without the outcome sign accuracy falls to chance for most judges. Human correctness labels rank the judges like our attribution metrics (Kendall 0.6) and unlike our sign-accuracy metric (0.06). Human labels are a fair proxy for choosing a culprit finder and a poor one for choosing a training signal.</div></details></td></tr></tbody></table></div>
+    <details class="history"><summary>History</summary><div class="history-list"><a href="20261223_0739.html">20261223_0739</a>
+<a href="20261222_0909.html">20261222_0909</a>
+<a href="20261221_0603.html">20261221_0603</a>
+<a href="20261220_0549.html">20261220_0549</a>
+<a href="20261219_0635.html">20261219_0635</a>
+<a href="20261218_0638.html">20261218_0638</a>
+<a href="20261217_0843.html">20261217_0843</a>
+<a href="20261216_1653.html">20261216_1653</a>
+<a href="20261215_2232.html">20261215_2232</a>
+<a href="20261214_1625.html">20261214_1625</a>
+<a href="20261213_1550.html">20261213_1550</a>
+<a href="20261212_1800.html">20261212_1800</a>
+<a href="20261211_1732.html">20261211_1732</a>
+<a href="20261210_1601.html">20261210_1601</a>
+<a href="20261209_1159.html">20261209_1159</a>
+<a href="20261208_1420.html">20261208_1420</a>
+<a href="20261207_0851.html">20261207_0851</a>
+<a href="20261206_0842.html">20261206_0842</a>
+<a href="20261205_0929.html">20261205_0929</a>
+<a href="20261204_0403.html">20261204_0403</a>
+<a href="20261202_2323.html">20261202_2323</a>
+<a href="20261201_1648.html">20261201_1648</a>
+<a href="20261130_0902.html">20261130_0902</a>
+<a href="20261129_0811.html">20261129_0811</a>
+<a href="20261128_0945.html">20261128_0945</a>
+<a href="20261126_1001.html">20261126_1001</a>
+<a href="20261125_1054.html">20261125_1054</a>
+<a href="20261124_1217.html">20261124_1217</a>
+<a href="20261123_0758.html">20261123_0758</a>
+<a href="20261122_0744.html">20261122_0744</a>
+<a href="20261121_0832.html">20261121_0832</a>
+<a href="20261120_0903.html">20261120_0903</a>
+<a href="20261119_0856.html">20261119_0856</a>
+<a href="20261118_0931.html">20261118_0931</a>
+<a href="20261117_1034.html">20261117_1034</a>
+<a href="20261106_0759.html">20261106_0759</a>
+<a href="20261105_1720.html">20261105_1720</a>
+<a href="20261102_0632.html">20261102_0632</a>
+<a href="20261101_0606.html">20261101_0606</a>
+<a href="20261031_0645.html">20261031_0645</a>
+<a href="20261030_2201.html">20261030_2201</a>
+<a href="20261030_2151.html">20261030_2151</a>
+<a href="20261030_2130.html">20261030_2130</a>
+<a href="20261030_0704.html">20261030_0704</a>
+<a href="20261029_0656.html">20261029_0656</a>
+<a href="20261028_0648.html">20261028_0648</a>
+<a href="20261027_0659.html">20261027_0659</a>
+<a href="20261026_0525.html">20261026_0525</a>
+<a href="20261025_0522.html">20261025_0522</a>
+<a href="20261024_0547.html">20261024_0547</a>
+<a href="20261023_0606.html">20261023_0606</a>
+<a href="20261022_0603.html">20261022_0603</a>
+<a href="20261021_0601.html">20261021_0601</a>
+<a href="20261020_0643.html">20261020_0643</a>
+<a href="20261019_0512.html">20261019_0512</a>
+<a href="20261018_0511.html">20261018_0511</a>
+<a href="20261017_0552.html">20261017_0552</a>
+<a href="20261016_0554.html">20261016_0554</a>
+<a href="20261015_0600.html">20261015_0600</a>
+<a href="20261014_0711.html">20261014_0711</a>
+<a href="20261013_0912.html">20261013_0912</a>
+<a href="20261012_0637.html">20261012_0637</a>
+<a href="20261011_0608.html">20261011_0608</a>
+<a href="20261010_0700.html">20261010_0700</a>
+<a href="20261009_0737.html">20261009_0737</a>
+<a href="20261008_0725.html">20261008_0725</a>
+<a href="20261007_0651.html">20261007_0651</a>
+<a href="20261006_0832.html">20261006_0832</a>
+<a href="20261005_0608.html">20261005_0608</a>
+<a href="20261004_0557.html">20261004_0557</a>
+<a href="20261003_0656.html">20261003_0656</a>
+<a href="20261002_0658.html">20261002_0658</a>
+<a href="20261001_0646.html">20261001_0646</a>
+<a href="20260930_1209.html">20260930_1209</a>
+<a href="20260930_1005.html">20260930_1005</a>
+<a href="20260930_0656.html">20260930_0656</a>
+<a href="20260929_0737.html">20260929_0737</a>
+<a href="20260928_0546.html">20260928_0546</a>
+<a href="20260927_0552.html">20260927_0552</a>
+<a href="20260926_0604.html">20260926_0604</a>
+<a href="20260925_0600.html">20260925_0600</a>
+<a href="20260924_1505.html">20260924_1505</a>
+<a href="20260924_1308.html">20260924_1308</a>
+<a href="20260924_1112.html">20260924_1112</a>
+<a href="20260924_0601.html">20260924_0601</a>
+<a href="20260923_1530.html">20260923_1530</a>
+<a href="20260923_1508.html">20260923_1508</a>
+<a href="20260923_0559.html">20260923_0559</a>
+<a href="20260923_0546.html">20260923_0546</a>
+<a href="20260922_0634.html">20260922_0634</a>
+<a href="20260922_0624.html">20260922_0624</a>
+<a href="20260921_0526.html">20260921_0526</a>
+<a href="20260921_0509.html">20260921_0509</a>
+<a href="20260920_0525.html">20260920_0525</a>
+<a href="20260920_0514.html">20260920_0514</a>
+<a href="20260919_0536.html">20260919_0536</a>
+<a href="20260919_0523.html">20260919_0523</a>
+<a href="20260918_0605.html">20260918_0605</a>
+<a href="20260918_0553.html">20260918_0553</a>
+<a href="20260917_0604.html">20260917_0604</a>
+<a href="20260916_0606.html">20260916_0606</a>
+<a href="20260916_0554.html">20260916_0554</a>
+<a href="20260915_0627.html">20260915_0627</a>
+<a href="20260915_0618.html">20260915_0618</a>
+<a href="20260913_0522.html">20260913_0522</a>
+<a href="20260913_0510.html">20260913_0510</a>
+<a href="20260912_0541.html">20260912_0541</a>
+<a href="20260912_0530.html">20260912_0530</a>
+<a href="20260911_0534.html">20260911_0534</a>
+<a href="20260911_0521.html">20260911_0521</a>
+<a href="20260910_0539.html">20260910_0539</a>
+<a href="20260910_0528.html">20260910_0528</a>
+<a href="20260909_0547.html">20260909_0547</a>
+<a href="20260909_0533.html">20260909_0533</a>
+<a href="20260908_0559.html">20260908_0559</a>
+<a href="20260908_0553.html">20260908_0553</a>
+<a href="20260907_0513.html">20260907_0513</a>
+<a href="20260907_0500.html">20260907_0500</a>
+<a href="20260906_0507.html">20260906_0507</a>
+<a href="20260906_0453.html">20260906_0453</a>
+<a href="20260905_0523.html">20260905_0523</a>
+<a href="20260905_0512.html">20260905_0512</a>
+<a href="20260904_0540.html">20260904_0540</a>
+<a href="20260904_0533.html">20260904_0533</a>
+<a href="20260903_0545.html">20260903_0545</a>
+<a href="20260903_0530.html">20260903_0530</a>
+<a href="20260902_0544.html">20260902_0544</a>
+<a href="20260902_0533.html">20260902_0533</a>
+<a href="20260901_0712.html">20260901_0712</a>
+<a href="20260901_0706.html">20260901_0706</a>
+<a href="20260831_0555.html">20260831_0555</a>
+<a href="20260831_0548.html">20260831_0548</a>
+<a href="20260830_0540.html">20260830_0540</a>
+<a href="20260830_0528.html">20260830_0528</a>
+<a href="20260829_1004.html">20260829_1004</a>
+<a href="20260829_0959.html">20260829_0959</a>
+<a href="20260828_1134.html">20260828_1134</a>
+<a href="20260828_1025.html">20260828_1025</a>
+<a href="20260827_0547.html">20260827_0547</a>
+<a href="20260827_0533.html">20260827_0533</a>
+<a href="20260826_0339.html">20260826_0339</a>
+<a href="20260826_0326.html">20260826_0326</a>
+<a href="20260825_0337.html">20260825_0337</a>
+<a href="20260825_0324.html">20260825_0324</a>
+<a href="20260824_0329.html">20260824_0329</a>
+<a href="20260824_0318.html">20260824_0318</a>
+<a href="20260823_0330.html">20260823_0330</a>
+<a href="20260823_0319.html">20260823_0319</a>
+<a href="20260822_0332.html">20260822_0332</a>
+<a href="20260822_0322.html">20260822_0322</a>
+<a href="20260821_0338.html">20260821_0338</a>
+<a href="20260821_0326.html">20260821_0326</a>
+<a href="20260820_0343.html">20260820_0343</a>
+<a href="20260820_0335.html">20260820_0335</a>
+<a href="20260819_0338.html">20260819_0338</a>
+<a href="20260819_0324.html">20260819_0324</a>
+<a href="20260818_0335.html">20260818_0335</a>
+<a href="20260818_0323.html">20260818_0323</a>
+<a href="20260817_0328.html">20260817_0328</a>
+<a href="20260816_0328.html">20260816_0328</a>
+<a href="20260816_0318.html">20260816_0318</a>
+<a href="20260815_0352.html">20260815_0352</a>
+<a href="20260815_0344.html">20260815_0344</a>
+<a href="20260814_0359.html">20260814_0359</a>
+<a href="20260814_0354.html">20260814_0354</a>
+<a href="20260813_0403.html">20260813_0403</a>
+<a href="20260813_0359.html">20260813_0359</a>
+<a href="20260812_0404.html">20260812_0404</a>
+<a href="20260812_0358.html">20260812_0358</a>
+<a href="20260811_0357.html">20260811_0357</a>
+<a href="20260811_0352.html">20260811_0352</a>
+<a href="20260810_0341.html">20260810_0341</a>
+<a href="20260810_0329.html">20260810_0329</a>
+<a href="20260809_0338.html">20260809_0338</a>
+<a href="20260809_0325.html">20260809_0325</a>
+<a href="20260808_0356.html">20260808_0356</a>
+<a href="20260808_0348.html">20260808_0348</a>
+<a href="20260807_0844.html">20260807_0844</a>
+<a href="20260807_0838.html">20260807_0838</a>
+<a href="20260806_0437.html">20260806_0437</a>
+<a href="20260806_0422.html">20260806_0422</a>
+<a href="20260805_0439.html">20260805_0439</a>
+<a href="20260805_0422.html">20260805_0422</a>
+<a href="20260804_0437.html">20260804_0437</a>
+<a href="20260804_0423.html">20260804_0423</a>
+<a href="20260803_0416.html">20260803_0416</a>
+<a href="20260802_0414.html">20260802_0414</a>
+<a href="20260802_0408.html">20260802_0408</a>
+<a href="20260801_0426.html">20260801_0426</a>
+<a href="20260801_0416.html">20260801_0416</a>
+<a href="20260731_0421.html">20260731_0421</a>
+<a href="20260731_0413.html">20260731_0413</a>
+<a href="20260730_0416.html">20260730_0416</a>
+<a href="20260730_0410.html">20260730_0410</a>
+<a href="20260729_0413.html">20260729_0413</a>
+<a href="20260728_0417.html">20260728_0417</a>
+<a href="20260727_0416.html">20260727_0416</a>
+<a href="20260727_0411.html">20260727_0411</a>
+<a href="20260726_0414.html">20260726_0414</a>
+<a href="20260726_0409.html">20260726_0409</a>
+<a href="20260725_0432.html">20260725_0432</a>
+<a href="20260725_0415.html">20260725_0415</a>
+<a href="20260724_0419.html">20260724_0419</a>
+<a href="20260724_0410.html">20260724_0410</a>
+<a href="20260723_0418.html">20260723_0418</a>
+<a href="20260723_0415.html">20260723_0415</a>
+<a href="20260722_0423.html">20260722_0423</a>
+<a href="20260722_0418.html">20260722_0418</a>
+<a href="20260721_0427.html">20260721_0427</a>
+<a href="20260721_0418.html">20260721_0418</a>
+<a href="20260720_0411.html">20260720_0411</a>
+<a href="20260720_0406.html">20260720_0406</a>
+<a href="20260719_0407.html">20260719_0407</a>
+<a href="20260719_0403.html">20260719_0403</a>
+<a href="20260718_0413.html">20260718_0413</a>
+<a href="20260718_0403.html">20260718_0403</a>
+<a href="20260717_0408.html">20260717_0408</a>
+<a href="20260717_0359.html">20260717_0359</a>
+<a href="20260716_0417.html">20260716_0417</a>
+<a href="20260716_0405.html">20260716_0405</a>
+<a href="20260715_0420.html">20260715_0420</a>
+<a href="20260715_0407.html">20260715_0407</a>
+<a href="20260714_0421.html">20260714_0421</a>
+<a href="20260714_0409.html">20260714_0409</a>
+<a href="20260713_0409.html">20260713_0409</a>
+<a href="20260713_0405.html">20260713_0405</a>
+<a href="20260712_0409.html">20260712_0409</a>
+<a href="20260712_0402.html">20260712_0402</a>
+<a href="20260711_0439.html">20260711_0439</a>
+<a href="20260711_0418.html">20260711_0418</a>
+<a href="20260710_0454.html">20260710_0454</a>
+<a href="20260710_0444.html">20260710_0444</a>
+<a href="20260709_0426.html">20260709_0426</a>
+<a href="20260709_0419.html">20260709_0419</a>
+<a href="20260708_0455.html">20260708_0455</a>
+<a href="20260708_0448.html">20260708_0448</a>
+<a href="20260707_0456.html">20260707_0456</a>
+<a href="20260707_0451.html">20260707_0451</a>
+<a href="20260706_0421.html">20260706_0421</a>
+<a href="20260706_0410.html">20260706_0410</a>
+<a href="20260705_0415.html">20260705_0415</a>
+<a href="20260705_0407.html">20260705_0407</a>
+<a href="20260704_0421.html">20260704_0421</a>
+<a href="20260704_0413.html">20260704_0413</a>
+<a href="20260703_0425.html">20260703_0425</a>
+<a href="20260703_0417.html">20260703_0417</a>
+<a href="20260702_0452.html">20260702_0452</a>
+<a href="20260702_0447.html">20260702_0447</a>
+<a href="20260701_0502.html">20260701_0502</a>
+<a href="20260701_0455.html">20260701_0455</a>
+<a href="20260630_0454.html">20260630_0454</a>
+<a href="20260630_0452.html">20260630_0452</a>
+<a href="20260629_0420.html">20260629_0420</a>
+<a href="20260629_0410.html">20260629_0410</a>
+<a href="20260628_0423.html">20260628_0423</a>
+<a href="20260627_0450.html">20260627_0450</a>
+<a href="20260627_0430.html">20260627_0430</a>
+<a href="20260626_1438.html">20260626_1438</a>
+<a href="20260626_0502.html">20260626_0502</a>
+<a href="20260625_0455.html">20260625_0455</a>
+<a href="20260624_0505.html">20260624_0505</a>
+<a href="20260623_0535.html">20260623_0535</a>
+<a href="20260622_0445.html">20260622_0445</a>
+<a href="20260621_0422.html">20260621_0422</a>
+<a href="20260620_0442.html">20260620_0442</a>
+<a href="20260619_0531.html">20260619_0531</a>
+<a href="20260618_0519.html">20260618_0519</a>
+<a href="20260617_0545.html">20260617_0545</a>
+<a href="20260616_0549.html">20260616_0549</a>
+<a href="20260615_0423.html">20260615_0423</a>
+<a href="20260614_0423.html">20260614_0423</a>
+<a href="20260613_0505.html">20260613_0505</a>
+<a href="20260612_0528.html">20260612_0528</a>
+<a href="20260611_0528.html">20260611_0528</a>
+<a href="20260610_0504.html">20260610_0504</a>
+<a href="20260609_0514.html">20260609_0514</a>
+<a href="20260608_0421.html">20260608_0421</a>
+<a href="20260607_0418.html">20260607_0418</a>
+<a href="20260606_0451.html">20260606_0451</a>
+<a href="20260604_0557.html">20260604_0557</a>
+<a href="20260603_0556.html">20260603_0556</a>
+<a href="20260602_0615.html">20260602_0615</a>
+<a href="20260601_0419.html">20260601_0419</a>
+<a href="20260531_0414.html">20260531_0414</a>
+<a href="20260530_0512.html">20260530_0512</a>
+<a href="20260529_0515.html">20260529_0515</a>
+<a href="20260527_0459.html">20260527_0459</a>
+<a href="20260526_0426.html">20260526_0426</a>
+<a href="20260525_0417.html">20260525_0417</a>
+<a href="20260524_0411.html">20260524_0411</a>
+<a href="20260523_0445.html">20260523_0445</a>
+<a href="20260522_0454.html">20260522_0454</a>
+<a href="20260521_0508.html">20260521_0508</a>
+<a href="20260520_0449.html">20260520_0449</a>
+<a href="20260519_0442.html">20260519_0442</a>
+<a href="20260518_0409.html">20260518_0409</a>
+<a href="20260517_0425.html">20260517_0425</a>
+<a href="20260516_0436.html">20260516_0436</a>
+<a href="20260515_0457.html">20260515_0457</a>
+<a href="20260514_0507.html">20260514_0507</a>
+<a href="20260513_0503.html">20260513_0503</a>
+<a href="20260512_0505.html">20260512_0505</a>
+<a href="20260511_0418.html">20260511_0418</a>
+<a href="20260510_0414.html">20260510_0414</a>
+<a href="20260509_0426.html">20260509_0426</a>
+<a href="20260508_0435.html">20260508_0435</a>
+<a href="20260507_0454.html">20260507_0454</a>
+<a href="20260506_0427.html">20260506_0427</a>
+<a href="20260505_0436.html">20260505_0436</a>
+<a href="20260504_0410.html">20260504_0410</a>
+<a href="20260503_0414.html">20260503_0414</a>
+<a href="20260502_0426.html">20260502_0426</a>
+<a href="20260501_0429.html">20260501_0429</a>
+<a href="20260430_0430.html">20260430_0430</a>
+<a href="20260429_0437.html">20260429_0437</a>
+<a href="20260428_0429.html">20260428_0429</a>
+<a href="20260427_0405.html">20260427_0405</a>
+<a href="20260426_0404.html">20260426_0404</a>
+<a href="20260425_0410.html">20260425_0410</a>
+<a href="20260424_0430.html">20260424_0430</a>
+<a href="20260423_0426.html">20260423_0426</a>
+<a href="20260422_0424.html">20260422_0424</a>
+<a href="20260421_0418.html">20260421_0418</a>
+<a href="20260420_0359.html">20260420_0359</a>
+<a href="20260419_0358.html">20260419_0358</a>
+<a href="20260418_0415.html">20260418_0415</a>
+<a href="20260417_0421.html">20260417_0421</a>
+<a href="20260416_0425.html">20260416_0425</a>
+<a href="20260415_0426.html">20260415_0426</a>
+<a href="20260414_0423.html">20260414_0423</a>
+<a href="20260413_0352.html">20260413_0352</a>
+<a href="20260412_0347.html">20260412_0347</a>
+<a href="20260411_0356.html">20260411_0356</a>
+<a href="20260410_0412.html">20260410_0412</a>
+<a href="20260409_0411.html">20260409_0411</a>
+<a href="20260407_0404.html">20260407_0404</a>
+<a href="20260406_0347.html">20260406_0347</a>
+<a href="20260405_0344.html">20260405_0344</a>
+<a href="20260404_0350.html">20260404_0350</a>
+<a href="20260403_0400.html">20260403_0400</a>
+<a href="20260401_0408.html">20260401_0408</a>
+<a href="20260331_0407.html">20260331_0407</a>
+<a href="20260329_0347.html">20260329_0347</a>
+<a href="20260328_0350.html">20260328_0350</a>
+<a href="20260326_0357.html">20260326_0357</a>
+<a href="20260325_0405.html">20260325_0405</a>
+<a href="20260324_0400.html">20260324_0400</a>
+<a href="20260323_0342.html">20260323_0342</a>
+<a href="20260322_0340.html">20260322_0340</a>
+<a href="20260321_0347.html">20260321_0347</a>
+<a href="20260320_0356.html">20260320_0356</a>
+<a href="20260319_0358.html">20260319_0358</a>
+<a href="20260318_0405.html">20260318_0405</a>
+<a href="20260317_0401.html">20260317_0401</a>
+<a href="20260316_0343.html">20260316_0343</a>
+<a href="20260315_0341.html">20260315_0341</a>
+<a href="20260314_0344.html">20260314_0344</a>
+<a href="20260313_0352.html">20260313_0352</a>
+<a href="20260312_0352.html">20260312_0352</a>
+<a href="20260311_0347.html">20260311_0347</a>
+<a href="20260310_0350.html">20260310_0350</a>
+<a href="20260309_0338.html">20260309_0338</a>
+<a href="20260308_0337.html">20260308_0337</a>
+<a href="20260307_0347.html">20260307_0347</a>
+<a href="20260306_0402.html">20260306_0402</a>
+<a href="20260305_0348.html">20260305_0348</a>
+<a href="20260304_0348.html">20260304_0348</a>
+<a href="20260303_0348.html">20260303_0348</a>
+<a href="20260302_0336.html">20260302_0336</a>
+<a href="20260301_0339.html">20260301_0339</a>
+<a href="20260228_0348.html">20260228_0348</a>
+<a href="20260227_0354.html">20260227_0354</a>
+<a href="20260226_0402.html">20260226_0402</a>
+<a href="20260225_0404.html">20260225_0404</a>
+<a href="20260224_0406.html">20260224_0406</a>
+<a href="20260223_0338.html">20260223_0338</a>
+<a href="20260222_0339.html">20260222_0339</a>
+<a href="20260221_0345.html">20260221_0345</a>
+<a href="20260220_0348.html">20260220_0348</a>
+<a href="20260219_0358.html">20260219_0358</a>
+<a href="20260218_0358.html">20260218_0358</a>
+<a href="20260217_0343.html">20260217_0343</a>
+<a href="20260216_0339.html">20260216_0339</a>
+<a href="20260215_0338.html">20260215_0338</a>
+<a href="20260213_0401.html">20260213_0401</a>
+<a href="20260212_0404.html">20260212_0404</a>
+<a href="20260210_0409.html">20260210_0409</a>
+<a href="20260208_0339.html">20260208_0339</a>
+<a href="20260207_0349.html">20260207_0349</a>
+<a href="20260206_0347.html">20260206_0347</a>
+<a href="20260205_0346.html">20260205_0346</a>
+<a href="20260204_0354.html">20260204_0354</a>
+<a href="20260202_0337.html">20260202_0337</a>
+<a href="20260201_0333.html">20260201_0333</a>
+<a href="20260131_0345.html">20260131_0345</a>
+<a href="20260130_0341.html">20260130_0341</a>
+<a href="20260129_0344.html">20260129_0344</a>
+<a href="20260128_0341.html">20260128_0341</a>
+<a href="20260127_0338.html">20260127_0338</a>
+<a href="20260126_0330.html">20260126_0330</a>
+<a href="20260125_0329.html">20260125_0329</a>
+<a href="20260124_0337.html">20260124_0337</a>
+<a href="20260123_0337.html">20260123_0337</a>
+<a href="20260122_0343.html">20260122_0343</a>
+<a href="20260121_0424.html">20260121_0424</a>
+<a href="20260119_0329.html">20260119_0329</a>
+<a href="20260118_0327.html">20260118_0327</a>
+<a href="20260117_0332.html">20260117_0332</a>
+<a href="20260116_0339.html">20260116_0339</a>
+<a href="20260115_0334.html">20260115_0334</a>
+<a href="20260114_0333.html">20260114_0333</a>
+<a href="20260113_0334.html">20260113_0334</a>
+<a href="20260112_0331.html">20260112_0331</a>
+<a href="20260111_0329.html">20260111_0329</a>
+<a href="20260110_0333.html">20260110_0333</a>
+<a href="20260109_0334.html">20260109_0334</a>
+<a href="20260108_0335.html">20260108_0335</a>
+<a href="20260107_0330.html">20260107_0330</a>
+<a href="20260106_0336.html">20260106_0336</a>
+<a href="20260105_0328.html">20260105_0328</a>
+<a href="20260104_0328.html">20260104_0328</a>
+<a href="20260103_0325.html">20260103_0325</a>
+<a href="20260102_0339.html">20260102_0339</a>
+<a href="20260101_0329.html">20260101_0329</a>
+<a href="20251231_0333.html">20251231_0333</a>
+<a href="20251230_0332.html">20251230_0332</a>
+<a href="20251229_0329.html">20251229_0329</a>
+<a href="20251228_0332.html">20251228_0332</a>
+<a href="20251227_0329.html">20251227_0329</a>
+<a href="20251226_0330.html">20251226_0330</a>
+<a href="20251225_0329.html">20251225_0329</a>
+<a href="20251224_0331.html">20251224_0331</a>
+<a href="20251223_0332.html">20251223_0332</a>
+<a href="20251222_0328.html">20251222_0328</a>
+<a href="20251221_0329.html">20251221_0329</a>
+<a href="20251220_0330.html">20251220_0330</a>
+<a href="20251219_0330.html">20251219_0330</a>
+<a href="20251218_0345.html">20251218_0345</a>
+<a href="20251217_0332.html">20251217_0332</a>
+<a href="20251216_0333.html">20251216_0333</a>
+<a href="20251215_0333.html">20251215_0333</a>
+<a href="20251214_0327.html">20251214_0327</a>
+<a href="20251212_0333.html">20251212_0333</a>
+<a href="20251211_0331.html">20251211_0331</a>
+<a href="20251210_0332.html">20251210_0332</a>
+<a href="20251209_0331.html">20251209_0331</a>
+<a href="20251208_0328.html">20251208_0328</a>
+<a href="20251207_0327.html">20251207_0327</a>
+<a href="20251206_0330.html">20251206_0330</a>
+<a href="20251205_0331.html">20251205_0331</a>
+<a href="20251204_0331.html">20251204_0331</a>
+<a href="20251203_0333.html">20251203_0333</a>
+<a href="20251202_0335.html">20251202_0335</a>
+<a href="20251201_0328.html">20251201_0328</a>
+<a href="20251130_0327.html">20251130_0327</a>
+<a href="20251129_0328.html">20251129_0328</a>
+<a href="20251128_0327.html">20251128_0327</a>
+<a href="20251127_0327.html">20251127_0327</a>
+<a href="20251126_0329.html">20251126_0329</a>
+<a href="20251125_0327.html">20251125_0327</a>
+<a href="20251124_0327.html">20251124_0327</a>
+<a href="20251123_0326.html">20251123_0326</a>
+<a href="20251122_0328.html">20251122_0328</a>
+<a href="20251121_0328.html">20251121_0328</a>
+<a href="20251120_0329.html">20251120_0329</a>
+<a href="20251119_0328.html">20251119_0328</a>
+<a href="20251118_0328.html">20251118_0328</a>
+<a href="20251117_0326.html">20251117_0326</a>
+<a href="20251116_0325.html">20251116_0325</a>
+<a href="20251115_0327.html">20251115_0327</a>
+<a href="20251114_0328.html">20251114_0328</a>
+<a href="20251113_0330.html">20251113_0330</a>
+<a href="20251112_0329.html">20251112_0329</a>
+<a href="20251111_0328.html">20251111_0328</a>
+<a href="20251110_0325.html">20251110_0325</a>
+<a href="20251109_0326.html">20251109_0326</a>
+<a href="20251108_0328.html">20251108_0328</a>
+<a href="20251107_0328.html">20251107_0328</a>
+<a href="20251106_0329.html">20251106_0329</a>
+<a href="20251105_0326.html">20251105_0326</a>
+<a href="20251104_0327.html">20251104_0327</a>
+<a href="20251103_0324.html">20251103_0324</a>
+<a href="20251102_0326.html">20251102_0326</a>
+<a href="20251101_0324.html">20251101_0324</a>
+<a href="20251031_0328.html">20251031_0328</a>
+<a href="20251030_0330.html">20251030_0330</a>
+<a href="20251029_0329.html">20251029_0329</a>
+<a href="20251028_0329.html">20251028_0329</a>
+<a href="20251027_0322.html">20251027_0322</a>
+<a href="20251026_0327.html">20251026_0327</a>
+<a href="20251025_0331.html">20251025_0331</a>
+<a href="20251024_0329.html">20251024_0329</a>
+<a href="20251023_0329.html">20251023_0329</a>
+<a href="20251022_0330.html">20251022_0330</a>
+<a href="20251021_0331.html">20251021_0331</a>
+<a href="20251020_0328.html">20251020_0328</a>
+<a href="20251019_0321.html">20251019_0321</a>
+<a href="20251018_0327.html">20251018_0327</a>
+<a href="20251017_0320.html">20251017_0320</a>
+<a href="20251016_0328.html">20251016_0328</a>
+<a href="20251015_0328.html">20251015_0328</a>
+<a href="20251014_0323.html">20251014_0323</a>
+<a href="20251011_0328.html">20251011_0328</a>
+<a href="20251010_0330.html">20251010_0330</a>
+<a href="20251009_0321.html">20251009_0321</a>
+<a href="20251008_0343.html">20251008_0343</a>
+<a href="20251007_0353.html">20251007_0353</a>
+<a href="20251006_0325.html">20251006_0325</a>
+<a href="20251005_0350.html">20251005_0350</a>
+<a href="20251004_0352.html">20251004_0352</a>
+<a href="20251003_0352.html">20251003_0352</a>
+<a href="20251002_0356.html">20251002_0356</a>
+<a href="20251001_0321.html">20251001_0321</a>
+<a href="20250925_0335.html">20250925_0335</a>
+<a href="20250924_0350.html">20250924_0350</a>
+<a href="20250923_0348.html">20250923_0348</a>
+<a href="20250922_0346.html">20250922_0346</a>
+<a href="20250921_0345.html">20250921_0345</a>
+<a href="20250920_0342.html">20250920_0342</a>
+<a href="20250919_0346.html">20250919_0346</a>
+<a href="20250918_0342.html">20250918_0342</a>
+<a href="20250917_0336.html">20250917_0336</a>
+<a href="20250916_0333.html">20250916_0333</a>
+<a href="20250915_0333.html">20250915_0333</a>
+<a href="20250914_0328.html">20250914_0328</a>
+<a href="20250913_0322.html">20250913_0322</a>
+<a href="20250912_0335.html">20250912_0335</a>
+<a href="20250911_0337.html">20250911_0337</a>
+<a href="20250910_0338.html">20250910_0338</a>
+<a href="20250909_0341.html">20250909_0341</a>
+<a href="20250908_0342.html">20250908_0342</a>
+<a href="20250907_0333.html">20250907_0333</a>
+<a href="20250906_0350.html">20250906_0350</a>
+<a href="20250905_0319.html">20250905_0319</a>
+<a href="20250904_0323.html">20250904_0323</a>
+<a href="20250903_0355.html">20250903_0355</a>
+<a href="20250902_0325.html">20250902_0325</a>
+<a href="20250901_0355.html">20250901_0355</a>
+<a href="20250831_0355.html">20250831_0355</a>
+<a href="20250830_0356.html">20250830_0356</a>
+<a href="20250829_0355.html">20250829_0355</a>
+<a href="20250828_0333.html">20250828_0333</a>
+<a href="20250827_1654.html">20250827_1654</a>
+<a href="20250827_1602.html">20250827_1602</a>
+<a href="20250827_1557.html">20250827_1557</a>
+<a href="20250827_0320.html">20250827_0320</a>
+<a href="20250826_0320.html">20250826_0320</a>
+<a href="20250825_1752.html">20250825_1752</a>
+<a href="20250825_1709.html">20250825_1709</a>
+<a href="20250825_1652.html">20250825_1652</a>
+<a href="20250825_1647.html">20250825_1647</a>
+<a href="20250825_1645.html">20250825_1645</a>
+<a href="20250825_1631.html">20250825_1631</a>
+<a href="20250825_1606.html">20250825_1606</a>
+<a href="20250825_1559.html">20250825_1559</a>
+<a href="20250825_1558.html">20250825_1558</a>
+<a href="20250825_1556.html">20250825_1556</a>
+<a href="20250825_1531.html">20250825_1531</a>
+<a href="20250825_1525.html">20250825_1525</a>
+<a href="20250825_1516.html">20250825_1516</a>
+<a href="20250825_1450.html">20250825_1450</a>
+<a href="20250825_1444.html">20250825_1444</a>
+<a href="20250825_1438.html">20250825_1438</a>
+<a href="20250825_1414.html">20250825_1414</a>
+<a href="20250825_1413.html">20250825_1413</a>
+<a href="20250825_1410.html">20250825_1410</a>
+<a href="20250825_1408.html">20250825_1408</a>
+<a href="20250825_1405.html">20250825_1405</a>
+<a href="20250825_1401.html">20250825_1401</a>
+<a href="20250825_1355.html">20250825_1355</a>
+<a href="20250825_1347.html">20250825_1347</a>
+<a href="20250825_1345.html">20250825_1345</a>
+<a href="20250825_1344.html">20250825_1344</a>
+<a href="20250825_1343.html">20250825_1343</a>
+<a href="20250825_1340.html">20250825_1340</a>
+<a href="20250825_1339.html">20250825_1339</a>
+<a href="20250825_1333.html">20250825_1333</a>
+<a href="20250825_1323.html">20250825_1323</a>
+<a href="20250825_1317.html">20250825_1317</a>
+<a href="20250825_1243.html">20250825_1243</a>
+<a href="20250824_0342.html">20250824_0342</a>
+<a href="20250823_0343.html">20250823_0343</a>
+<a href="20250823_0142.html">20250823_0142</a>
+<a href="20250822_2331.html">20250822_2331</a>
+<a href="20250822_2308.html">20250822_2308</a>
+<a href="20250822_2258.html">20250822_2258</a>
+<a href="20250822_2241.html">20250822_2241</a>
+<a href="20250822_2228.html">20250822_2228</a>
+<a href="20250822_2206.html">20250822_2206</a>
+<a href="20250822_2147.html">20250822_2147</a>
+<a href="20250822_2111.html">20250822_2111</a>
+<a href="20250822_1259.html">20250822_1259</a>
+<a href="20250822_1233.html">20250822_1233</a>
+<a href="20250822_1229.html">20250822_1229</a>
+<a href="20250822_1223.html">20250822_1223</a>
+<a href="20250822_1210.html">20250822_1210</a>
+<a href="20250822_1201.html">20250822_1201</a>
+<a href="20250822_1111.html">20250822_1111</a>
+<a href="20250822_1058.html">20250822_1058</a>
+<a href="20250822_1052.html">20250822_1052</a>
+<a href="20250822_1045.html">20250822_1045</a>
+<a href="20250822_0657.html">20250822_0657</a>
+<a href="20250822_0553.html">20250822_0553</a></div></details>
+    <div class="footer">Generated by arxiv-tracker</div>
+  </div>
+</body></html>
