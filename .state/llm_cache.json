@@ -12181,5 +12181,272 @@
    "title_zh": "FARM：基于智能体推理与 CPU 协同分配的低成本编译器缺陷检测"
   },
   "saved": "2026-12-24"
+ },
+ "2612.38306@p1": {
+  "data": {
+   "challenge": "机器人世界没有仓库记忆、单元测试和撤销，试错代价高，跨任务知识无法积累",
+   "future": "",
+   "problem": "机器人使用智能体缺少可验证的环境与撤销机制，只能在真机上试错，且每个任务都要重复学习",
+   "results": "RoboTwin 2.0 成功率 90.6% vs 85.0%，耗时少 37%；LIBERO-PRO 环境步数少 58%；真机 8/12 vs 5，场景记忆提速 1.7 倍",
+   "solution": "在线构建中央清晰、周围粗略的 foveated 世界模型：按 plan sufficiency 决定建模粒度，仅在步骤无法认证时命名疑点并主动移动相机查证，模型随场景持久保留",
+   "tags": {
+    "application": "双臂机器人操作",
+    "architecture": "LLM agent + world model",
+    "innovation": "在线生长持久世界模型，程序先在其中预演，只执行经认证安全的步骤",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "WorldRUA：内置世界模型的零样本机器人使用智能体"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.38337@p1": {
+  "data": {
+   "challenge": "内核实现廉价但定义与评估昂贵，直接启动子代理 token 开销高，复杂内核缺乏硬件与剖析经验，人类注意力稀缺",
+   "future": "迈向编码智能体优化自身推理内核的递归改进闭环",
+   "problem": "如何让编码智能体自动优化驱动自身推理的 GPU 内核，形成递归改进闭环",
+   "results": "16 内核并行输出 token 降 24.9%；Ralph Loop 加速提升 13.9%；B300 服务 TPOT 提速 1.13-1.42x；多项竞赛第一",
+   "solution": "KDA 将真实工作负载固化为可执行任务契约，经共享 GPU 调度器与隔离评审运行；用 Python 工作流自动化外部服务交接与内部优化循环；以简洁硬件和剖析技能增强编码智能体",
+   "tags": {
+    "application": "GPU 内核自动优化",
+    "architecture": "Coding agents + GPU scheduler",
+    "innovation": "将真实负载转为可执行任务契约，结合共享调度、隔离评审与硬件技能工作流",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "KDA：内核设计智能体"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.38524@p1": {
+  "data": {
+   "challenge": "线性轨迹易发生方向漂移（重复探索已覆盖区域）与过早终止（未验证关键假设就停止检索）",
+   "future": "",
+   "problem": "LLM 代理用多轮工具调用线性探索仓库，检索状态仅由 LLM 隐式持有，难以准确找出与 issue 相关的代码位置",
+   "results": "SWE-bench Verified 76.8% resolved，比无树基线高2.8个百分点；定位精度0.732，高于同LLM重跑Agentless/LocAgent的0.645",
+   "solution": "构建搜索树，前沿与边生命周期由外部调度器控制，LLM 决定下一步探索；检索代码标注为带修改优先级的证据并汇总，文件与行锚点对照仓库内容校验",
+   "tags": {
+    "application": "仓库级代码定位与修复",
+    "architecture": "LLM agent + tree scheduler",
+    "innovation": "外部调度器维护显式搜索树，控制前沿与边生命周期，证据标注修改优先级",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "超越线性探索：面向自动程序修复的树引导代码检索"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.38770@p1": {
+  "data": {
+   "challenge": "Agent 迭代生成过程中，LLM 的非确定性会不断累积，因此单次输出难以信赖；而测试验证既耗费成本，覆盖范围也有限",
+   "future": "",
+   "problem": "能否利用多次独立运行所得补丁的收敛性，作为判断生成代码是否正确的信号，并补充测试验证",
+   "results": "在 SWE-bench Verified 上，大模型完全语义收敛时正确率最高 76.3%，跨模型语义一致时正确率达 83.6%，且在 Easy/Medium 难度上信号最强",
+   "solution": "在 SWE-bench Verified 上让 SWE-agent 搭配 9 个 LLM，对每个 bug 独立运行 6 次，并用增强测试套件评估补丁正确性，同时定义语义收敛和句法收敛，并分析跨模型一致性",
+   "tags": {
+    "application": "仓库级 Issue 修复",
+    "architecture": "LLM + SWE-agent",
+    "innovation": "把多次运行所得补丁的语义相似度和句法相似度（收敛程度）作为代码正确性信号",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "基于 Agent 的代码生成收敛性可作为正确性信号吗？"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.38783@p1": {
+  "data": {
+   "challenge": "错误动作会不可逆地改变环境与后续状态，使后续轮次监督目标与状态分布失真",
+   "future": "",
+   "problem": "多轮同策略蒸馏中，学生早期动作错误会改变环境，削弱后续轮次的有效监督条件",
+   "results": "在 ALFWorld、ScienceWorld、WebShop 上，跨模型规模与不同初始化设置均提升学生任务表现",
+   "solution": "每轮学生生成多个候选，固定教师在执行前选择一个；仅保留被选回复用于蒸馏并追加其与观测到历史，用教师选择塑造未来训练状态",
+   "tags": {
+    "application": "多轮智能体任务",
+    "architecture": "LLM agent + teacher selector",
+    "innovation": "执行前由固定教师从学生候选中选一，使监督目标与后续交互状态同时受引导",
+    "training": [
+     "蒸馏"
+    ]
+   },
+   "title_zh": "先选择再行动：面向 Agentic On-Policy Distillation 的执行前承诺引导"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.38860@p1": {
+  "data": {
+   "challenge": "现有化学 harness 依赖搜索树、模板库、路线检索与自定义修复环；模板验证器会误收失败路线并过早停止修复",
+   "future": "",
+   "problem": "在缺少廉价局部执行 oracle 的逆合成领域，专用化学 harness 是否仍优于通用极简 Agent 外壳尚不清楚",
+   "results": "强模型上 Freehand 的 Solv-2@1 比 AOT* 高 16–29 个百分点、API 成本约 1/4，并匹配或超过 RetroGraft；RetroChimera-Retro* 26% @1、45% @10",
+   "solution": "在无网络隔离环境比较 Freehand、Freehand+MLP、零工具提示、经典搜索、AOT*、RetroGraft，并在 URSA-expert-2026 与 100 个留出分子上用双前向预测器评分路线",
+   "tags": {
+    "application": "逆合成路线规划",
+    "architecture": "Minimal coding-agent shell",
+    "innovation": "极简编码 Agent 外壳仅用 Python、RDKit 和库存查询，不加化学提示与模板",
+    "training": [
+     "免训练",
+     "评测基准"
+    ]
+   },
+   "title_zh": "逆合成中的苦涩教训：极简 Agent 外壳 vs. 专用 LLM Harness"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.39025@p1": {
+  "data": {
+   "challenge": "不同侧信道的解析与信号处理所需专业知识差异巨大，懂读电表的人未必会听零食袋，因此单一通用智能体难以覆盖",
+   "future": "",
+   "problem": "从电表、零食袋、AI 回复节奏等侧信道中提取隐藏信息需要专门知识，因此缺乏统一的通用评测基准",
+   "results": "GPT-6.3 Astra 平均通过率 77.2%，60 题中 51 题三次内至少解出一次；家庭占用任务的 7 份零分提交仍正确识别 ≥46/48 小时",
+   "solution": "给出录制观测与单一用户提示，让智能体独立设计并实现信息恢复方法；在 5 类场景、60 题上比较 15 种智能体配置，并统计三次尝试内是否至少解出一次",
+   "tags": {
+    "application": "侧信道信息推断",
+    "architecture": "Coding agent (LLM)",
+    "innovation": "构建 BenchImpossible：60 个跨 5 类真实场景的侧信道推断任务，智能体仅凭单条提示自主设计并实现恢复方法",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "Big Agent is Watching You：关于那些大概不该奏效之事的实证研究"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.39207@p1": {
+  "data": {
+   "challenge": "代码是否仍服务用户难以从仓库内观察，且找过时代码与判断何时停止是不同能力",
+   "future": "满分可能掩盖参考补丁之外的有用工作",
+   "problem": "评估编程智能体能否独立判断应删除的过时代码，以及何时停止删除",
+   "results": "56.8%首轮补丁删全必需目标；通过安全门者81.6%仍含多余删除；审计发现合法清理与破坏公共API并存",
+   "solution": "从Python仓库历史清理构建RepoDiet，只给泛化清理请求；代理自行识别删除，检查回归并允许有仓库证据的超参考删除",
+   "tags": {
+    "application": "仓库代码清理",
+    "architecture": "LLM coding agent",
+    "innovation": "以Python仓库历史清理构建基准，仅给泛化请求并接受有证据的额外删除",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "编程智能体能写代码，它们能删代码吗？"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.39507@p1": {
+  "data": {
+   "challenge": "验证器误差与模型相关，不同误差类型分别破坏静态排名和测试时扩展",
+   "future": "静态测试修补后仍残留1/2至2/3错误并引入新回归，无法仅靠修补测试弥合验证鸿沟",
+   "problem": "前沿智能体排行榜与优化流程默认官方验证器能准确判定任务成功，但这一假设未经检验",
+   "results": "官方评分Recall 69%、Precision 80%，仅5/20基准达标；39处显著排名反转，DeepSWE Best-of-32官方68%→97%而真实12%→15%",
+   "solution": "构建人工专家复核的agentic Oracle（约94%准确率），审计20个基准、17个模型约5万条rollout的官方评分，量化召回率-精确率比、Best-of-n收益与测试补丁效果",
+   "tags": {
+    "application": "智能体基准可信度审计",
+    "architecture": "LLM agents + verifier",
+    "innovation": "以约94%准确率Oracle审计官方评分，按模型相关的召回率-精确率比分析排名与优化失真",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "Goodhart 幻象：前沿基准如何扭曲排名并夸大优化收益"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.39567@p1": {
+  "data": {
+   "challenge": "提交间编辑不落 Git 历史，提示与决策易丢失，版本控制无法精确区分人机贡献。",
+   "future": "",
+   "problem": "提交间多次编辑未进入 Git 历史，AI 生成内容及开发者决策、评审上下文可能丢失。",
+   "results": "实现 VS Code 扩展 Vibe-It 0.9.5，支持精确重放归因、混合行标注、操作日志、决策关联、评审过期与 Git notes/PR 摘要共享。",
+   "solution": "重放记录的 agent 操作，仅精确复现编辑时才归因 AI，并跨后续编辑追踪；部分归因行标为人机混合，未归因文本不计；另存被替换操作日志，代码变更后评审标过期且不进入下一任务上下文。",
+   "tags": {
+    "application": "代码贡献归因与审计",
+    "architecture": "IDE extension + operation replay",
+    "innovation": "重放记录的操作，仅精确复现编辑才归因 AI，并跨后续编辑追踪贡献归属。",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "Vibe-It：跨修订版本追踪 AI 代码贡献与开发者决策"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.39690@p1": {
+  "data": {
+   "challenge": "单会话受上下文窗口限制，会话切换会丢失任务决策，重复加载历史推高 token 成本与协调开销。",
+   "future": "",
+   "problem": "LLM 编码代理在上下文窗口满后会话结束或被摘要，后续请求重复处理窗口文本，难以长期跨会话运行。",
+   "results": "4 项目 1498 任务完成 1409；主会话均上下文 380k→185k token；索引检索文本比代理搜索少 19%（文档）/61%（代码）。",
+   "solution": "长期主会话规划审查、多供应商工作代理执行、由人决策；任务问答存入只追加账本，钩子在交接笔记过期时阻止压缩；用上下文上限、短启动加载、搜索索引与模型分层控制 token。",
+   "tags": {
+    "application": "多代理长期编码协作",
+    "architecture": "Multi-agent orchestration kit",
+    "innovation": "主会话跨会话持久规划；只追加账本与钩子锁定压缩；搜索索引和模型分层压缩上下文。",
+    "training": [
+     "免训练"
+    ]
+   },
+   "title_zh": "Session Master Kit：运行长生命周期自主循环"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.39703@p1": {
+  "data": {
+   "challenge": "执行反馈式 RL 依赖测试，专有代码缺测试；单靠测试无法发现未执行路径上的错误",
+   "future": "",
+   "problem": "专有代码库中的真实编辑任务多数没有测试，测试又难以覆盖未执行路径上的无效 API 调用",
+   "results": "工业 monorepo 双检查通过率 71.7%→85.4%，超 Muse Spark 1.3 8.9 点，最大编辑 +17.4 点，token 更少",
+   "solution": "从真实开发者-智能体会话挖掘编辑任务，合成并验证参考编辑前失败、后通过的测试，奖励要求同时通过代码库类型检查与合成测试",
+   "tags": {
+    "application": "专有代码库编辑",
+    "architecture": "Coding agent + RL harness",
+    "innovation": "静态类型检查与合成测试双信号奖励，覆盖未执行路径的无效 API 调用",
+    "training": [
+     "RL"
+    ]
+   },
+   "title_zh": "EditRL：用静态分析与执行反馈使编码智能体适配专有代码"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.39727@p1": {
+  "data": {
+   "challenge": "编码智能体可能读取评分器、复用旧结果或自选数据自评，缺乏公平且形式化的评测约束",
+   "future": "",
+   "problem": "工程优化与不确定性量化需大量前向求解，昂贵模拟器成本高，需自动构建机器学习代理模型",
+   "results": "300 次会话中 283 次产出通过测试的代理模型；多数问题上编码智能体可接管专家建模环节",
+   "solution": "把 harness 定义为固定代码，冻结任务、时限、隔离与盲测评分，仅放开工具；十个代理建模问题三级工具各跑十次，报告带可信度通过率",
+   "tags": {
+    "application": "代理模型自动构建",
+    "architecture": "Coding agent evaluation harness",
+    "innovation": "以范畴论 Harn 形式化评测协议，冻结任务、时限、隔离与盲测，仅放开工具",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "评估构建代理模型的编码智能体的评测框架"
+  },
+  "saved": "2026-12-25"
+ },
+ "2612.39766@p1": {
+  "data": {
+   "challenge": "现有 Agent 探索不充分、未实现已观察行为、提前停止，难以把理解转为可运行代码",
+   "future": "发现网站工作机制并转化为可运行代码仍是关键挑战",
+   "problem": "AI Agent 能否仅通过浏览器交互探索网站，并在无源码条件下离线重建其外观与行为？",
+   "results": "8模型总通过率7.3%–26.1%；Claude Opus 5.5页71.2%/交互21.8%；89.7%状态工作流失败",
+   "solution": "Agent 16小时内经浏览器探索参考站且无源码，46,916条隐藏测试覆盖页面响应、视觉保真、多步交互与重启状态持久化",
+   "tags": {
+    "application": "全栈网站重建",
+    "architecture": "Browser-exploration agent benchmark",
+    "innovation": "构建70个全栈网站与46,916条隐藏测试，评估浏览器探索后的离线复刻",
+    "training": [
+     "评测基准"
+    ]
+   },
+   "title_zh": "WebsiteBench：AI Agent 能否通过浏览器探索重建网站？"
+  },
+  "saved": "2026-12-25"
  }
 }
